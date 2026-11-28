@@ -12,6 +12,7 @@ import { formatARS, formatDate } from "@/lib/formatters";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { pegar } from "@/lib/texto";
 import { STRIPE_ENABLED } from "@/lib/pagos";
+import { agotado } from "@/lib/quick-add";
 import { WebinarSignupModal } from "@/components/formacion/webinar-signup";
 
 function seatsLabel(s: CourseSession): { text: string; soldOut: boolean; low: boolean } {
@@ -50,12 +51,15 @@ export function AddToCartPanel({ course }: { course: Course }) {
       .catch(() => setPromos([]));
   }, []);
 
+  // Tope total del curso (D-012): al llegar, ninguna fecha se vende.
+  const lleno = agotado(course);
+  const libresCurso = course.capacity != null ? course.seats_available ?? null : null;
   const noSessions = sessionBased && sessions.length === 0;
   const needsSession = sessionBased && sessions.length > 0;
-  const canAdd = !noSessions && (!needsSession || sessionId != null);
+  const canAdd = !lleno && !noSessions && (!needsSession || sessionId != null);
 
   const chosenSession = needsSession ? sessions.find((s) => s.id === sessionId) : undefined;
-  const maxQty = chosenSession?.seats_available ?? 20;
+  const maxQty = Math.max(1, Math.min(chosenSession?.seats_available ?? 20, libresCurso ?? 20));
 
   // Promos que aplican a este curso, para anticipar el beneficio en la ficha.
   const relatedPromos = promos.filter(
@@ -148,7 +152,10 @@ export function AddToCartPanel({ course }: { course: Course }) {
           ) : (
             <div className="flex flex-col gap-2">
               {sessions.map((s) => {
-                const { text, soldOut, low } = seatsLabel(s);
+                // Cada fecha muestra lo menor entre su cupo y lo que queda del tope total del curso.
+                const etiqueta = seatsLabel(libresCurso != null && (s.seats_available == null || libresCurso < s.seats_available) ? { ...s, seats_available: libresCurso } : s);
+                const { text, low } = lleno ? { text: "Agotado", low: false } : etiqueta;
+                const soldOut = lleno || etiqueta.soldOut;
                 const selected = sessionId === s.id;
                 return (
                   <button
@@ -195,8 +202,20 @@ export function AddToCartPanel({ course }: { course: Course }) {
         </div>
       )}
 
+      {lleno && (
+        <div className="border-b border-neutral-200 p-6">
+          <p className="text-sm font-semibold text-ink-900">Agotado</p>
+          <p className="mt-1 text-sm text-neutral-500">{pegar("Este curso completó todos sus lugares. Escribinos para saber cuándo vuelve a abrir.")}</p>
+        </div>
+      )}
+      {!lleno && libresCurso != null && libresCurso <= 5 && (
+        <p className="border-b border-neutral-200 px-6 py-3 text-xs font-semibold text-brand-600">
+          {libresCurso === 1 ? "Queda el último lugar" : `Quedan los últimos ${libresCurso} lugares`}
+        </p>
+      )}
+
       {/* Cantidad de inscripciones (no aplica a webinars gratuitos) */}
-      {!isWebinar && !noSessions && (
+      {!isWebinar && !noSessions && !lleno && (
         <div className="border-b border-neutral-200 p-6">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-500">
             Inscripciones
@@ -288,7 +307,9 @@ export function AddToCartPanel({ course }: { course: Course }) {
               className: `w-full ${status === "added" ? "!bg-ink-900" : ""} ${status === "adding" ? "cursor-progress" : ""}`,
             })}
           >
-            {noSessions ? (
+            {lleno ? (
+              "Agotado"
+            ) : noSessions ? (
               "Sin fechas disponibles"
             ) : status === "adding" ? (
               "Agregando…"

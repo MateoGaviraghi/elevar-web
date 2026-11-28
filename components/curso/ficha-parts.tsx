@@ -20,7 +20,7 @@ import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { pegar } from "@/lib/texto";
 import { WHATSAPP_URL } from "@/lib/nav";
 import { openCartDrawer } from "@/lib/cart";
-import { canQuickAdd, quickAddCourse } from "@/lib/quick-add";
+import { agotado, canQuickAdd, quickAddCourse } from "@/lib/quick-add";
 import { Logo } from "@/components/brand/logo";
 import { LOGO_GRAY } from "@/components/brand/logo-geometry";
 
@@ -275,9 +275,9 @@ export function Ctas({ course, tone = "dark", className = "" }: { course: Course
   const ghost = tone === "light" ? BTN.ghostLight : BTN.ghostDark;
   return (
     <div className={`flex flex-col gap-3 sm:flex-row ${className}`}>
-      {realizado(course) ? (
+      {agotado(course) || realizado(course) ? (
         <a href={consultaHref(course)} target="_blank" rel="noopener noreferrer" className={primary}>
-          Consultar próxima fecha
+          {agotado(course) ? "Agotado: consultar próxima fecha" : "Consultar próxima fecha"}
         </a>
       ) : (
         <button type="button" onClick={() => scrollToSection("inscripcion")} className={primary}>
@@ -756,9 +756,9 @@ export function BuyCard({ data }: { data: FichaData }) {
           >
             {added ? "Agregado al carrito" : "Agregar al carrito"}
           </button>
-        ) : realizado(course) ? (
+        ) : agotado(course) || realizado(course) ? (
           <a href={consultaHref(course)} target="_blank" rel="noopener noreferrer" className={`${BTN.primary} w-full ${ink ? "before:!bg-brand-700" : ""}`}>
-            Consultar próxima fecha
+            {agotado(course) ? "Agotado: consultar próxima fecha" : "Consultar próxima fecha"}
           </a>
         ) : (
           <button type="button" onClick={() => scrollToSection("inscripcion")} className={`${BTN.primary} w-full ${ink ? "before:!bg-brand-700" : ""}`}>
@@ -824,7 +824,7 @@ export function PaymentRows({ tpl }: { tpl: ModalityTemplate }) {
 /** Barra fija abajo en el teléfono: precio + inscribirse. */
 export function BuyBar({ course }: { course: Course }) {
   // Ya realizado: "Consultar fecha" es más ancho que "Inscribirme"; el USD queda en la tarjeta.
-  const usd = realizado(course) ? null : priceUSD(course);
+  const usd = realizado(course) || agotado(course) ? null : priceUSD(course);
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-neutral-0/95 backdrop-blur lg:hidden">
       <div className="flex items-center justify-between gap-4 py-3 pl-4 pr-20 sm:pl-6">
@@ -832,10 +832,11 @@ export function BuyBar({ course }: { course: Course }) {
           <p className="truncate text-xs text-neutral-500">{course.code} · {course.title}</p>
           <p className="whitespace-nowrap font-display text-lg font-semibold text-ink-900">
             {priceARS(course)}
-            {usd && <span className="ml-2 text-xs font-medium text-neutral-500">{usd}</span>}
+            {agotado(course) ? <span className="ml-2 text-xs font-semibold text-brand-600">Agotado</span>
+              : usd && <span className="ml-2 text-xs font-medium text-neutral-500">{usd}</span>}
           </p>
         </div>
-        {realizado(course) ? (
+        {agotado(course) || realizado(course) ? (
           <a href={consultaHref(course)} target="_blank" rel="noopener noreferrer" className={`${BTN.primary} shrink-0 !px-5 !py-3`}>
             Consultar fecha
           </a>

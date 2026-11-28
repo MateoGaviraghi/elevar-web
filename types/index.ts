@@ -52,6 +52,10 @@ export interface Course {
   badge: string | null;
   is_featured: boolean;
   sessions: CourseSession[];
+  /** Tope total de lugares del curso, sumando todas sus fechas (panel, D-012); null o ausente = sin tope. */
+  capacity?: number | null;
+  /** Lo que queda de ese tope; null o ausente = sin tope. */
+  seats_available?: number | null;
   description?: string;
   /** Publicado/oculto en el sitio público (se administra desde el panel). */
   is_published?: boolean;

@@ -4,7 +4,7 @@ import { forwardRef } from "react";
 import type { Course, Modality } from "@/types";
 import { ModalityChip } from "@/components/ui/modality-chip";
 import { formatARS, formatDateShort } from "@/lib/formatters";
-import { canQuickAdd, nextSession, quickAddCourse } from "@/lib/quick-add";
+import { agotado, canQuickAdd, nextSession, quickAddCourse } from "@/lib/quick-add";
 
 // Tarjeta alta del carrusel de cursos (referencia: Apple · Get to know iPhone).
 // Sin foto: el código del curso hace de imagen sobre el color de la modalidad.
@@ -17,6 +17,7 @@ export const RAIL_GRADIENTS: Record<Modality, string> = {
 };
 
 export function courseWhen(course: Course): string {
+  if (agotado(course)) return "Agotado";
   if (course.modality === "ASYNC") return "Acceso inmediato";
   const s = nextSession(course);
   return s ? `Próxima fecha: ${formatDateShort(s.starts_at)}` : "Próximamente";

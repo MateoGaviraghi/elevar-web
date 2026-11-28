@@ -21,7 +21,7 @@ export const CURSO_VACIO: CursoDatos = {
   code: "", title: "", slug: "", summary: "", lead: "", description: "", objectives: "", syllabus: [], category: 0,
   modality: "ASYNC", price: "0.00", price_usd: null, currency: "ARS", level: "", duration_hours: null,
   instructor_names: "", instructor_role: "", pdf_url: "", code_suffix: "", position: 0, is_published: false,
-  is_featured: false, badge: "",
+  is_featured: false, badge: "", capacity: null,
 };
 
 const PASOS = ["Datos", "Precio", "Ficha", "Temario", "Revisar"] as const;
@@ -29,7 +29,7 @@ const REVISAR = PASOS.length - 1;
 /** En qué paso vive cada campo: un error vuelve ahí. */
 const PASO_DE: Record<string, number> = {
   title: 0, slug: 0, code: 0, code_suffix: 0, category: 0, modality: 0,
-  price: 1, price_usd: 1, badge: 1, position: 1, is_published: 1, is_featured: 1, currency: 1,
+  price: 1, price_usd: 1, badge: 1, position: 1, is_published: 1, is_featured: 1, currency: 1, capacity: 1,
   lead: 2, summary: 2, description: 2, objectives: 2,
   syllabus: 3, instructor_names: 3, instructor_role: 3, level: 3, duration_hours: 3, pdf_url: 3,
 };
@@ -61,14 +61,16 @@ interface Borrador {
   precio: string;
   precioUsd: string;
   temario: string;
+  /** El tope total como se escribe; vacío = sin tope. */
+  tope: string;
 }
-const borradorDe = (d: CursoDatos): Borrador => ({ datos: d, precio: d.price, precioUsd: d.price_usd ?? "", temario: d.syllabus.join("\n") });
+const borradorDe = (d: CursoDatos): Borrador => ({ datos: d, precio: d.price, precioUsd: d.price_usd ?? "", temario: d.syllabus.join("\n"), tope: d.capacity ? String(d.capacity) : "" });
 const firma = (b: Borrador) => JSON.stringify(b);
 /** Un curso nuevo arranca con el precio vacío: se escribe a propósito (un webinar gratis, 0). */
 const VACIO: Borrador = { ...borradorDe(CURSO_VACIO), precio: "" };
 
 /** Los errores que se ven sin ir al servidor: campos obligatorios y plata. */
-function erroresPropios(b: Borrador): Record<string, string> {
+function erroresPropios(b: Borrador, vendidos = 0): Record<string, string> {
   const e: Record<string, string> = {};
   if (!b.datos.title.trim()) e.title = "Escribí el título del curso.";
   if (!b.datos.slug.trim()) e.slug = "Escribí la dirección (se arma sola con el título).";
@@ -76,6 +78,11 @@ function erroresPropios(b: Borrador): Record<string, string> {
   if (!b.datos.category) e.category = "Elegí una categoría.";
   if (plataTexto(b.precio) === null) e.price = "Escribí un monto, por ejemplo 48000 o 48000,50.";
   if (b.precioUsd.trim() !== "" && plataTexto(b.precioUsd) === null) e.price_usd = "Escribí un monto, por ejemplo 35 o 35,50.";
+  if (b.tope.trim() !== "") {
+    const n = Number(b.tope);
+    if (!Number.isInteger(n) || n < 1) e.capacity = "Escribí un número de lugares, por ejemplo 30, o dejalo vacío.";
+    else if (n < vendidos) e.capacity = `Ya se vendieron ${vendidos} lugares: el tope no puede ser menor.`;
+  }
   return e;
 }
 
@@ -101,6 +108,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
   const [general, setGeneral] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [slugTocado, setSlugTocado] = useState(!nuevo);
+  const [vendidos, setVendidos] = useState(0);
   const [preguntaSalir, setPreguntaSalir] = useState(false);
   const cuerpo = useRef<HTMLDivElement>(null);
   const primerPaso = useRef(true);
@@ -109,7 +117,8 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
   useEffect(() => {
     if (b || detalle.estado.tipo !== "listo" || !detalle.estado.datos) return;
     const c = detalle.estado.datos;
-    const { id: _i, category_nombre: _c, created_at: _a, updated_at: _u, fechas: _f, historial: _h, ...datos } = c;
+    const { id: _i, category_nombre: _c, created_at: _a, updated_at: _u, fechas: _f, historial: _h, seats_taken, ...datos } = c;
+    setVendidos(seats_taken);
     const inicio = borradorDe(datos);
     inicial.current = firma(inicio);
     setB(inicio);
@@ -135,7 +144,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
     setErrores(({ [k]: _fuera, ...resto }) => resto);
     setPreguntaSalir(false);
   };
-  const ponerTexto = (k: "precio" | "precioUsd" | "temario", v: string, campo: string) => {
+  const ponerTexto = (k: "precio" | "precioUsd" | "temario" | "tope", v: string, campo: string) => {
     setB((x) => (x ? { ...x, [k]: v } : x));
     setErrores(({ [campo]: _fuera, ...resto }) => resto);
     setPreguntaSalir(false);
@@ -143,7 +152,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
   /** Valida un campo al salir de él (no por tecla). */
   const alSalir = (campo: string) => {
     if (!b) return;
-    const e = erroresPropios(b)[campo];
+    const e = erroresPropios(b, vendidos)[campo];
     if (e) setErrores((x) => ({ ...x, [campo]: e }));
   };
 
@@ -159,7 +168,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
   };
   const siguiente = () => {
     if (!b) return;
-    const propios = Object.fromEntries(Object.entries(erroresPropios(b)).filter(([k]) => PASO_DE[k] === paso));
+    const propios = Object.fromEntries(Object.entries(erroresPropios(b, vendidos)).filter(([k]) => PASO_DE[k] === paso));
     if (Object.keys(propios).length) {
       setErrores((x) => ({ ...x, ...propios }));
       return mostrarError(propios);
@@ -170,7 +179,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
 
   const guardar = async () => {
     if (!b || guardando) return;
-    const propios = erroresPropios(b);
+    const propios = erroresPropios(b, vendidos);
     if (Object.keys(propios).length) {
       setErrores(propios);
       return mostrarError(propios);
@@ -182,6 +191,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
       price: plataTexto(b.precio)!,
       price_usd: b.precioUsd.trim() === "" ? null : plataTexto(b.precioUsd),
       syllabus: b.temario.split("\n").map((l) => l.trim()).filter(Boolean),
+      capacity: b.tope.trim() === "" ? null : Number(b.tope),
     };
     try {
       const curso = cursoId === null ? await panel.crearCurso(enviar) : await panel.editarCurso(cursoId, enviar);
@@ -262,7 +272,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
               <PanelesPasos actual={paso} nombres={PASOS}>
                 <PasoDatos b={b!} errores={errores} categorias={categorias} poner={poner} alSalir={alSalir}
                   slugTocado={slugTocado} tocarSlug={() => setSlugTocado(true)} />
-                <PasoPrecio b={b!} errores={errores} poner={poner} ponerTexto={ponerTexto} alSalir={alSalir} />
+                <PasoPrecio b={b!} errores={errores} poner={poner} ponerTexto={ponerTexto} alSalir={alSalir} vendidos={vendidos} />
                 <PasoFicha b={b!} errores={errores} poner={poner} />
                 <PasoTemario b={b!} errores={errores} poner={poner} ponerTexto={ponerTexto} />
                 <PasoRevisar b={b!} categorias={categorias} nuevo={nuevo} alIr={irA} />
@@ -295,7 +305,7 @@ function Campo({ id, etiqueta, ayuda, error, children, ancho = false }: { id: st
 const describe = (id: string, error?: string, ayuda?: unknown) => (error ? `curso-${id}-error` : ayuda ? `curso-${id}-ayuda` : undefined);
 
 type Poner = <K extends keyof CursoDatos>(k: K, v: CursoDatos[K]) => void;
-type PonerTexto = (k: "precio" | "precioUsd" | "temario", v: string, campo: string) => void;
+type PonerTexto = (k: "precio" | "precioUsd" | "temario" | "tope", v: string, campo: string) => void;
 interface PasoProps { b: Borrador; errores: Record<string, string>; poner: Poner }
 
 function Texto({ b, errores, poner, id, etiqueta, ayuda, ancho, alSalir }: PasoProps & { id: "title" | "code" | "code_suffix" | "lead" | "instructor_names" | "instructor_role" | "level" | "pdf_url"; etiqueta: string; ayuda?: string; ancho?: boolean; alSalir?: (c: string) => void }) {
@@ -387,7 +397,7 @@ function PasoDatos({ b, errores, poner, categorias, alSalir, slugTocado, tocarSl
   );
 }
 
-function PasoPrecio({ b, errores, poner, ponerTexto, alSalir }: PasoProps & { ponerTexto: PonerTexto; alSalir: (c: string) => void }) {
+function PasoPrecio({ b, errores, poner, ponerTexto, alSalir, vendidos }: PasoProps & { ponerTexto: PonerTexto; alSalir: (c: string) => void; vendidos: number }) {
   const d = b.datos;
   return (
     <div className={grilla}>
@@ -398,6 +408,11 @@ function PasoPrecio({ b, errores, poner, ponerTexto, alSalir }: PasoProps & { po
       <Campo id="price_usd" etiqueta="Precio en dólares (opcional)" error={errores.price_usd} ayuda="Para quien paga desde afuera.">
         <input id="curso-price_usd" inputMode="decimal" value={b.precioUsd} onChange={(e) => ponerTexto("precioUsd", e.target.value, "price_usd")} onBlur={() => alSalir("price_usd")}
           aria-invalid={!!errores.price_usd} aria-describedby={describe("price_usd", errores.price_usd, true)} className={`${conError(errores.price_usd)} tabular-nums`} />
+      </Campo>
+      <Campo id="capacity" etiqueta="Tope total de lugares (opcional)" error={errores.capacity}
+        ayuda={`Suma todas las fechas. Al llegar, el curso queda «Agotado» en el sitio. Vacío: sin tope.${vendidos ? ` Ya se vendieron ${vendidos}.` : ""}`}>
+        <input id="curso-capacity" type="number" min={1} inputMode="numeric" value={b.tope} onChange={(e) => ponerTexto("tope", e.target.value, "capacity")} onBlur={() => alSalir("capacity")}
+          aria-invalid={!!errores.capacity} aria-describedby={describe("capacity", errores.capacity, true)} className={`${conError(errores.capacity)} tabular-nums`} />
       </Campo>
       <Opciones id="badge" etiqueta="Etiqueta en el sitio" valor={d.badge} opciones={ETIQUETAS} onCambiar={(v) => poner("badge", v)} error={errores.badge} />
       <Campo id="position" etiqueta="Posición en las listas" error={errores.position} ayuda="El número más chico va primero.">
@@ -461,6 +476,7 @@ function PasoRevisar({ b, categorias, nuevo, alIr }: { b: Borrador; categorias: 
     { paso: 1, filas: [
       ["Precio", p ? `${p === "0.00" && !u ? "Gratis" : plata(p)}${u ? ` · ${plata(u, "USD")}` : ""}` : vacio], ["Etiqueta", ETIQUETAS.find((e) => e.valor === d.badge)?.texto],
       ["En el sitio", `${d.is_published ? "Publicado" : "Sin publicar"}${d.is_featured ? " · destacado" : ""} · posición ${d.position}`],
+      ["Tope total", b.tope.trim() ? `${b.tope} lugares` : "Sin tope"],
     ] },
     { paso: 2, filas: [["Bajada", corto(d.lead)], ["Resumen", corto(d.summary)], ["Descripción", corto(d.description)], ["Objetivos", corto(d.objectives)]] },
     { paso: 3, filas: [

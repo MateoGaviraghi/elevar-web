@@ -11,7 +11,7 @@ import Link from "next/link";
 import type { Course } from "@/types";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { formatARS } from "@/lib/formatters";
-import { canQuickAdd, quickAddCourse } from "@/lib/quick-add";
+import { agotado, canQuickAdd, quickAddCourse } from "@/lib/quick-add";
 import { courseWhen, RAIL_GRADIENTS } from "@/components/catalog/course-rail-card";
 import { ModalityChip } from "@/components/ui/modality-chip";
 
@@ -163,7 +163,7 @@ export function CourseCard({ course, index }: CourseCardProps) {
               Inscribite gratis
             </Link>
           ) : (
-            <span className="text-sm font-semibold text-neutral-500">Próximamente</span>
+            <span className="text-sm font-semibold text-neutral-500">{agotado(course) ? "Agotado" : "Próximamente"}</span>
           )}
         </div>
       </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Course, Promo } from "@/types";
 import { promoBadge } from "@/lib/promos";
 import { formatARS } from "@/lib/formatters";
-import { canQuickAdd, quickAddCourse } from "@/lib/quick-add";
+import { agotado, canQuickAdd, quickAddCourse } from "@/lib/quick-add";
 import { buttonClasses } from "@/components/ui/button";
 import { ModalityChip } from "@/components/ui/modality-chip";
 import { courseWhen } from "@/components/catalog/course-rail-card";
@@ -84,7 +84,7 @@ export function CourseQuickDetail({ course, promos, onClose }: { course: Course;
           </button>
         ) : (
           <Link href={`/cursos/${course.slug}`} className={buttonClasses({ variant: "primary", size: "md", className: "flex-1 whitespace-nowrap !px-4" })}>
-            {course.modality === "WEBINAR" ? "Inscribirme gratis" : "Elegir fecha"}
+            {agotado(course) ? "Agotado: ver el curso" : course.modality === "WEBINAR" ? "Inscribirme gratis" : "Elegir fecha"}
           </Link>
         )}
         <Link href={`/cursos/${course.slug}`} className={buttonClasses({ variant: "outline", size: "md", className: "flex-1 whitespace-nowrap !px-4" })}>

@@ -383,6 +383,7 @@ function FichaCurso({ id, abierta, fila, origen, onSalida, posicion, onCerrar, o
 
 function EnElSitio({ c, publicando, onPublicar, onEditar }: { c: CursoDetalle; publicando: boolean; onPublicar: (v: boolean) => void; onEditar: () => void }) {
   const sinFecha = conFechas(c.modality) && !c.fechas.some((f) => f.status === "SCHEDULED" && new Date(f.starts_at).getTime() >= Date.now());
+  const lleno = c.capacity !== null && c.seats_taken >= c.capacity;
   return (
     <section data-entra data-escribe aria-labelledby="sitio-titulo" className="flex flex-col gap-3 rounded-[16px] border border-ink-100 p-4">
       <header className="flex items-center gap-3">
@@ -390,7 +391,10 @@ function EnElSitio({ c, publicando, onPublicar, onEditar }: { c: CursoDetalle; p
         <div className="min-w-0">
           <h3 id="sitio-titulo" className="font-display text-lg font-semibold leading-tight text-ink-900">{c.is_published ? "Publicado en el sitio" : "Sin publicar"}</h3>
           <p className="text-xs text-neutral-700">
-            {c.is_published ? (sinFecha ? pegar("Se ve, pero sin fecha por venir no se puede comprar.") : "Se ve en la lista de cursos y se puede comprar.") : "Solo se ve acá, en el panel."}
+            {c.is_published
+              ? lleno ? pegar(`Llegó a su tope de ${c.capacity} lugares: en el sitio se ve «Agotado».`)
+                : sinFecha ? pegar("Se ve, pero sin fecha por venir no se puede comprar.") : "Se ve en la lista de cursos y se puede comprar."
+              : "Solo se ve acá, en el panel."}
           </p>
         </div>
       </header>
@@ -408,6 +412,7 @@ function EnElSitio({ c, publicando, onPublicar, onEditar }: { c: CursoDetalle; p
 function Datos({ c }: { c: CursoDetalle }) {
   const filas: [string, ReactNode][] = [
     ["Precio", `${c.price === "0.00" && !c.price_usd ? "Gratis" : plata(c.price, c.currency)}${c.price_usd ? ` · ${plata(c.price_usd, "USD")}` : ""}`],
+    ["Lugares", c.capacity ? `${c.seats_taken} de ${c.capacity} vendidos` : `${c.seats_taken} vendidos · sin tope`],
     ["Categoría", c.category_nombre],
     ["Código", `${c.code}${c.modality === "LIVE" && c.code_suffix ? ` · ${c.code_suffix}` : ""}`],
     ["Etiqueta", c.badge === "NUEVO" ? "Nuevo" : c.badge === "PROXIMO" ? "Próximo" : "Ninguna"],
@@ -471,6 +476,7 @@ const CAMPO: Record<string, string> = {
   price: "precio", price_usd: "precio en dólares", badge: "etiqueta", position: "posición", is_published: "publicación", is_featured: "destacado",
   lead: "bajada", summary: "resumen", description: "descripción", objectives: "objetivos", syllabus: "temario",
   instructor_names: "disertantes", instructor_role: "cargo", level: "nivel", duration_hours: "duración", pdf_url: "PDF", currency: "moneda",
+  capacity: "tope total",
 };
 
 function HistorialCurso({ eventos }: { eventos: EventoHistorial[] }) {
