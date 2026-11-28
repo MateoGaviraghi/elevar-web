@@ -91,6 +91,7 @@ function errores(b: Borrador, cursos: Curso[], promo: VentaOpciones["promo"] | u
   if (conFecha && !b.fecha) e.fecha = "Elegí la fecha del curso.";
   const fecha = curso?.fechas.find((f) => String(f.id) === b.fecha);
   if (fecha && fecha.libres !== null && cantidad > fecha.libres) e.cantidad = `En esa fecha quedan ${fecha.libres} lugares.`;
+  if (curso && curso.libres !== null && cantidad > curso.libres) e.cantidad = curso.libres === 0 ? "El curso llegó a su tope: no quedan lugares." : `El curso llegó casi a su tope: quedan ${curso.libres} lugares.`;
   b.participantes.slice(0, cantidad).forEach((p, i) => {
     if (p.correo.trim() && !CORREO.test(p.correo.trim())) e.participantes = `El correo del participante ${i + 1} no es válido.`;
   });
@@ -363,7 +364,7 @@ function PasoCurso({ b, errs, poner, alSalir, cursos, curso, conFecha, cantidad 
   return (
     <div className={grilla}>
       <Campo id="curso" etiqueta="Curso" error={errs.curso} ancho
-        ayuda={curso ? `${MODALIDAD[curso.modalidad] ?? curso.modalidad}${curso.publicado ? "" : " · sin publicar"} · ${plata(curso.precio)}${curso.precio_usd ? ` o ${plata(curso.precio_usd, "USD")}` : ""} por lugar` : undefined}>
+        ayuda={curso ? `${MODALIDAD[curso.modalidad] ?? curso.modalidad}${curso.publicado ? "" : " · sin publicar"} · ${plata(curso.precio)}${curso.precio_usd ? ` o ${plata(curso.precio_usd, "USD")}` : ""} por lugar${curso.libres !== null ? ` · quedan ${curso.libres} del tope` : ""}` : undefined}>
         <select id="venta-curso" value={b.curso} onChange={(e) => { poner("curso", e.target.value); poner("fecha", ""); }} onBlur={() => alSalir("curso")}
           aria-invalid={!!errs.curso} aria-describedby={describe("curso", errs.curso, curso)} className={conError(errs.curso)}>
           <option value="">Elegí uno</option>

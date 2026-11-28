@@ -16,13 +16,18 @@ export function nextSession(course: Course): CourseSession | undefined {
     .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())[0];
 }
 
+/** El curso llegó a su tope total de lugares (D-012): no se vende en ninguna fecha. */
+export function agotado(course: Course): boolean {
+  return course.capacity != null && course.seats_available != null && course.seats_available <= 0;
+}
+
 /**
  * Se puede agregar directo si no hace falta elegir nada: asincrónicos,
  * o cursos en vivo con una fecha disponible. Los webinars gratuitos se inscriben
  * desde su ficha (formulario propio).
  */
 export function canQuickAdd(course: Course): boolean {
-  if (course.modality === "WEBINAR") return false;
+  if (course.modality === "WEBINAR" || agotado(course)) return false;
   if (sessionBased(course)) return nextSession(course) != null;
   return true;
 }

@@ -308,6 +308,8 @@ export interface CursoDatos {
   is_published: boolean;
   is_featured: boolean;
   badge: "" | "NUEVO" | "PROXIMO";
+  /** Tope total de lugares del curso, sumando todas sus fechas (D-012); null = sin tope. */
+  capacity: number | null;
 }
 
 export interface Fecha {
@@ -324,6 +326,8 @@ export interface Fecha {
 
 export interface CursoDetalle extends CursoDatos {
   id: number;
+  /** Lugares cobrados de todas las fechas (cuenta para el tope). */
+  seats_taken: number;
   category_nombre: string;
   created_at: string;
   updated_at: string;
@@ -497,6 +501,8 @@ export interface VentaOpciones {
     publicado: boolean;
     precio: string;
     precio_usd: string | null;
+    /** Lo que queda del tope total del curso; null = sin tope. */
+    libres: number | null;
     fechas: { id: number; inicio: string; libres: number | null; cupo: number | null }[];
   }[];
 }

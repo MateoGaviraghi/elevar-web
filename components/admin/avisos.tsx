@@ -35,6 +35,8 @@ export function fraseAviso(a: AvisoCobro): string {
     case "MONTO_DISTINTO":
       return `${medio(a)} aprobó ${d.cobrado ? plata(texto(d.cobrado), texto(d.moneda_cobrada) || "ARS") : "un monto distinto"} y la orden es de ${plata(texto(d.total), texto(d.moneda) || "ARS")}. No se marcó pagada.`;
     case "SIN_LUGAR":
+      // El tope total del curso (D-012) o el cupo de la fecha.
+      if (d.tope !== undefined) return `Pagó ${d.lugares === 1 ? "1 lugar" : `${texto(d.lugares)} lugares`} de ${texto(d.curso)} y el curso ya había llegado a su tope de ${texto(d.tope)} lugares. Hay que reubicarlo o devolverle la plata.`;
       return `Pagó ${d.lugares === 1 ? "1 lugar" : `${texto(d.lugares)} lugares`} de ${texto(d.curso)} (${fechaHora(texto(d.inicio))}) y la fecha ya estaba llena. Hay que reubicarlo o devolverle la plata.`;
     case "CONFIRMACION_FALLIDA":
       return "El mail de compra confirmada no salió. La orden está pagada.";

@@ -237,7 +237,11 @@ export async function validateCart(
 
     let available = true;
     let reason: string | undefined;
-    if (session) {
+    // Tope total del curso (D-012): suma todas sus fechas.
+    if (course.capacity != null && (course.seats_available ?? 0) < item.quantity) {
+      available = false;
+      reason = (course.seats_available ?? 0) <= 0 ? "Este curso está agotado." : "No quedan vacantes suficientes.";
+    } else if (session) {
       if (session.status !== "SCHEDULED") {
         available = false;
         reason = "Esta fecha ya pasó.";
