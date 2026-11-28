@@ -45,7 +45,13 @@ const MENU: GrupoMenu[] = [
     ],
   },
   { titulo: "Catálogo", items: [{ href: "/admin/cursos", texto: "Cursos", icono: "cursos" }] },
-  { titulo: "Administración", items: [{ href: "/admin/auditoria", texto: "Auditoría", icono: "auditoria" }] },
+  {
+    titulo: "Administración",
+    items: [
+      { href: "/admin/cobros", texto: "Cobros", icono: "moneda" },
+      { href: "/admin/auditoria", texto: "Auditoría", icono: "auditoria" },
+    ],
+  },
 ];
 
 const UsuarioContexto = createContext<Yo | null>(null);

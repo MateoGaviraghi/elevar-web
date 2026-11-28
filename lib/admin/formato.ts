@@ -62,7 +62,15 @@ export const ESTADO_ORDEN: Record<string, { texto: string; tono: Tono }> = {
   FULFILLED: { texto: "Cumplida", tono: "ok" },
 };
 
-export const MEDIO_DE_PAGO: Record<string, string> = { MERCADOPAGO: "Mercado Pago", STRIPE: "Stripe" };
+export const MEDIO_DE_PAGO: Record<string, string> = { MERCADOPAGO: "Mercado Pago", STRIPE: "Stripe", MANUAL: "Fuera del sistema" };
+
+/** Cómo se cobró una venta cargada a mano (2026-11-27). */
+export const FORMA_MANUAL: Record<string, string> = {
+  TRANSFERENCIA: "Transferencia",
+  FACTURA: "Factura a empresa",
+  EFECTIVO: "Efectivo",
+  OTRO: "Otro",
+};
 
 export const MODALIDAD: Record<string, string> = {
   ASYNC: "Asincrónico",
@@ -102,6 +110,8 @@ export const ACCION: Record<string, string> = {
   "orden.confirmacion_reenviada": "Reenvió el mail de compra confirmada",
   "aviso.resuelto": "Resolvió un aviso de cobro",
   "aviso.pospuesto": "Pospuso un aviso de cobro",
+  "venta.cargada": "Cargó una venta fuera del sistema",
+  "venta.anulada": "Anuló una venta fuera del sistema",
   "curso.alta": "Creó un curso",
   "curso.cambio": "Editó un curso",
   "fecha.alta": "Agregó una fecha",
@@ -154,7 +164,7 @@ const MOTIVO: Record<string, string> = {
   sin_permiso: "sin permiso",
   sin_perfil: "usuario sin perfil del panel",
 };
-const EXPORTA: Record<string, string> = { correos: "copió los correos", pdf: "bajó el PDF de la lista", inscripciones: "bajó la planilla de inscriptos" };
+const EXPORTA: Record<string, string> = { correos: "copió los correos", pdf: "bajó el PDF de la lista", inscripciones: "bajó la planilla de inscriptos", cobros: "bajó la planilla de cobros" };
 
 /**
  * El detalle de un evento como líneas en castellano para la tarjeta de Auditoría y Mi cuenta (2026-11-26,
@@ -189,6 +199,13 @@ export function detalleEnPalabras(accion: string, detalle: Record<string, unknow
   if (typeof d.medio === "string") lineas.push(`Medio de pago: ${d.medio}`);
   if (typeof d.tipo === "string" && typeof d.aviso === "number") lineas.push(`Aviso: ${TIPO_AVISO_TEXTO[d.tipo] ?? d.tipo}`);
   if (typeof d.dias === "number") lineas.push(`Por ${d.dias} días`);
+  // Venta a mano (2026-11-27): el detalle no lleva datos personales, solo montos y cómo se cargó.
+  if (typeof d.total === "string" && typeof d.moneda === "string") lineas.push(`Total: ${plata(d.total, d.moneda)}`);
+  if (typeof d.forma === "string") lineas.push(`Cómo pagó: ${FORMA_MANUAL[d.forma] ?? d.forma}`);
+  if (typeof d.lugares === "number") lineas.push(`${d.lugares} ${d.lugares === 1 ? "lugar" : "lugares"}`);
+  if (d.precio_acordado === true) lineas.push("Con un total distinto al del catálogo");
+  if (typeof d.confirmacion === "boolean") lineas.push(d.confirmacion ? "Se le mandó la confirmación" : "Sin mail al comprador");
+  if (typeof d.largo_nota === "number") lineas.push(`Nota de ${d.largo_nota} caracteres`);
   return lineas;
 }
 

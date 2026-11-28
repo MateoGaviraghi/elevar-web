@@ -56,7 +56,7 @@ const TRAZOS: Record<string, { lineas: string[]; acento: string }> = {
   celular: { lineas: ["M7 3h10v18H7z"], acento: "M11 17.5h2" },
   flechas: { lineas: [], acento: "M8 9.5 12 5.5l4 4M8 14.5l4 4 4-4" },
   alerta: { lineas: ["M12 3.5 2.8 19.5h18.4z"], acento: "M12 10v4.2M12 16.8v.2" },
-  empresa: { lineas: ["M5 20.5V6.5l7-2.5v16.5M12 9h7v11.5M320.5h18"], acento: "M8 9h1M8 12.5h1M15 12.5h1M15 16h1" },
+  empresa: { lineas: ["M5 20.5V6.5l7-2.5v16.5M12 9h7v11.5M3 20.5h18"], acento: "M8 9h1M8 12.5h1M15 12.5h1M15 16h1" },
 };
 
 /** Lo que reescribe sus íconos: el botón o link más cercano, una tarjeta del Inicio o un bloque marcado. */

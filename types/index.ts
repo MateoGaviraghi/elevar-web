@@ -11,7 +11,8 @@ export type OrderStatus =
 
 /** Medios de pago contemplados en el alcance (PayPal queda sujeto a definición). */
 /** Medios de pago del sitio: Mercado Pago (pesos) y Stripe (dólares, desde el exterior; KAN-42). */
-export type MedioDePago = "MERCADOPAGO" | "STRIPE" | "TRANSFER";
+/** MANUAL: venta cobrada fuera del sitio y cargada desde el panel (2026-11-27); el sitio solo la muestra. */
+export type MedioDePago = "MERCADOPAGO" | "STRIPE" | "TRANSFER" | "MANUAL";
 /** Nombre viejo, con PayPal: solo lo usa components/admin/order-status.ts (de Justo, sin uso en el
  *  sitio). Se borra cuando él actualice ese archivo; el sitio usa MedioDePago. */
 export type PaymentMethod = "MERCADOPAGO" | "PAYPAL" | "TRANSFER";

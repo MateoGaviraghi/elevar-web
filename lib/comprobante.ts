@@ -20,6 +20,7 @@ const METODO: Record<Order["payment_method"], string> = {
   MERCADOPAGO: "Mercado Pago",
   STRIPE: "Stripe",
   TRANSFER: "Transferencia bancaria",
+  MANUAL: "Pago coordinado con ELEVAR",
 };
 
 const pesos = (n: number) =>

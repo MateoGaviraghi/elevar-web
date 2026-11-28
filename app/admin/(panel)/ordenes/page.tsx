@@ -15,7 +15,7 @@ import { Paginacion, TAMANOS } from "@/components/admin/lista/Paginacion";
 import { ChipPunto, Tabla, Vacia, type Columna } from "@/components/admin/lista/Tabla";
 import { avisarContadores } from "@/components/admin/shell";
 import { panel } from "@/lib/admin/api";
-import { MEDIO_DE_PAGO, fechaHora, plata } from "@/lib/admin/formato";
+import { FORMA_MANUAL, MEDIO_DE_PAGO, fechaHora, plata } from "@/lib/admin/formato";
 import type { EstadoOrden, EventoHistorial, OrdenCifras, OrdenDetalle, OrdenFila } from "@/lib/admin/tipos";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
@@ -53,6 +53,7 @@ const MEDIOS: Opcion<string>[] = [
   { valor: "", texto: "Todos" },
   { valor: "MERCADOPAGO", texto: "Mercado Pago" },
   { valor: "STRIPE", texto: "Stripe" },
+  { valor: "MANUAL", texto: "Fuera del sistema" },
 ];
 const FECHAS: Opcion<string>[] = [
   { valor: "", texto: "Siempre" },
@@ -75,6 +76,8 @@ function rangoDe(fecha: string): { desde?: string; hasta?: string } {
 const iniciales = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("") || "·";
 const primerNombre = (n: string) => n.trim().split(/\s+/)[0] ?? "";
 const espera = (o: { status: EstadoOrden; refunded_at: string | null }) => o.status === "PAID" && !o.refunded_at;
+/** Una venta cargada a mano que se anuló queda marcada igual que una devuelta, con otro nombre (2026-11-27). */
+const textoDevuelta = (o: { payment_method: string }) => (o.payment_method === "MANUAL" ? "Anulada" : "Devuelta");
 /** Pagada hace más de 24 h y todavía sin acceso. */
 const demorada = (o: { status: EstadoOrden; refunded_at: string | null; paid_at: string | null }) =>
   espera(o) && !!o.paid_at && Date.now() - new Date(o.paid_at).getTime() > 86_400_000;
@@ -241,6 +244,7 @@ function Ordenes() {
         <FichaOrden id={mostrada} abierta={!!v.ver} fila={filas.find((f) => f.public_id === mostrada)} origen={filaDe(mostrada)} onSalida={alSalir}
           version={version} accion={v.accion} onCerrar={cerrarFicha} onCumplida={cumplida} avisar={avisar}
           onAvisos={() => { setAvisosVersion((n) => n + 1); avisarContadores(); }}
+          onAnulada={(o) => { setVersion((n) => n + 1); avisarContadores(); avisar(`#${o.numero} de ${o.buyer_name}: venta anulada.`); }}
           posicion={idx >= 0 ? `${idx + 1} de ${filas.length}` : undefined}
           onAnterior={idx > 0 ? () => ir({ ver: filas[idx - 1]!.public_id, accion: "" }) : undefined}
           onSiguiente={idx >= 0 && idx < filas.length - 1 ? () => ir({ ver: filas[idx + 1]!.public_id, accion: "" }) : undefined} />
@@ -308,7 +312,7 @@ function Comprador({ o }: { o: OrdenFila }) {
 }
 
 function EstadoFila({ o }: { o: OrdenFila }) {
-  if (o.refunded_at) return <ChipPunto texto="Devuelta" tono="peligro" />;
+  if (o.refunded_at) return <ChipPunto texto={textoDevuelta(o)} tono="peligro" />;
   return (
     <span className="inline-flex flex-col items-center gap-1">
       <ChipPunto texto={ESTADO[o.status].texto} tono={ESTADO[o.status].tono} />
@@ -322,7 +326,7 @@ function FilaMovil({ o }: { o: OrdenFila }) {
     <span className="flex flex-col gap-1.5">
       <Comprador o={o} />
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-12 text-xs text-neutral-700">
-        {o.refunded_at ? <ChipPunto texto="Devuelta" tono="peligro" /> : <ChipPunto texto={ESTADO[o.status].texto} tono={ESTADO[o.status].tono} />}
+        {o.refunded_at ? <ChipPunto texto={textoDevuelta(o)} tono="peligro" /> : <ChipPunto texto={ESTADO[o.status].texto} tono={ESTADO[o.status].tono} />}
         <span className="font-sub text-sm font-semibold text-ink-900">{plata(o.total, o.currency)}</span>
       </span>
       <span className="pl-12 text-xs text-neutral-700">
@@ -350,10 +354,12 @@ interface FichaOrdenProps {
   onCumplida: (o: OrdenDetalle) => Promise<void>;
   /** Se resolvió, pospuso o reenvió un aviso: la banda y la lista vuelven a pedirse. */
   onAvisos: () => void;
+  /** Se anuló una venta cargada a mano. */
+  onAnulada: (o: OrdenDetalle) => void;
   avisar: (texto: string) => void;
 }
 
-function FichaOrden({ id, abierta, fila, origen, onSalida, version, accion, posicion, onCerrar, onAnterior, onSiguiente, onCumplida, onAvisos, avisar }: FichaOrdenProps) {
+function FichaOrden({ id, abierta, fila, origen, onSalida, version, accion, posicion, onCerrar, onAnterior, onSiguiente, onCumplida, onAvisos, onAnulada, avisar }: FichaOrdenProps) {
   const { estado, recargar, setEstado } = useDatosRecordados(() => panel.orden(id), [id, version]);
   const cuerpo = useRef<HTMLDivElement>(null);
   const o = estado.tipo === "listo" && estado.datos.public_id === id ? estado.datos : null;
@@ -378,7 +384,7 @@ function FichaOrden({ id, abierta, fila, origen, onSalida, version, accion, posi
       chips={cabeza && (
         <>
           {cabeza.refunded_at
-            ? <ChipOscuro punto="bg-status-error">Devuelta</ChipOscuro>
+            ? <ChipOscuro punto="bg-status-error">{textoDevuelta(cabeza)}</ChipOscuro>
             : <ChipOscuro punto={cabeza.status === "PAID" ? "bg-brand-500" : cabeza.status === "FULFILLED" ? "bg-status-success" : cabeza.status === "FAILED" ? "bg-status-error" : "bg-status-warning"}>{ESTADO[cabeza.status].texto}</ChipOscuro>}
           <ChipOscuro>{plata(cabeza.total, cabeza.currency)}</ChipOscuro>
           <ChipOscuro>{MEDIO_DE_PAGO[cabeza.payment_method] ?? cabeza.payment_method}</ChipOscuro>
@@ -400,7 +406,9 @@ function FichaOrden({ id, abierta, fila, origen, onSalida, version, accion, posi
                 onCambio={(nueva) => { if (nueva) setEstado({ tipo: "listo", datos: nueva }); else recargar(); onAvisos(); }} />
               {o.refunded_at && (
                 <p data-entra className="rounded-[14px] border border-status-error/35 bg-status-error/10 px-4 py-3 text-sm text-status-error">
-                  <b>Devuelta el {fechaHora(o.refunded_at)}.</b> {MEDIO_DE_PAGO[o.payment_method] ?? o.payment_method} avisó que la plata volvió al comprador.
+                  {o.payment_method === "MANUAL"
+                    ? <><b>Venta anulada el {fechaHora(o.refunded_at)}.</b> El motivo está en las notas internas. Sus lugares quedaron libres.</>
+                    : <><b>Devuelta el {fechaHora(o.refunded_at)}.</b> {MEDIO_DE_PAGO[o.payment_method] ?? o.payment_method} avisó que la plata volvió al comprador.</>}
                   {o.status === "FULFILLED" ? " Ya tenía el acceso: revisá si hay que darlo de baja en el aula." : " No le des el acceso."}
                 </p>
               )}
@@ -418,6 +426,9 @@ function FichaOrden({ id, abierta, fila, origen, onSalida, version, accion, posi
                 </p>
               )}
               <Escribirle key={`e-${o.public_id}`} o={o} enfocar={accion === "escribir"} />
+              {o.payment_method === "MANUAL" && !o.refunded_at && (o.status === "PAID" || o.status === "FULFILLED") && (
+                <AnularVenta key={`a-${o.public_id}`} o={o} onHecho={(nueva) => { setEstado({ tipo: "listo", datos: nueva }); onAnulada(nueva); }} />
+              )}
               <Notas key={`n-${o.public_id}`} o={o} onGuardada={(nueva) => { setEstado({ tipo: "listo", datos: nueva }); avisar("Nota guardada."); }} />
             </div>
           </div>
@@ -526,13 +537,23 @@ function CompradorFicha({ o, avisar }: { o: OrdenDetalle; avisar: (t: string) =>
 
 function Pago({ o }: { o: OrdenDetalle }) {
   const stripe = o.payment_method === "STRIPE";
+  const mano = o.payment_method === "MANUAL";
   const id = stripe ? o.stripe_payment_intent_id : o.mp_payment_id;
-  const filas: [string, ReactNode][] = [
-    ["Medio", MEDIO_DE_PAGO[o.payment_method] ?? o.payment_method],
+  const deMano: [string, ReactNode][] = [
+    ["Cómo pagó", FORMA_MANUAL[o.forma_manual] ?? "—"],
+    ["Comprobante", o.comprobante ? <span className="font-mono [overflow-wrap:anywhere]">{o.comprobante}</span> : "—"],
+    ["Cargada por", o.cargada_por ?? "—"],
+    ...(o.motivo_precio ? [["Por qué ese total", o.motivo_precio] as [string, ReactNode]] : []),
+  ];
+  const delSitio: [string, ReactNode][] = [
     [stripe ? "Pago en Stripe" : "Pago en Mercado Pago", id ? <span className="font-mono [overflow-wrap:anywhere]">{id}</span> : "—"],
     ...(!stripe && o.mp_status ? [["Estado en Mercado Pago", o.mp_status] as [string, ReactNode]] : []),
-    ["Creada", fechaHora(o.created_at)],
-    ["Pagada", o.paid_at ? fechaHora(o.paid_at) : "—"],
+  ];
+  const filas: [string, ReactNode][] = [
+    ["Medio", MEDIO_DE_PAGO[o.payment_method] ?? o.payment_method],
+    ...(mano ? deMano : delSitio),
+    [mano ? "Cargada" : "Creada", fechaHora(o.created_at)],
+    [mano ? "Cobrada" : "Pagada", o.paid_at ? fechaHora(o.paid_at) : "—"],
     ...(o.fulfilled_at ? [["Cumplida", fechaHora(o.fulfilled_at)] as [string, ReactNode]] : []),
   ];
   return (
@@ -602,6 +623,64 @@ function DarAcceso({ o, enfocar, onHecho }: { o: OrdenDetalle; enfocar: boolean;
         </div>
       ) : (
         <BotonFicha onClick={() => setConfirmando(true)} icono="tilde">Ya le di el acceso</BotonFicha>
+      )}
+    </section>
+  );
+}
+
+/** Anular una venta cargada a mano (2026-11-27): queda marcada anulada, libera sus lugares y la nota va a las notas
+ *  internas. Pide nota y confirmar, porque no se deshace desde el panel. */
+function AnularVenta({ o, onHecho }: { o: OrdenDetalle; onHecho: (o: OrdenDetalle) => void }) {
+  const [abierto, setAbierto] = useState(false);
+  const [nota, setNota] = useState("");
+  const [confirmando, setConfirmando] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const errorDeAccion = useErrorDeAccion();
+  const anular = async () => {
+    setOcupado(true);
+    setError(null);
+    try {
+      onHecho(await panel.anularVenta(o.public_id, nota.trim()));
+    } catch (e) {
+      setError(errorDeAccion(e));
+      setConfirmando(false);
+    } finally {
+      setOcupado(false);
+    }
+  };
+  return (
+    <section data-entra data-escribe aria-labelledby="anular-titulo" className="flex flex-col gap-3 rounded-[16px] border border-ink-100 p-4">
+      <header className="flex items-center gap-3">
+        <CuadroIcono nombre="devuelta" />
+        <div className="min-w-0">
+          <h3 id="anular-titulo" className="font-display text-lg font-semibold leading-tight text-ink-900">Anular la venta</h3>
+          <p className="text-xs text-neutral-700">Si se cargó mal o se devolvió la plata</p>
+        </div>
+      </header>
+      {!abierto ? (
+        <BotonFicha variante="peligro" onClick={() => setAbierto(true)} icono="devuelta">Anular esta venta</BotonFicha>
+      ) : (
+        <>
+          <label htmlFor={`anular-${o.public_id}`} className="font-sub text-xs font-semibold text-ink-900">Por qué se anula</label>
+          <textarea id={`anular-${o.public_id}`} value={nota} onChange={(e) => { setNota(e.target.value); setConfirmando(false); }} maxLength={500} rows={2}
+            className="min-h-[64px] resize-y rounded-[12px] border border-ink-100 bg-ink-50/60 p-3 text-base leading-relaxed text-ink-900 outline-none focus:border-ink-900 focus:bg-neutral-0 sm:text-sm" />
+          {error && <p role="alert" className="rounded-[10px] bg-status-error/10 px-3 py-2 text-sm text-status-error">{error}</p>}
+          {confirmando ? (
+            <div className="flex flex-col gap-2 rounded-[14px] bg-ink-900 p-3 text-neutral-0" role="alertdialog" aria-label="Confirmar la anulación">
+              <p className="text-sm">La venta de {plata(o.total, o.currency)} deja de contar como cobrada y se liberan sus lugares. No se puede deshacer desde el panel.</p>
+              <div className="flex flex-wrap gap-2">
+                <BotonFicha variante="peligro" onClick={() => void anular()} deshabilitado={ocupado}>{ocupado ? "Anulando…" : "Sí, anularla"}</BotonFicha>
+                <BotonFicha variante="claro" onClick={() => setConfirmando(false)} deshabilitado={ocupado}>Volver</BotonFicha>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap justify-end gap-2">
+              <BotonFicha variante="contorno" onClick={() => { setAbierto(false); setNota(""); }}>Cancelar</BotonFicha>
+              <BotonFicha variante="peligro" onClick={() => setConfirmando(true)} deshabilitado={nota.trim().length < 3}>Anular</BotonFicha>
+            </div>
+          )}
+        </>
       )}
     </section>
   );
@@ -677,6 +756,8 @@ const TEXTO_EVENTO: Record<string, string> = {
   "orden.confirmacion_reenviada": "Reenvió el mail de compra confirmada",
   "aviso.resuelto": "Resolvió un aviso de cobro",
   "aviso.pospuesto": "Pospuso un aviso de cobro 7 días",
+  "venta.cargada": "Cargó la venta fuera del sistema",
+  "venta.anulada": "Anuló la venta fuera del sistema",
 };
 
 function HistorialOrden({ eventos }: { eventos: EventoHistorial[] }) {
@@ -687,7 +768,7 @@ function HistorialOrden({ eventos }: { eventos: EventoHistorial[] }) {
       <ol className="mt-2 flex flex-col gap-2.5">
         {eventos.map((e, k) => (
           <li key={k} className="flex gap-3 text-sm">
-            <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${e.accion === "orden.cumplida" ? "bg-status-success" : e.accion === "orden.devuelta" ? "bg-status-error" : "bg-ink-200"}`} />
+            <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${e.accion === "orden.cumplida" ? "bg-status-success" : e.accion === "orden.devuelta" || e.accion === "venta.anulada" ? "bg-status-error" : "bg-ink-200"}`} />
             <div className="min-w-0 flex-1">
               <p className="text-ink-900">{TEXTO_EVENTO[e.accion] ?? e.accion}</p>
               <p className="text-xs text-neutral-700">{e.persona} · {fechaHora(e.fecha)}</p>

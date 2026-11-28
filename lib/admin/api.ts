@@ -7,6 +7,12 @@
  */
 import type {
   AvisoCobro,
+  CobroCifras,
+  CobroCursos,
+  CobroFila,
+  CobroMes,
+  VentaDatos,
+  VentaOpciones,
   Categoria,
   ConsultaCifras,
   Contadores,
@@ -256,6 +262,17 @@ export const panel = {
   avisos: () => pedir<AvisoCobro[]>("avisos"),
   resolverAviso: (id: number, nota: string) => escribir<void>(`avisos/${id}/resolver`, "POST", { nota }),
   posponerAviso: (id: number) => escribir<void>(`avisos/${id}/posponer`, "POST"),
+
+  cobros: (p: Params) => pedir<Pagina<CobroFila> & { totales: Totales["por_moneda"] }>(`cobros${consulta(p)}`),
+  cobroCifras: () => pedir<CobroCifras>("cobros/cifras"),
+  cobroMeses: () => pedir<CobroMes[]>("cobros/meses"),
+  cobroCursos: () => pedir<CobroCursos>("cobros/cursos"),
+  /** La planilla para el contador: un link al puente (GET, con la cookie); queda en la auditoría. */
+  urlExportarCobros: (p: Params) => `${BASE}cobros/exportar${consulta(p)}`,
+  ventaOpciones: () => pedir<VentaOpciones>("ventas/opciones"),
+  /** Carga una venta cobrada fuera del sitio. `clave`: un UUID por intento (la misma no la duplica). */
+  cargarVenta: (datos: VentaDatos) => escribir<OrdenDetalle>("ventas", "POST", datos),
+  anularVenta: (publicId: string, nota: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/anular-venta`, "POST", { nota }),
 };
 
 
