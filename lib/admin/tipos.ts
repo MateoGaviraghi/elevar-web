@@ -340,7 +340,8 @@ export interface Categoria {
 
 export type EstadoOrden = "PENDING" | "PAID" | "FAILED" | "CANCELLED" | "FULFILLED";
 
-export type MedioDePago = "MERCADOPAGO" | "STRIPE";
+export type MedioDePago = "MERCADOPAGO" | "STRIPE" | "MANUAL";
+export type FormaManual = "TRANSFERENCIA" | "FACTURA" | "EFECTIVO" | "OTRO";
 
 export interface OrdenFila {
   public_id: string;
@@ -413,6 +414,109 @@ export interface OrdenDetalle {
   mp_status: string;
   stripe_payment_intent_id: string;
   admin_notes: string;
+  /** Venta a mano (2026-11-27); vacíos en las órdenes del sitio. */
+  forma_manual: FormaManual | "";
+  comprobante: string;
+  motivo_precio: string;
+  cargada_por: string | null;
   historial: EventoHistorial[];
   avisos: AvisoCobro[];
+}
+
+// --- Cobros y venta a mano (2026-11-27) -------------------------------------------------------
+
+export type EstadoCobro = "COBRADOS" | "DEVUELTOS" | "A_MANO" | "TODOS";
+
+export interface CobroFila {
+  public_id: string;
+  numero: string;
+  paid_at: string;
+  refunded_at: string | null;
+  buyer_name: string;
+  buyer_company: string;
+  cursos: string[];
+  lugares: number;
+  total: string;
+  currency: string;
+  payment_method: MedioDePago;
+  forma_manual: FormaManual | "";
+  numero_pago: string;
+}
+
+export interface CobroMoneda {
+  moneda: "ARS" | "USD";
+  cobrado: string;
+  cantidad: number;
+  ticket: string | null;
+  mes_anterior: string;
+  devuelto: string;
+  devueltos: number;
+}
+
+export interface CobroCifras {
+  /** «2026-11» */
+  mes: string;
+  por_moneda: CobroMoneda[];
+  cobrados: number;
+  devueltos: number;
+  a_mano: number;
+  todos: number;
+}
+
+export interface CobroCeldaMes {
+  suma: string;
+  cantidad: number;
+  por_medio: Partial<Record<MedioDePago, string>>;
+  devuelto: string;
+}
+
+export interface CobroMes {
+  mes: string;
+  ARS: CobroCeldaMes;
+  USD: CobroCeldaMes;
+}
+
+export interface CobroCurso {
+  id: number;
+  codigo: string;
+  curso: string;
+  lugares: number;
+  suma: string;
+}
+
+export type CobroCursos = Record<"ARS" | "USD", { cursos: CobroCurso[]; resto: string; resto_cursos: number }>;
+
+export interface VentaOpciones {
+  promo: { desde: number; porcentaje: string; nombre: string };
+  dias_atras: number;
+  cursos: {
+    id: number;
+    codigo: string;
+    curso: string;
+    modalidad: string;
+    publicado: boolean;
+    precio: string;
+    precio_usd: string | null;
+    fechas: { id: number; inicio: string; libres: number | null; cupo: number | null }[];
+  }[];
+}
+
+export interface VentaDatos {
+  nombre: string;
+  correo: string;
+  telefono: string;
+  empresa: string;
+  dni: string;
+  curso: number;
+  fecha: number | null;
+  cantidad: number;
+  moneda: "ARS" | "USD";
+  total: string;
+  forma: FormaManual;
+  comprobante: string;
+  fecha_cobro: string;
+  motivo: string;
+  participantes: { nombre: string; correo: string }[];
+  clave: string;
+  confirmar: boolean;
 }

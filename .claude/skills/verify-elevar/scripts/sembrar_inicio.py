@@ -258,6 +258,44 @@ def _sexta_tanda():
     print("sexta tanda sembrada")
 
 
+# --- Séptima tanda (2026-11-27): lo que pide Cobros. Ventas a mano (correos semilla.mano*) en pesos y dólares, con
+# total acordado, una anulada y una de hace dos meses. No pasan por el servicio: no reservan lugar ni mandan mail. ---
+def _septima_tanda():
+    if Order.objects.filter(buyer_email__startswith="semilla.mano").exists():
+        print("séptima tanda ya sembrada"); return
+    from orders.models import FormaManual
+    ahora = timezone.now()
+    cursos = list(Course.objects.filter(price__gt=0)[:3])
+    filas = [
+        # (nombre, empresa, forma, comprobante, moneda, total, motivo, días desde el cobro, anulada, lugares)
+        ("Prueba Laboratorio Norte SA", "Laboratorio Norte", FormaManual.FACTURA, "FC-A 0003-00001245", "ARS", "250000.00", "Precio acordado con la empresa", 2, False, 3),
+        ("Prueba Transferencia", "", FormaManual.TRANSFERENCIA, "TRF-889123", "ARS", "48000.00", "", 5, False, 1),
+        ("Prueba Desde Chile", "", FormaManual.TRANSFERENCIA, "WIRE-5521", "USD", "120.00", "Pagó en dólares desde Chile", 9, False, 1),
+        ("Prueba Cargada Dos Veces", "", FormaManual.EFECTIVO, "", "ARS", "48000.00", "", 3, True, 1),
+        ("Prueba Mes Viejo", "Laboratorio Sur", FormaManual.TRANSFERENCIA, "TRF-700001", "ARS", "96000.00", "", 58, False, 2),
+    ]
+    for k, (nombre, empresa, forma, comprobante, moneda, total, motivo, dias, anulada, lugares) in enumerate(filas):
+        cobro = ahora - timedelta(days=dias)
+        curso = cursos[k % len(cursos)]
+        o = Order.objects.create(
+            buyer_email=f"semilla.mano{k}@ejemplo.com", buyer_name=nombre, buyer_company=empresa, status=OrderStatus.PAID,
+            payment_method=PaymentMethod.MANUAL, currency=moneda, subtotal=Decimal(total), total=Decimal(total), paid_at=cobro,
+            forma_manual=forma, comprobante=comprobante, motivo_precio=motivo, cargada_por=u,
+            discount_label="Precio acordado" if motivo else "",
+            refunded_at=cobro + timedelta(hours=1) if anulada else None,
+            admin_notes="Venta anulada: se cargó dos veces (prueba)." if anulada else "",
+        )
+        Order.objects.filter(pk=o.pk).update(created_at=cobro + timedelta(minutes=10))
+        OrderItem.objects.create(order=o, course=curso, title_snapshot=curso.title, unit_price=Decimal(total) / lugares, quantity=lugares)
+        auditoria.registrar(actor=u, accion="venta.cargada", entidad="order", entidad_id=o.public_id,
+                            detalle={"forma": forma, "moneda": moneda, "total": total, "lugares": lugares,
+                                     "precio_acordado": bool(motivo), "confirmacion": False})
+        if anulada:
+            auditoria.registrar(actor=u, accion="venta.anulada", entidad="order", entidad_id=o.public_id,
+                                detalle={"moneda": moneda, "total": total, "largo_nota": 27})
+    print("séptima tanda sembrada")
+
+
 if YA:
     print("primera tanda ya sembrada")
 else:
@@ -267,3 +305,4 @@ _tercera_tanda()
 _cuarta_tanda()
 _quinta_tanda()
 _sexta_tanda()
+_septima_tanda()
