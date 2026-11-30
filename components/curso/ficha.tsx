@@ -15,6 +15,7 @@ import { Container } from "@/components/ui/container";
 import { SplitLines } from "@/components/anim/split-lines";
 import { gsap } from "@/lib/gsap";
 import { pegar } from "@/lib/texto";
+import { sinCertificado } from "@/lib/formacion-templates";
 import {
   Breadcrumb,
   BuyBar,
@@ -166,7 +167,7 @@ export function CourseFicha({ data }: { data: FichaData }) {
           <section id="cursada" data-tone="dark" className={`bg-ink-900 ${PAD}`}>
             <Container>
               <div className={COL}>
-                <SectionTitle title="Cómo es la cursada" meta="Del pago al certificado" tone="dark" />
+                <SectionTitle title="Cómo es la cursada" meta={sinCertificado(course) ? "Del pago al cierre" : "Del pago al certificado"} tone="dark" />
                 <MeetingRows course={course} />
                 <CursadaPath tpl={tpl} />
               </div>

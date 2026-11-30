@@ -14,7 +14,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Course } from "@/types";
-import { certificadoEnCorto, type ModalityTemplate } from "@/lib/formacion-templates";
+import { certificadoEnCorto, sinCertificado, type ModalityTemplate } from "@/lib/formacion-templates";
 import { formatARS } from "@/lib/formatters";
 import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib/encuentros";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
@@ -317,12 +317,18 @@ export function Breadcrumb({ data }: { data: FichaData }) {
 }
 
 /** Datos rápidos del encabezado. */
+/** «6 horas certificadas»; si el curso no da certificado, «6 horas». */
+const horasDe = (c: Course) => {
+  const h = c.duration_hours ?? 0;
+  return `${h} ${h === 1 ? "hora" : "horas"}${sinCertificado(c) ? "" : h === 1 ? " certificada" : " certificadas"}`;
+};
+
 export function HeroMeta({ data }: { data: FichaData }) {
   const { course, tpl } = data;
   const s = sessionInfo(course);
   const items: { icon: IconName; text: string }[] = [];
   if (s) items.push({ icon: "calendar", text: s.past ? `Se realizó ${cuandoEnOracion(s)}` : `${cap(s.short)} · ${s.time}` });
-  else if (course.duration_hours) items.push({ icon: "clock", text: `${course.duration_hours} ${course.duration_hours === 1 ? "hora certificada" : "horas certificadas"}` });
+  else if (course.duration_hours) items.push({ icon: "clock", text: horasDe(course) });
   const temas = temasOf(course);
   if (temas.length) items.push({ icon: "list", text: `${temas.length} ${temas.some((i) => i.isModule) ? "módulos" : "temas"}` });
   if (course.instructor) items.push({ icon: "user", text: course.instructor.name });
@@ -776,7 +782,7 @@ export function BuyCard({ data }: { data: FichaData }) {
   const quick = canQuickAdd(course);
   const facts: { icon: IconName; text: string }[] = [];
   if (s) facts.push({ icon: "calendar", text: s.past ? `Se realizó ${cuandoEnOracion(s)}` : `${cap(s.short)}, ${s.time}` });
-  else if (course.duration_hours) facts.push({ icon: "clock", text: `${course.duration_hours} horas certificadas` });
+  else if (course.duration_hours) facts.push({ icon: "clock", text: horasDe(course) });
   if (tpl.certificate) facts.push({ icon: "award", text: certificadoEnCorto(tpl.certificate) });
   if (tpl.promos.length) facts.push({ icon: "users", text: "10 % menos inscribiendo 2 o más" });
   if (usd) facts.push({ icon: "globe", text: `${usd} desde otros países` });

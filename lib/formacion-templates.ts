@@ -108,7 +108,8 @@ export const MODALITY_TEMPLATES: Record<Modality, ModalityTemplate> = pegarTodo(
 /**
  * Los bloques de la ficha de un curso: lo propio del curso (cargado en el panel, D-014) encima del texto de su
  * modalidad. Lo que el curso no cambió sale de la modalidad. Un certificado sin tipos = el curso no da certificado.
- * «Cómo es la cursada» y las promociones son siempre los de la modalidad.
+ * «Cómo es la cursada» y las promociones son siempre los de la modalidad; si el curso no da certificado, sin las
+ * frases que lo prometen (Mateo, 2026-11-30: «Sacalo»).
  */
 export function plantillaDe(course: Pick<Course, "modality" | "includes" | "certificate" | "payment">): ModalityTemplate {
   const base = MODALITY_TEMPLATES[course.modality] ?? EMPTY;
@@ -118,8 +119,15 @@ export function plantillaDe(course: Pick<Course, "modality" | "includes" | "cert
     certificate: course.certificate == null ? base.certificate : course.certificate.tiers.length ? course.certificate : null,
     payment: course.payment ?? base.payment,
   });
-  return { ...base, ...propio };
+  if (!sinCertificado(course)) return { ...base, ...propio };
+  const howItWorks = base.howItWorks
+    .filter((t) => !/^El\scurso\sfinaliza\scon\sla\semisión\sdel\scertificado\.$/u.test(t))
+    .map((t) => t.replace(/\sy\sla\semisión\sdel\scertificado\./u, ".").replace(/\sy\sobtener\sel\scertificado\./u, "."));
+  return { ...base, ...propio, howItWorks };
 }
+
+/** El curso dice en el panel que no da certificado (D-014): tipos vacíos. Sin dato propio, vale el de la modalidad. */
+export const sinCertificado = (course: Pick<Course, "certificate">) => course.certificate != null && course.certificate.tiers.length === 0;
 
 /** «Certificado de participación o aprobación», armado con los nombres de los tipos («De participación»…). */
 export function certificadoEnCorto(cert: NonNullable<ModalityTemplate["certificate"]>): string {

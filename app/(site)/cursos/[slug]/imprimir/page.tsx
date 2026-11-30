@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { LOGO_GRAY } from "@/components/brand/logo-geometry";
 import { PrintButton } from "@/components/curso/ficha-parts";
-import { plantillaDe } from "@/lib/formacion-templates";
+import { plantillaDe, sinCertificado } from "@/lib/formacion-templates";
 import { CONTACT } from "@/lib/contact";
 import { formatARS } from "@/lib/formatters";
 import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib/encuentros";
@@ -76,7 +76,7 @@ export default async function PrintCoursePage(props: { params: Promise<{ slug: s
     facts.push(["Fechas", pegar(`${periodo(s).replace(/^d/, "D")} · ${s.meetings!.length} encuentros`)]);
     encuentrosDe(s).forEach((m, i) => facts.push([`Encuentro ${i + 1}`, pegar(`${diaLargo(m.starts_at)}, ${horaDe(m.starts_at)} a ${horaDe(m.ends_at)} h (GMT-3)`)]));
   } else if (when) facts.push(["Fecha y hora", when]);
-  if (course.duration_hours) facts.push(["Duración certificada", `${course.duration_hours} ${course.duration_hours === 1 ? "hora" : "horas"}`]);
+  if (course.duration_hours) facts.push([sinCertificado(course) ? "Duración" : "Duración certificada", `${course.duration_hours} ${course.duration_hours === 1 ? "hora" : "horas"}`]);
   if (course.instructor) facts.push(["Disertante", course.instructor.name]);
   facts.push(["Costo", free ? "Gratuito" : `Argentina: ${formatARS(course.price)}${course.price_usd ? ` · Otros países: USD ${parseFloat(course.price_usd)}` : ""}`]);
 
