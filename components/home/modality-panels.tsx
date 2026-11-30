@@ -61,7 +61,7 @@ function PanelBody({ item, compact = false }: { item: PanelItem; compact?: boole
           <h3 className={`mp-in font-display text-[2.5rem] font-semibold leading-tight tracking-tight [@media(max-height:800px)]:text-3xl`}>{item.title}</h3>
         </>
       )}
-      <p className={`mp-in leading-relaxed text-neutral-0/85 ${compact ? "text-sm" : "mt-3 text-base [@media(max-height:800px)]:text-sm"}`}>{item.desc}</p>
+      <p className={`mp-in leading-relaxed ${compact ? "text-sm" : "mt-3 text-base [@media(max-height:800px)]:text-sm"}`}>{item.desc}</p>
       <div className={compact ? "pt-4" :`mt-auto pt-8 [@media(max-height:800px)]:pt-4`}>
         {item.picks.length > 0 ? (
           <ul className="border-t border-neutral-0/30">
@@ -73,13 +73,13 @@ function PanelBody({ item, compact = false }: { item: PanelItem; compact?: boole
                 >
                   <span className="font-semibold">{c.code}</span>
                   <span className="truncate">{c.title}</span>
-                  <span className="whitespace-nowrap text-neutral-0/80">{c.meta}</span>
+                  <span className="whitespace-nowrap">{c.meta}</span>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          item.note && <p className="mp-in border-t border-neutral-0/30 pt-4 text-sm text-neutral-0/85">{item.note}</p>
+          item.note && <p className="mp-in border-t border-neutral-0/30 pt-4 text-sm">{item.note}</p>
         )}
         <Link
           href={`/formacion/${item.slug}`}
@@ -148,7 +148,7 @@ export function ModalityPanels({ items }: { items: PanelItem[] }) {
                 className={`absolute inset-0 z-10 flex flex-col items-center justify-between py-6 transition-opacity duration-500 ${isOpen ? "pointer-events-none opacity-0" : "opacity-100 hover:bg-neutral-0/10"}`}
               >
                 {/* El nombre que lee el lector de pantalla contiene lo que se ve: «48 cursos · Asincrónicos». */}
-                <span className="text-sm font-semibold tabular-nums text-neutral-0/80">
+                <span className="text-sm font-semibold tabular-nums">
                   {item.count}
                   <span className="sr-only"> {item.count === 1 ? "curso" : "cursos"} ·</span>
                 </span>
@@ -181,7 +181,7 @@ export function ModalityPanels({ items }: { items: PanelItem[] }) {
                 className="flex w-full items-center justify-between gap-4 px-5 py-3 text-left"
               >
                 <span className="font-display text-xl font-semibold">{item.title}</span>
-                <span className="flex items-center gap-3 text-sm text-neutral-0/80">
+                <span className="flex items-center gap-3 text-sm">
                   {item.count}
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden className={`h-4 w-4 transition-transform duration-700 ${isOpen ? "rotate-180" : ""}`}>
                     <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
