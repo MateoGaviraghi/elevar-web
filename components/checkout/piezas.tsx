@@ -16,6 +16,7 @@ import { MercadoPagoLogo, CardBrands, MP_BLUE, MP_BLUE_DARK } from "./mercado-pa
 import { StripeLogo, STRIPE_ACCENT, STRIPE_ACCENT_DARK } from "./stripe";
 import { lineKey, STRIPE_ENABLED, type Checkout } from "./use-checkout";
 import { Casilla } from "@/components/legal/casilla";
+import { fechaEnPantalla } from "@/lib/encuentros";
 
 export type Tono = "claro" | "oscuro";
 
@@ -163,7 +164,7 @@ export function Participantes({ co, tono = "claro" }: { co: Checkout; tono?: Ton
           <div key={key}>
             <p className={`text-sm font-semibold leading-snug ${dark ? "text-neutral-0" : "text-ink-900"}`}>{item.titleSnapshot}</p>
             <p className={`mt-0.5 text-xs ${dark ? "text-neutral-0/55" : "text-neutral-700"}`}>
-              {item.quantity} inscripciones{item.sessionLabel ? ` · ${item.sessionLabel}` : ""}
+              {item.quantity} inscripciones{item.sessionLabel ? ` · ${fechaEnPantalla(item.sessionLabel)}` : ""}
             </p>
             <div className="mt-2 space-y-4">
               {list.map((a, i) => (

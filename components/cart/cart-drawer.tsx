@@ -13,6 +13,7 @@ import { setScrollLocked } from "@/components/anim/smooth-scroll";
 import { buttonClasses } from "@/components/ui/button";
 import { ModalityThumb } from "@/components/catalog/modality-thumb";
 import { QuantityStepper } from "@/components/catalog/add-to-cart-panel";
+import { fechaEnPantalla } from "@/lib/encuentros";
 
 // Panel del carrito: en escritorio entra desde la derecha; en el teléfono sube
 // desde abajo y se cierra arrastrándolo. Se abre con openCartDrawer().
@@ -352,7 +353,7 @@ export function CartDrawer() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium leading-snug text-ink-900">{item.titleSnapshot}</p>
                       {item.sessionLabel && (
-                        <p className="mt-1 text-xs text-neutral-500">{item.sessionLabel}</p>
+                        <p className="mt-1 text-xs text-neutral-500">{fechaEnPantalla(item.sessionLabel)}</p>
                       )}
                       <div className="mt-3 flex items-center gap-4">
                         <QuantityStepper

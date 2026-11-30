@@ -9,7 +9,7 @@ import { getPromos } from "@/lib/api";
 import { promoBadge } from "@/lib/promos";
 import { buttonClasses } from "@/components/ui/button";
 import { formatARS } from "@/lib/formatters";
-import { etiquetaDeFecha } from "@/lib/encuentros";
+import { etiquetaDeFecha, fechaEnPantalla } from "@/lib/encuentros";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { pegar } from "@/lib/texto";
 import { STRIPE_ENABLED } from "@/lib/pagos";
@@ -178,7 +178,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
                   >
                     <span className="min-w-0">
                       <span className="block text-sm font-medium text-ink-900">
-                        {etiquetaDeFecha(s)}
+                        {fechaEnPantalla(etiquetaDeFecha(s))}
                       </span>
                       <span
                         className={`text-xs ${

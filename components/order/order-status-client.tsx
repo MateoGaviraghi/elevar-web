@@ -445,14 +445,16 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
                       <ul className="mt-3 pl-[3.25rem]">
                         {p.encuentros.map((e) => (
                           <li key={e.href} className="border-t border-neutral-0/10 first:border-t-0">
-                            <a href={e.href} target="_blank" rel="noopener noreferrer" aria-label={`${e.etiqueta}, ${e.texto}: agregar a Google Calendar`}
+                            <a href={e.href} target="_blank" rel="noopener noreferrer"
                               className="group grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-left transition-[padding] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:pl-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500">
                               <span className="min-w-0 text-[15px]">
-                                <span className="font-semibold text-neutral-0">{e.etiqueta}</span>
-                                <span className="text-neutral-0/65"> · <span className="whitespace-nowrap">{e.texto}</span></span>
+                                <span className="block font-semibold text-neutral-0">{e.etiqueta}</span>
+                                <span className="block text-neutral-0/65">{pegar(e.texto)}</span>
                               </span>
                               <span className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-neutral-0 transition-colors duration-500 group-hover:text-brand-500">
-                                <span className="hidden sm:inline">Agregar</span>
+                                {/* El nombre del link incluye lo que se ve: «Encuentro 1 Jueves 10 de diciembre, 18:00 h Agregar a Google Calendar». */}
+                                <span className="sr-only sm:not-sr-only">Agregar</span>
+                                <span className="sr-only"> a Google Calendar</span>
                                 <Flecha />
                               </span>
                             </a>

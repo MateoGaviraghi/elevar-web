@@ -31,11 +31,12 @@ import {
   VolverCarrito,
 } from "./piezas";
 import { PhoneInput } from "@/components/ui/phone-input";
+import { fechaEnPantalla } from "@/lib/encuentros";
 
 export const MODALIDAD: Record<Modality, string> = { ASYNC: "Asincrónico", LIVE: "En vivo", WEBINAR: "Webinar", EBOOK: "E-Book" };
 
 export function fechaDe(item: CartItem) {
-  return item.sessionLabel ?? (item.modality === "ASYNC" || item.modality === "EBOOK" ? "A tu ritmo, desde hoy" : "A confirmar");
+  return item.sessionLabel ? fechaEnPantalla(item.sessionLabel) : (item.modality === "ASYNC" || item.modality === "EBOOK" ? "A tu ritmo, desde hoy" : "A confirmar");
 }
 
 const esTelefono = () => typeof window !== "undefined" && window.innerWidth < 1024;

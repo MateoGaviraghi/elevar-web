@@ -18,6 +18,7 @@ import { QuantityStepper } from "@/components/catalog/add-to-cart-panel";
 import { buttonClasses } from "@/components/ui/button";
 import { formatARS } from "@/lib/formatters";
 import { STRIPE_ENABLED } from "@/lib/pagos";
+import { fechaEnPantalla } from "@/lib/encuentros";
 
 function lineKey(courseId: number, sessionId: number | null): string {
   return `${courseId}:${sessionId ?? "x"}`;
@@ -165,7 +166,7 @@ export default function CartPage() {
                                     <rect x="3" y="4" width="18" height="18" rx="2" />
                                     <line x1="3" y1="10" x2="21" y2="10" />
                                   </svg>
-                                  {item.sessionLabel}
+                                  {fechaEnPantalla(item.sessionLabel)}
                                 </span>
                               )}
                             </div>

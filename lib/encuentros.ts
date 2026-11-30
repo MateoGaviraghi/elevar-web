@@ -3,6 +3,7 @@
  * la fecha va del primer encuentro al último. Sin `meetings` (o con uno solo) es un día común, como antes.
  */
 import { formatDate } from "@/lib/formatters";
+import { pegar } from "@/lib/texto";
 import type { Meeting } from "@/types";
 
 const ZONA = "America/Argentina/Buenos_Aires";
@@ -51,3 +52,10 @@ export function etiquetaDeFecha(s: ConEncuentros): string {
   const t = periodo(s);
   return `${t.charAt(0).toUpperCase()}${t.slice(1)} · ${s.meetings!.length} encuentros`;
 }
+
+/**
+ * La etiqueta de una fecha lista para mostrar: pegar() y «· 4 encuentros» unido a lo anterior, así nunca queda
+ * «· 2 / encuentros» ni «de / 2026». Solo para pantalla: el dato guardado (carrito, orden) sigue con espacios comunes.
+ */
+export const fechaEnPantalla = (etiqueta: string) =>
+  pegar(etiqueta).replace(/\s·\s(\d+)\s(encuentros)$/u, " · $1 $2");
