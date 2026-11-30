@@ -20,6 +20,7 @@ import { addItem, openCartDrawer } from "@/lib/cart";
 import { onCollectionChange } from "@/lib/local-db";
 import { CONTACT } from "@/lib/contact";
 import { formatARS, formatDate } from "@/lib/formatters";
+import { etiquetaDeFecha, variosEncuentros } from "@/lib/encuentros";
 import { MODALITIES } from "@/lib/formacion-modalities";
 import { MODALITY_TEMPLATES } from "@/lib/formacion-templates";
 import { PROMOS_SEED, computePricing } from "@/lib/promos";
@@ -56,7 +57,7 @@ function lineFor(course: Course, quantity: number): CartItem {
     modality: course.modality,
     coverImage: course.cover_image,
     code: course.code,
-    sessionLabel: session ? formatDate(session.starts_at) : undefined,
+    sessionLabel: session ? etiquetaDeFecha(session) : undefined,
     quantity,
   };
 }
@@ -429,7 +430,7 @@ function Calculator({ courses, promos, group }: { courses: Course[]; promos: Pro
               <li>
                 {qty} × {formatARS(course.price)} por participante
               </li>
-              {session && <li>Comienza el {formatDate(session.starts_at)}</li>}
+              {session && <li>{variosEncuentros(session) ? etiquetaDeFecha(session) : `Comienza el ${formatDate(session.starts_at)}`}</li>}
               <li>El descuento se aplica solo en el carrito.</li>
             </ul>
             <button ref={cta} type="button" onClick={add} className={`${BTN.primary} mt-5 w-full before:bg-neutral-0 hover:text-ink-900`}>

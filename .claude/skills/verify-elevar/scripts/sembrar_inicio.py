@@ -296,6 +296,39 @@ def _septima_tanda():
     print("séptima tanda sembrada")
 
 
+# --- Octava tanda (2026-11-30): varios encuentros por edición (D-013). Un curso en vivo publicado (SEM5) con una
+#     fecha de 4 encuentros que empieza en 10 días y una compra pagada de esa fecha (semilla.encuentros@). No se repite. ---
+def _octava_tanda():
+    from catalog.models import Category, CourseMeeting
+    if Course.objects.filter(code="SEM5").exists():
+        print("octava tanda ya sembrada"); return
+    cat = Category.objects.order_by("order", "id").first()
+    if cat is None:
+        print("octava tanda: no hay categorías"); return
+    curso = Course.objects.create(
+        code="SEM5", title="Prueba curso en varios encuentros", slug="prueba-sem5", category=cat, modality=Modality.LIVE,
+        is_published=True, price=Decimal("90000.00"), price_usd=Decimal("80.00"), position=900, code_suffix="DIC/26",
+        summary="Resumen inventado para probar una cursada en varios días.",
+        syllabus=["MÓDULO 1 | Prueba de tema uno", "MÓDULO 2 | Prueba de tema dos"],
+        objectives="Probar la ficha con encuentros\nVer el período en el carrito",
+    )
+    hoy = timezone.localtime(timezone.now(), AR).date()
+    dias = [hoy + timedelta(days=d) for d in (10, 12, 17, 19)]
+    encuentros = [(datetime.combine(d, time(18, 0), AR), datetime.combine(d, time(21, 0), AR)) for d in dias]
+    fecha = CourseSession.objects.create(course=curso, starts_at=encuentros[0][0], ends_at=encuentros[-1][1], capacity=20)
+    CourseMeeting.objects.bulk_create(CourseMeeting(session=fecha, starts_at=a, ends_at=b) for a, b in encuentros)
+    orden = Order.objects.create(
+        buyer_email="semilla.encuentros@ejemplo.com", buyer_name="Prueba Encuentros", status=OrderStatus.PAID,
+        currency="ARS", subtotal=curso.price, total=curso.price, payment_method=PaymentMethod.MERCADOPAGO,
+        paid_at=timezone.now(),
+    )
+    OrderItem.objects.create(order=orden, course=curso, session=fecha, title_snapshot=curso.title, unit_price=curso.price,
+                             quantity=1, attendees=[{"name": "Prueba Encuentros", "email": "semilla.encuentros@ejemplo.com"}])
+    CourseSession.objects.filter(pk=fecha.pk).update(seats_taken=1)
+    Course.objects.filter(pk=curso.pk).update(seats_taken=1)
+    print(f"octava tanda sembrada: curso {curso.pk}, fecha {fecha.pk}, orden {orden.public_id}")
+
+
 if YA:
     print("primera tanda ya sembrada")
 else:
@@ -306,3 +339,4 @@ _cuarta_tanda()
 _quinta_tanda()
 _sexta_tanda()
 _septima_tanda()
+_octava_tanda()

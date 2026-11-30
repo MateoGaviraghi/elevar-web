@@ -24,7 +24,8 @@ import {
 import { computePricing } from "@/lib/promos";
 import { pegar, pegarOpt } from "@/lib/texto";
 import { getStoredOrder, saveOrder, setOrderStatus } from "@/lib/orders-store";
-import { arsToUsd, formatDate } from "@/lib/formatters";
+import { arsToUsd } from "@/lib/formatters";
+import { etiquetaDeFecha } from "@/lib/encuentros";
 import { newId } from "@/lib/local-db";
 
 // Mockup de Fase 0: el catálogo, las promociones y las órdenes son locales (sin
@@ -332,12 +333,13 @@ export async function checkout(payload: CheckoutPayload): Promise<CheckoutResult
       title_snapshot: course.title,
       unit_price: course.price,
       quantity: item.quantity,
-      session_label: session ? formatDate(session.starts_at) : (item.sessionLabel ?? null),
+      session_label: session ? etiquetaDeFecha(session) : (item.sessionLabel ?? null),
       attendees: normalizeAttendees(item.attendees, item.quantity),
       code: course.code,
       modality: course.modality,
       starts_at: session?.starts_at ?? null,
       ends_at: session?.ends_at ?? null,
+      meetings: session?.meetings ?? [],
     });
   });
 
@@ -585,6 +587,7 @@ interface OrdenDelServidor {
     session_id: number | null;
     starts_at: string | null;
     ends_at: string | null;
+    meetings?: { starts_at: string; ends_at: string }[];
     title_snapshot: string;
     unit_price: string;
     quantity: number;
@@ -613,6 +616,7 @@ export async function getOrder(publicId: string): Promise<Order> {
         modality: it.modality,
         starts_at: it.starts_at,
         ends_at: it.ends_at,
+        meetings: it.meetings ?? [],
         session_label: local?.items[i]?.session_label ?? null,
         attendees: local?.items[i]?.attendees,
       }));

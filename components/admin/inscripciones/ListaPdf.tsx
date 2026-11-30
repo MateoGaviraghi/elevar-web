@@ -118,8 +118,17 @@ function Lista({ f, personas, generada }: { f: FechaInscripciones; personas: Per
               <Text style={s.titulo}>{f.curso}</Text>
               <View style={s.chips}>
                 <Text style={[s.chip, s.chipMarca]}>{vivo ? "En vivo" : "Webinar"}</Text>
-                <Text style={s.chip}>{dia(f.starts_at)}</Text>
-                <Text style={s.chip}>{hora(f.starts_at)} a {hora(f.ends_at)} h</Text>
+                {f.encuentros.length > 1 ? (
+                  <>
+                    <Text style={s.chip}>Del {dia(f.starts_at)} al {dia(f.ends_at)}</Text>
+                    <Text style={s.chip}>{f.encuentros.length} encuentros</Text>
+                  </>
+                ) : (
+                  <>
+                    <Text style={s.chip}>{dia(f.starts_at)}</Text>
+                    <Text style={s.chip}>{hora(f.starts_at)} a {hora(f.ends_at)} h</Text>
+                  </>
+                )}
                 <Text style={s.chip}>{f.codigo}</Text>
                 {f.status === "CANCELLED" && <Text style={[s.chip, { backgroundColor: "#7F1D1D", borderColor: "#7F1D1D" }]}>Cancelada</Text>}
               </View>

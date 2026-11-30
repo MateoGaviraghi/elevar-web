@@ -224,6 +224,8 @@ export interface FechaInscripciones {
   /** En un webinar, los anotados; en un curso en vivo, los lugares pagos (como el Inicio). */
   inscriptos: number;
   curso_id: number;
+  /** Encuentros de la edición (D-013); vacío = un solo día. */
+  encuentros: Encuentro[];
 }
 
 export interface InscripcionCifras {
@@ -312,10 +314,18 @@ export interface CursoDatos {
   capacity: number | null;
 }
 
+/** Un encuentro de una fecha en vivo (D-013). */
+export interface Encuentro {
+  starts_at: string;
+  ends_at: string;
+}
+
 export interface Fecha {
   id: number;
   starts_at: string;
   ends_at: string;
+  /** Vacío = un solo día (el de starts_at y ends_at). Al guardar se mandan siempre, con uno al menos. */
+  encuentros: Encuentro[];
   timezone: string;
   capacity: number | null;
   seats_taken: number;

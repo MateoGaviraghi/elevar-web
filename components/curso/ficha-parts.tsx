@@ -16,6 +16,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Course } from "@/types";
 import type { ModalityTemplate } from "@/lib/formacion-templates";
 import { formatARS } from "@/lib/formatters";
+import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib/encuentros";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { pegar } from "@/lib/texto";
 import { WHATSAPP_URL } from "@/lib/nav";
@@ -55,19 +56,29 @@ export const pdfHref = (c: Course) => c.pdf_url ?? `/cursos/${c.slug}/imprimir`;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function sessionInfo(c: Course): { short: string; time: string; past: boolean } | null {
+/**
+ * La fecha del curso para mostrar. Con varios encuentros (D-013) `short` es el período, en minúscula
+ * («del 2 al 16 de diciembre de 2026»), y `time` cuántos encuentros son; `multi` lo avisa.
+ */
+export function sessionInfo(c: Course): { short: string; time: string; past: boolean; multi: boolean } | null {
   const s = c.sessions[0];
   if (!s) return null;
   const tz = { timeZone: "America/Argentina/Buenos_Aires" } as const;
   const start = new Date(s.starts_at);
   const end = new Date(s.ends_at);
   const hm = (d: Date) => d.toLocaleTimeString("es-AR", { ...tz, hour: "2-digit", minute: "2-digit", hour12: false });
+  const past = s.status === "FINISHED";
+  if (variosEncuentros(s)) return { short: periodo(s), time: `${s.meetings!.length} encuentros`, past, multi: true };
   return {
     short: start.toLocaleDateString("es-AR", { ...tz, day: "numeric", month: "long", year: "numeric" }),
     time: `${hm(start)} a ${hm(end)} h`,
-    past: s.status === "FINISHED",
+    past,
+    multi: false,
   };
 }
+
+/** «el 2 de diciembre de 2026» o «del 2 al 16 de diciembre de 2026», para dentro de una oración. */
+const cuandoEnOracion = (s: { short: string; multi: boolean }) => (s.multi ? s.short : `el ${s.short}`);
 
 /** Título de bloque: "PRIMERA PARTE – GESTIÓN DE EQUIPOS" (agrupa módulos; puede traer su detalle tras «:»). */
 export interface SyllabusBlock {
@@ -139,7 +150,7 @@ export function leadOf({ course, tpl }: FichaData): string {
       ? `Curso asincrónico${course.duration_hours ? ` de ${course.duration_hours} ${course.duration_hours === 1 ? "hora" : "horas"}` : ""}${who}: lo hacés a tu ritmo.`
       : course.modality === "WEBINAR"
         ? `Webinar gratuito${s && !s.past ? ` del ${s.short}` : ""}${who}.`
-        : `Curso online en vivo${s && !s.past ? ` el ${s.short}` : ""}${who}.`;
+        : `Curso online en vivo${s && !s.past ? ` ${cuandoEnOracion(s)}${s.multi ? `, en ${s.time}` : ""}` : ""}${who}.`;
   const items = temasOf(course);
   const topics = items.slice(0, 3).map((i) => temaEnOracion(i.title));
   const second = items.length
@@ -310,7 +321,7 @@ export function HeroMeta({ data }: { data: FichaData }) {
   const { course, tpl } = data;
   const s = sessionInfo(course);
   const items: { icon: IconName; text: string }[] = [];
-  if (s) items.push({ icon: "calendar", text: s.past ? `Se realizó el ${s.short}` : `${cap(s.short)} · ${s.time}` });
+  if (s) items.push({ icon: "calendar", text: s.past ? `Se realizó ${cuandoEnOracion(s)}` : `${cap(s.short)} · ${s.time}` });
   else if (course.duration_hours) items.push({ icon: "clock", text: `${course.duration_hours} ${course.duration_hours === 1 ? "hora certificada" : "horas certificadas"}` });
   const temas = temasOf(course);
   if (temas.length) items.push({ icon: "list", text: `${temas.length} ${temas.some((i) => i.isModule) ? "módulos" : "temas"}` });
@@ -564,6 +575,48 @@ export function IncludesList({ tpl }: { tpl: ModalityTemplate }) {
  * Cursada (sobre tinta): un recorrido de verdad, en orden. Una línea vertical une los
  * pasos y se pinta de naranja a medida que bajás (scrub); cada punto se llena al pasar.
  */
+/**
+ * Los encuentros de la próxima edición (D-013), como las filas del temario: el número sube desde su máscara,
+ * la línea se dibuja y el día y el horario entran. Solo aparece si la edición tiene dos o más.
+ */
+export function MeetingRows({ course }: { course: Course }) {
+  const s = (course.sessions ?? []).find((x) => x.status === "SCHEDULED" && variosEncuentros(x));
+  const ref = useMotion<HTMLOListElement>((root) => {
+    root.querySelectorAll<HTMLElement>(".me-row").forEach((row) => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: "top 90%", once: true } });
+      tl.from(row.querySelector(".me-rule"), { scaleX: 0, duration: 1.1, ease: "expo.out" });
+      tl.from(row.querySelector(".me-num"), { yPercent: 110, duration: 1, ease: "expo.out" }, 0.05);
+      tl.from(row.querySelectorAll(".me-txt"), { y: 18, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.06 }, 0.12);
+    });
+  });
+  if (!s) return null;
+  const lista = encuentrosDe(s);
+  return (
+    <div className="mb-14">
+      <p className="text-xs font-semibold uppercase tracking-widest text-brand-300">
+        Próxima edición · {lista.length} encuentros
+      </p>
+      <p className="mt-2 font-display text-2xl font-semibold leading-tight text-neutral-0 md:text-3xl">{cap(periodo(s))}</p>
+      <ol ref={ref} className="mt-6">
+        {lista.map((m, i) => (
+          <li key={m.starts_at} className="me-row relative grid grid-cols-[3.5rem_1fr] items-baseline gap-x-4 py-5 sm:grid-cols-[5rem_1fr_auto]">
+            <span aria-hidden className="me-rule absolute inset-x-0 top-0 h-px origin-left bg-neutral-0/15" />
+            <span className="block overflow-hidden">
+              <span className="me-num block font-display text-3xl font-semibold leading-none tabular-nums text-brand-500 md:text-4xl">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+            </span>
+            <span className="me-txt font-display text-lg font-semibold leading-snug text-neutral-0 md:text-xl">{diaLargo(m.starts_at)}</span>
+            <span className="me-txt col-start-2 mt-1 whitespace-nowrap text-[15px] tabular-nums text-neutral-300 sm:col-start-3 sm:mt-0">
+              {horaDe(m.starts_at)} a {horaDe(m.ends_at)} h
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export function CursadaPath({ tpl }: { tpl: ModalityTemplate }) {
   const ref = useMotion<HTMLOListElement>((root) => {
     gsap.fromTo(root.querySelector(".cu-fill"), { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: root, start: "top 70%", end: "bottom 55%", scrub: 0.6 } });
@@ -722,7 +775,7 @@ export function BuyCard({ data }: { data: FichaData }) {
   const usd = priceUSD(course);
   const quick = canQuickAdd(course);
   const facts: { icon: IconName; text: string }[] = [];
-  if (s) facts.push({ icon: "calendar", text: s.past ? `Se realizó el ${s.short}` : `${cap(s.short)}, ${s.time}` });
+  if (s) facts.push({ icon: "calendar", text: s.past ? `Se realizó ${cuandoEnOracion(s)}` : `${cap(s.short)}, ${s.time}` });
   else if (course.duration_hours) facts.push({ icon: "clock", text: `${course.duration_hours} horas certificadas` });
   if (tpl.certificate) facts.push({ icon: "award", text: "Certificado de participación o aprobación" });
   if (tpl.promos.length) facts.push({ icon: "users", text: "10 % menos inscribiendo 2 o más" });

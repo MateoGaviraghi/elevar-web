@@ -23,6 +23,7 @@ import { CONTACT } from "@/lib/contact";
 import { pegar } from "@/lib/texto";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { enlaceGoogleCalendar } from "@/lib/calendario";
+import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib/encuentros";
 import { MODALIDAD } from "@/components/checkout/pase";
 import { MercadoPagoLogo } from "@/components/checkout/mercado-pago";
 import { StripeLogo } from "@/components/checkout/stripe";
@@ -189,7 +190,12 @@ function Confirmada({ order }: { order: Order }) {
     ...(order.buyer_dni ? [{ label: "DNI", value: order.buyer_dni }] : []),
     ...(order.buyer_company ? [{ label: "Empresa", value: order.buyer_company }] : []),
     { label: "Correo", value: order.buyer_email, ancho: true },
-    ...(first.starts_at
+    ...(first.starts_at && first.ends_at && variosEncuentros({ starts_at: first.starts_at, ends_at: first.ends_at, meetings: first.meetings })
+      ? [
+          { label: "Fechas", value: periodo({ starts_at: first.starts_at, ends_at: first.ends_at }).replace(/^d/, "D"), ancho: true },
+          { label: "Encuentros", value: String(first.meetings!.length) },
+        ]
+      : first.starts_at
       ? [
           { label: "Fecha", value: fecha(first.starts_at) },
           { label: "Horario", value: first.ends_at ? `${hora(first.starts_at)} a ${hora(first.ends_at)} h` : `${hora(first.starts_at)} h` },
@@ -224,19 +230,28 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
   };
 
   // Google Calendar con el evento ya cargado (sin DNI ni correo en el enlace).
-  const agenda = first.starts_at && !devuelta
-    ? enlaceGoogleCalendar({
-        titulo: `ELEVAR · ${first.code ?? ""} ${first.title_snapshot}`.replace(/\s+/g, " ").trim(),
-        inicio: first.starts_at,
-        fin: first.ends_at ?? new Date(new Date(first.starts_at).getTime() + 2 * 3600e3).toISOString(),
-        detalle: [
-          `Orden #${orden}`,
-          ...(first.modality ? [`Modalidad: ${MODALIDAD[first.modality]}`] : []),
-          `Tu pase: ${window.location.origin}/orden/${order.public_id}`,
-          `Consultas por WhatsApp: ${CONTACT.whatsappUrl}`,
-        ].join("\n"),
-      })
-    : null;
+  const evento = (inicio: string, fin: string | null | undefined, sufijo = "") =>
+    enlaceGoogleCalendar({
+      titulo: `ELEVAR · ${first.code ?? ""} ${first.title_snapshot}${sufijo}`.replace(/\s+/g, " ").trim(),
+      inicio,
+      fin: fin ?? new Date(new Date(inicio).getTime() + 2 * 3600e3).toISOString(),
+      detalle: [
+        `Orden #${orden}`,
+        ...(first.modality ? [`Modalidad: ${MODALIDAD[first.modality]}`] : []),
+        `Tu pase: ${window.location.origin}/orden/${order.public_id}`,
+        `Consultas por WhatsApp: ${CONTACT.whatsappUrl}`,
+      ].join("\n"),
+    });
+  const agenda = first.starts_at && !devuelta ? evento(first.starts_at, first.ends_at) : null;
+  // Varios encuentros (D-013): un enlace de Google Calendar por encuentro (Mateo: «2 sí», 2026-11-30).
+  const encuentros =
+    first.starts_at && first.ends_at && !devuelta && variosEncuentros({ starts_at: first.starts_at, ends_at: first.ends_at, meetings: first.meetings })
+      ? encuentrosDe({ starts_at: first.starts_at, ends_at: first.ends_at, meetings: first.meetings }).map((m, i, todos) => ({
+          texto: `${diaLargo(m.starts_at)}, ${horaDe(m.starts_at)} h`,
+          etiqueta: `Encuentro ${i + 1}`,
+          href: evento(m.starts_at, m.ends_at, ` · encuentro ${i + 1} de ${todos.length}`),
+        }))
+      : null;
 
   useGSAP(
     () => {
@@ -301,7 +316,9 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
   ];
 
   const pasos = [
-    ...(first.starts_at && agenda
+    ...(encuentros
+      ? [{ n: "01", titulo: "Agendá los encuentros", texto: `Son ${encuentros.length}: cada uno se agrega a Google Calendar por separado.`, accion: "", encuentros }]
+      : first.starts_at && agenda
       ? [{ n: "01", titulo: "Agendá la fecha", texto: `${fecha(first.starts_at)}, ${hora(first.starts_at)} h.`, accion: "Agregar a Google Calendar", href: agenda }]
       : []),
     { n: first.starts_at ? "02" : "01", titulo: "Tu comprobante", texto: devuelta ? "Con el detalle de la compra y la devolución." : "Con el detalle de la compra, para ver o descargar en PDF.", accion: "Ver comprobante", interno: `/orden/${order.public_id}/comprobante` },
@@ -416,7 +433,34 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
                 "group grid w-full grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-4 py-5 text-left transition-[padding] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:pl-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500";
               return (
                 <li key={p.n} className="im-paso border-b border-neutral-0/15">
-                  {"interno" in p && p.interno ? (
+                  {"encuentros" in p && p.encuentros ? (
+                    <div className="py-5">
+                      <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-4">
+                        <span className="font-display text-sm font-semibold tabular-nums text-brand-500">{p.n}</span>
+                        <span className="min-w-0">
+                          <span className="block font-display text-lg font-semibold">{p.titulo}</span>
+                          <span className="block text-[15px] text-neutral-0/65">{pegar(p.texto)}</span>
+                        </span>
+                      </div>
+                      <ul className="mt-3 pl-[3.25rem]">
+                        {p.encuentros.map((e) => (
+                          <li key={e.href} className="border-t border-neutral-0/10 first:border-t-0">
+                            <a href={e.href} target="_blank" rel="noopener noreferrer" aria-label={`${e.etiqueta}, ${e.texto}: agregar a Google Calendar`}
+                              className="group grid min-h-[44px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-left transition-[padding] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:pl-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500">
+                              <span className="min-w-0 text-[15px]">
+                                <span className="font-semibold text-neutral-0">{e.etiqueta}</span>
+                                <span className="text-neutral-0/65"> · <span className="whitespace-nowrap">{e.texto}</span></span>
+                              </span>
+                              <span className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-neutral-0 transition-colors duration-500 group-hover:text-brand-500">
+                                <span className="hidden sm:inline">Agregar</span>
+                                <Flecha />
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : "interno" in p && p.interno ? (
                     <Link href={p.interno} className={cls} aria-label={`${p.titulo}: ${p.accion}`}>
                       {contenido}
                     </Link>

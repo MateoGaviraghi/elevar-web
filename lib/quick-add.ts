@@ -1,7 +1,7 @@
 import type { Course, CourseSession } from "@/types";
 import { addItem, openCartDrawer } from "@/lib/cart";
 import { flyToCart } from "@/components/cart/fly-to-cart";
-import { formatDate } from "@/lib/formatters";
+import { etiquetaDeFecha } from "@/lib/encuentros";
 
 // Agregar un curso desde una tarjeta (carrusel, detalle rápido) sin pasar por la ficha.
 
@@ -51,7 +51,7 @@ export function quickAddCourse(course: Course, from: HTMLElement | null = null, 
     modality: course.modality,
     coverImage: course.cover_image,
     code: course.code,
-    sessionLabel: session ? formatDate(session.starts_at) : undefined,
+    sessionLabel: session ? etiquetaDeFecha(session) : undefined,
     quantity: 1,
     });
     window.setTimeout(openCartDrawer, 550);
