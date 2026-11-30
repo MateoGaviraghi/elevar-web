@@ -34,7 +34,8 @@ const METODO: Record<MedioDePago, string> = {
   MERCADOPAGO: "Mercado Pago",
   STRIPE: "Stripe",
   TRANSFER: "Transferencia",
-  MANUAL: "Pago coordinado con ELEVAR",
+  // «con» pegado a ELEVAR (U+00A0): a 375 px la línea no termina en «con».
+  MANUAL: "Pago coordinado con ELEVAR",
 };
 
 const TZ = "America/Argentina/Buenos_Aires";

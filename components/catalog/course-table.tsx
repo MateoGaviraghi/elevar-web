@@ -21,6 +21,7 @@ import { Container } from "@/components/ui/container";
 import { keepScrollOnNextPath, scrollPageTo } from "@/components/anim/smooth-scroll";
 import { BTN, isFree, priceARS, priceUSD, sessionInfo, useToneBehind } from "@/components/curso/ficha-parts";
 import { pegar } from "@/lib/texto";
+import { agotado } from "@/lib/quick-add";
 
 // ── Datos ────────────────────────────────────────────────────────────────────
 
@@ -127,7 +128,9 @@ function M({ children, className = "" }: { children: ReactNode; className?: stri
 }
 
 function Row({ c, muted, onEnter }: { c: Course; muted?: boolean; onEnter: (c: Course, row: HTMLElement) => void }) {
-  const price = priceARS(c);
+  // Curso que llegó a su tope total (D-012): «Agotado» en lugar del precio, para no enterarse recién en su ficha.
+  const lleno = agotado(c);
+  const price = lleno ? "Agotado" : priceARS(c);
   return (
     <Link
       href={`/cursos/${c.slug}`}
@@ -147,12 +150,14 @@ function Row({ c, muted, onEnter }: { c: Course; muted?: boolean; onEnter: (c: C
       {/* Celular: los datos en una línea debajo del título. */}
       <span className="mt-2 block overflow-hidden text-sm text-neutral-500 md:hidden">
         <span className="ct-in block">
-          {[whenOrWho(c), hours(c) !== "—" ? hours(c) : null, price].filter(Boolean).join(" · ")}
+          {[whenOrWho(c), hours(c) !== "—" ? hours(c) : null, lleno ? null : price].filter(Boolean).join(" · ")}
+          {/* Celular: «Agotado» en su propio renglón, debajo de los datos (así no corta «12:58 / h»). */}
+          {lleno && <span className="block font-semibold text-brand-600">Agotado</span>}
         </span>
       </span>
       <M className="hidden text-sm text-neutral-600 md:block">{whenOrWho(c)}</M>
       <M className="hidden text-sm tabular-nums text-neutral-600 md:block">{hours(c)}</M>
-      <M className={`hidden text-right text-sm font-semibold tabular-nums md:block ${isFree(c) ? "text-brand-600" : ""}`}>{price}</M>
+      <M className={`hidden text-right text-sm font-semibold tabular-nums md:block ${isFree(c) || lleno ? "text-brand-600" : ""}`}>{price}</M>
       <span className="hidden justify-end md:flex">
         <Arrow className="-translate-x-1 text-brand-500 opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:opacity-100" />
       </span>
@@ -301,7 +306,7 @@ function Preview({ api }: { api: MutableRefObject<PreviewApi | null> }) {
           <div className={`flex items-end justify-between border-t border-neutral-0/15 ${compact ? "mt-4 pt-3" : "mt-5 pt-4"}`}>
             <div>
               <div className="text-xl font-semibold tabular-nums">{priceARS(course)}</div>
-              {usd && <div className="text-xs text-neutral-400">{usd} otros países</div>}
+              {agotado(course) ? <div className="text-xs font-semibold text-brand-400">Agotado</div> : usd && <div className="text-xs text-neutral-400">{usd} otros países</div>}
             </div>
             <span className="flex items-center gap-1.5 text-sm font-semibold text-brand-400">
               Ver curso <Arrow />

@@ -205,7 +205,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
       {lleno && (
         <div className="border-b border-neutral-200 p-6">
           <p className="text-sm font-semibold text-ink-900">Agotado</p>
-          <p className="mt-1 text-sm text-neutral-500">{pegar("Este curso completó todos sus lugares. Escribinos para saber cuándo vuelve a abrir.")}</p>
+          <p className="mt-1 text-sm text-neutral-700">{pegar("Este curso completó todos sus lugares. Escribinos para saber cuándo vuelve a abrir.")}</p>
         </div>
       )}
       {!lleno && libresCurso != null && libresCurso <= 5 && (
