@@ -382,7 +382,6 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
                   href={CONTACT.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Transferencia o factura a empresa: escribinos por WhatsApp"
                   className="group grid w-full grid-cols-[3.25rem_minmax(0,1fr)_auto] sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-4 py-5 text-left transition-[padding] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:pl-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500"
                 >
                   <span className="flex h-10 items-center text-neutral-0/80"><IconoWhatsApp /></span>
@@ -402,7 +401,7 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
             {pasos.map((p) => {
               const contenido = (
                 <>
-                  <span className="font-display text-sm font-semibold tabular-nums text-brand-500">{p.n}</span>
+                  <span aria-hidden className="font-display text-sm font-semibold tabular-nums text-brand-400">{p.n}</span>
                   <span className="min-w-0">
                     <span className="block font-display text-lg font-semibold">{p.titulo}</span>
                     <span className="block text-[15px] text-neutral-0/65">{pegar(p.texto)}</span>
@@ -418,11 +417,11 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
               return (
                 <li key={p.n} className="im-paso border-b border-neutral-0/15">
                   {"interno" in p && p.interno ? (
-                    <Link href={p.interno} className={cls} aria-label={`${p.titulo}: ${p.accion}`}>
+                    <Link href={p.interno} className={cls}>
                       {contenido}
                     </Link>
                   ) : "href" in p && p.href ? (
-                    <a href={p.href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${p.titulo} ${p.accion}`}>
+                    <a href={p.href} target="_blank" rel="noopener noreferrer" className={cls}>
                       {contenido}
                     </a>
                   ) : (

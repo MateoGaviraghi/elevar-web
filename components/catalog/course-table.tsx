@@ -143,7 +143,7 @@ function Row({ c, muted, onEnter }: { c: Course; muted?: boolean; onEnter: (c: C
       <M className="font-mono text-sm font-semibold tabular-nums text-brand-600">{c.code}</M>
       {/* Título: dos líneas como máximo, sin cortar en el celular. */}
       <span className="ct-title mt-1 block overflow-hidden md:mt-0">
-        <span className="ct-in block text-[17px] font-medium leading-snug transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] md:text-lg md:group-hover:translate-x-2">
+        <span className="ct-in block text-[17px] font-medium leading-snug [text-wrap:balance] transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] md:text-lg md:group-hover:translate-x-2">
           {c.title}
         </span>
       </span>
@@ -299,7 +299,8 @@ function Preview({ api }: { api: MutableRefObject<PreviewApi | null> }) {
           </div>
           <p className={`mt-3 font-display font-semibold leading-snug ${compact ? "line-clamp-2 text-base" : "line-clamp-3 text-lg"}`}>{course.title}</p>
           <dl className={`mt-4 space-y-1.5 text-sm text-neutral-300 ${compact ? "hidden" : ""}`}>
-            {s && <div>{s.past ? `Se realizó el ${s.short}` : `${s.short} · ${s.time}`}</div>}
+            {/* El horario va entero (U+00A0): no se corta en «12:58 / h». */}
+            {s && <div>{s.past ? `Se realizó el ${s.short}` : `${s.short} · ${s.time.replace(/ /g, " ")}`}</div>}
             {course.duration_hours && <div>{course.duration_hours} horas certificadas</div>}
             {course.instructor?.name && <div className="truncate">{course.instructor.name}</div>}
           </dl>
