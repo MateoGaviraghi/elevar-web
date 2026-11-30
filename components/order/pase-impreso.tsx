@@ -33,10 +33,10 @@ export function PaseImpreso({ d }: { d: DatosPase }) {
     <div className="im-pase relative mx-auto w-full max-w-[520px]">
       {/* El papel sale hacia arriba desde la ranura: lo que asoma primero es el encabezado. */}
       <div className="relative overflow-hidden pt-6">
-        <div className="im-papel relative overflow-hidden bg-brand-500 text-neutral-0 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
+        <div className="im-papel relative overflow-hidden bg-brand-600 text-neutral-0 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
           <Anillos className="pointer-events-none absolute -right-16 -top-16 h-80 w-80 text-neutral-0/20 lg:-right-20 lg:-top-20 lg:h-96 lg:w-96" />
           <div className="relative p-6 lg:p-8">
-            <div className="flex items-center justify-between text-[12px] font-medium text-neutral-0/80">
+            <div className="flex items-center justify-between text-[12px] font-medium">
               <span>ELEVAR · Pase de inscripción</span>
               <span className="tabular-nums">
                 {d.lugares} {d.lugares === 1 ? "lugar" : "lugares"}
@@ -52,7 +52,7 @@ export function PaseImpreso({ d }: { d: DatosPase }) {
                   </span>
                 ))}
               </span>
-              {d.resto > 0 && <span className="ml-2 align-top text-2xl font-semibold text-neutral-0/75">+{d.resto}</span>}
+              {d.resto > 0 && <span className="ml-2 align-top text-2xl font-semibold">+{d.resto}</span>}
             </p>
             {/* sinViuda: palabras chicas pegadas y las dos últimas juntas; line-clamp-3 para que el título se lea entero (2026-11-25). */}
             <p className="mt-3 line-clamp-3 text-[15px] font-medium leading-snug lg:text-base">{sinViuda(d.titulo)}</p>
@@ -61,7 +61,7 @@ export function PaseImpreso({ d }: { d: DatosPase }) {
               <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 border-t border-neutral-0/25 pt-4 text-sm">
                 {d.filas.map((f) => (
                   <div key={f.label} className={`min-w-0 ${f.ancho ? "col-span-2" : ""}`}>
-                    <dt className="text-[12px] text-neutral-0/70">{f.label}</dt>
+                    <dt className="text-[12px]">{f.label}</dt>
                     <dd className="font-semibold [overflow-wrap:anywhere]">{sinViuda(pegar(f.value))}</dd>
                   </div>
                 ))}
@@ -71,7 +71,7 @@ export function PaseImpreso({ d }: { d: DatosPase }) {
                   Si la última fila deja libre la columna derecha va ahí; si no, en una fila propia. */}
               <div className={huecoFinal(d.filas) ? "absolute bottom-0 right-0 flex w-1/2 translate-y-1/3 justify-end pr-1" : "mt-5 flex justify-end pr-1 lg:mt-6"}>
                 <div
-                  className={`im-sello pointer-events-none -rotate-[8deg] border-[3px] px-3 py-1 font-display text-lg font-bold uppercase tracking-[0.2em] outline outline-[1.5px] outline-offset-[3px] sm:text-2xl lg:px-4 lg:py-1.5 lg:text-3xl ${
+                  className={`im-sello pointer-events-none -rotate-[8deg] border-[3px] px-3 py-1 font-display text-xl font-bold uppercase tracking-[0.2em] outline outline-[1.5px] outline-offset-[3px] sm:text-2xl lg:px-4 lg:py-1.5 lg:text-3xl ${
                     d.selloTono === "ok"
                       ? "border-ink-900 text-ink-900 outline-ink-900"
                       : d.selloTono === "void"
@@ -94,10 +94,10 @@ export function PaseImpreso({ d }: { d: DatosPase }) {
           <div className="relative flex items-end justify-between gap-4 p-6 lg:px-8 lg:py-6">
             <div className="min-w-0 text-sm">
               <p className="whitespace-nowrap font-semibold tabular-nums tracking-wide">Orden #{d.orden}</p>
-              <p className="mt-0.5 whitespace-pre-line text-neutral-0/75">{d.pago}</p>
+              <p className="mt-0.5 whitespace-pre-line">{d.pago}</p>
             </div>
             <div className="shrink-0 text-right">
-              <p className="text-[12px] text-neutral-0/70">Total</p>
+              <p className="text-[12px]">Total</p>
               <p className="font-display text-3xl font-bold tabular-nums tracking-tight sm:text-4xl lg:text-5xl">{d.total}</p>
             </div>
           </div>

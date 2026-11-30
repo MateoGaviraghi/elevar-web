@@ -125,7 +125,7 @@ export function CourseCard({ course, index }: CourseCardProps) {
       {/* Bloque de color: el fondo se achica con scaleY; el código viaja a la esquina */}
       <div className="cr-block pointer-events-none relative h-[52%] shrink-0">
         <div className={`cr-bg absolute inset-0 origin-top bg-gradient-to-br ${RAIL_GRADIENTS[course.modality]}`} />
-        <span className="cr-num absolute left-6 top-5 font-mono text-xs tabular-nums text-neutral-0/60">
+        <span className="cr-num absolute left-6 top-5 font-mono text-xs tabular-nums text-neutral-0">
           {String(index + 1).padStart(2, "0")}
         </span>
         {course.badge && (
