@@ -230,12 +230,15 @@ function Vienen({ estado }: { estado: EstadoDatos<InscripcionCifras> }) {
 
 // --- Las celdas -------------------------------------------------------------------------------------------
 
+/** Con varios encuentros (D-013), la fila dice cuántos: el día que muestra es el del primero. */
+const encuentros = (f: FechaInscripciones) => (f.encuentros.length > 1 ? ` · ${f.encuentros.length} encuentros` : "");
+
 function Cuando({ f }: { f: FechaInscripciones }) {
   const pasada = new Date(f.starts_at).getTime() < Date.now();
   return (
     <span className="block whitespace-nowrap">
       <span className="block font-sub text-sm font-semibold capitalize text-ink-900">{dia(f.starts_at)} · {hora(f.starts_at)}</span>
-      <span className={`block text-xs ${pasada ? "text-neutral-700" : "font-semibold text-brand-600"}`}>{cuanto(f.starts_at)}</span>
+      <span className={`block text-xs ${pasada ? "text-neutral-700" : "font-semibold text-brand-600"}`}>{cuanto(f.starts_at)}{encuentros(f)}</span>
     </span>
   );
 }
@@ -279,7 +282,7 @@ function FilaMovil({ f }: { f: FechaInscripciones }) {
       <Curso f={f} />
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-12 text-xs text-neutral-700">
         <span className="font-sub text-sm font-semibold capitalize text-ink-900">{dia(f.starts_at)} · {hora(f.starts_at)}</span>
-        <span>{cuanto(f.starts_at)}</span>
+        <span>{cuanto(f.starts_at)}{encuentros(f)}</span>
       </span>
       <span className="flex items-center gap-3 pl-12">
         <Cupo f={f} />
@@ -330,7 +333,14 @@ function FichaFecha({ id, abierta, fila, origen, onSalida, posicion, onCerrar, o
       chips={cabeza && (
         <>
           <ChipOscuro punto={ESTADO[cabeza.status].punto}>{ESTADO[cabeza.status].texto}</ChipOscuro>
-          <ChipOscuro>{mayuscula(dia(cabeza.starts_at))} · {hora(cabeza.starts_at)} a {hora(cabeza.ends_at)}</ChipOscuro>
+          {cabeza.encuentros.length > 1 ? (
+            <>
+              <ChipOscuro>Del {dia(cabeza.starts_at)} al {dia(cabeza.ends_at)}</ChipOscuro>
+              <ChipOscuro>{cabeza.encuentros.length} encuentros</ChipOscuro>
+            </>
+          ) : (
+            <ChipOscuro>{mayuscula(dia(cabeza.starts_at))} · {hora(cabeza.starts_at)} a {hora(cabeza.ends_at)}</ChipOscuro>
+          )}
           <ChipOscuro>{cuanto(cabeza.starts_at)}</ChipOscuro>
           <ChipOscuro punto={llena(cabeza) ? "bg-status-error" : undefined}>
             {numero(cabeza.inscriptos)}{cabeza.capacity !== null ? ` de ${numero(cabeza.capacity)} lugares` : cabeza.inscriptos === 1 ? " inscripto" : " inscriptos"}

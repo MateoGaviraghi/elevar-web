@@ -6,6 +6,8 @@
  */
 import type { Modality, Order } from "@/types";
 import { CONTACT } from "@/lib/contact";
+import { periodo, variosEncuentros } from "@/lib/encuentros";
+import { pegar } from "@/lib/texto";
 
 const TZ = "America/Argentina/Buenos_Aires";
 
@@ -83,7 +85,10 @@ export function armarComprobante(order: Order, origen: string): Comprobante {
 
   const lineas: LineaComprobante[] = order.items.map((it) => {
     const unit = parseFloat(it.unit_price);
-    const cuando = it.starts_at
+    const varios = !!it.starts_at && !!it.ends_at && variosEncuentros({ starts_at: it.starts_at, ends_at: it.ends_at, meetings: it.meetings });
+    const cuando = varios
+      ? pegar(`${periodo({ starts_at: it.starts_at!, ends_at: it.ends_at! }).replace(/^d/, "D")} · ${it.meetings!.length} encuentros`)
+      : it.starts_at
       ? `${fechaLarga(it.starts_at)}, ${hora(it.starts_at)}${it.ends_at ? ` a ${hora(it.ends_at)}` : ""} h`
       : it.session_label ?? (it.modality === "ASYNC" ? "A tu ritmo, 90 días de acceso" : "");
     return {

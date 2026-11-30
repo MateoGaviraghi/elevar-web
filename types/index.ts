@@ -25,6 +25,12 @@ export interface Category {
   slug: string;
 }
 
+/** Un encuentro de una fecha en vivo (D-013): una edición puede dictarse en varios días. */
+export interface Meeting {
+  starts_at: string;
+  ends_at: string;
+}
+
 export interface CourseSession {
   id: number;
   starts_at: string;
@@ -33,6 +39,8 @@ export interface CourseSession {
   capacity: number | null;
   seats_available: number | null;
   status: SessionStatus;
+  /** Vacío o ausente: un solo día. Con dos o más, la fecha va del primero al último. */
+  meetings?: Meeting[];
 }
 
 export interface Course {
@@ -215,6 +223,8 @@ export interface OrderItem {
   modality?: Modality;
   starts_at?: string | null;
   ends_at?: string | null;
+  /** Encuentros de la fecha (D-013); vacío = un solo día. */
+  meetings?: Meeting[];
 }
 
 export interface Order {

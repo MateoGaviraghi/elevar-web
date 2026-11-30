@@ -155,7 +155,7 @@ export const CAMPO_CURSO: Record<string, string> = {
   price: "precio", price_usd: "precio en dólares", badge: "etiqueta", position: "posición", is_published: "publicación", is_featured: "destacado",
   lead: "bajada", summary: "resumen", description: "descripción", objectives: "objetivos", syllabus: "temario",
   instructor_names: "disertantes", instructor_role: "cargo", level: "nivel", duration_hours: "duración", pdf_url: "PDF", currency: "moneda",
-  starts_at: "inicio", ends_at: "fin", capacity: "cupo", location: "lugar", meeting_url: "link de la reunión", status: "estado",
+  starts_at: "inicio", ends_at: "fin", encuentros: "encuentros", capacity: "cupo", location: "lugar", meeting_url: "link de la reunión", status: "estado",
 };
 
 const MOTIVO: Record<string, string> = {

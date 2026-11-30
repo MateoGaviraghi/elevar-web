@@ -22,6 +22,7 @@ import {
   Certificate3D,
   Ctas,
   CursadaPath,
+  MeetingRows,
   HeroMeta,
   IncludesList,
   InstructorFeature,
@@ -166,6 +167,7 @@ export function CourseFicha({ data }: { data: FichaData }) {
             <Container>
               <div className={COL}>
                 <SectionTitle title="Cómo es la cursada" meta="Del pago al certificado" tone="dark" />
+                <MeetingRows course={course} />
                 <CursadaPath tpl={tpl} />
               </div>
             </Container>
