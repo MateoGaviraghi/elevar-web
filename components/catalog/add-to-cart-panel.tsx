@@ -14,6 +14,7 @@ import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { pegar } from "@/lib/texto";
 import { STRIPE_ENABLED } from "@/lib/pagos";
 import { agotado } from "@/lib/quick-add";
+import { certificadoEnCorto } from "@/lib/formacion-templates";
 import { WebinarSignupModal } from "@/components/formacion/webinar-signup";
 
 function seatsLabel(s: CourseSession): { text: string; soldOut: boolean; low: boolean } {
@@ -343,9 +344,16 @@ export function AddToCartPanel({ course }: { course: Course }) {
               ? "Acceso al encuentro online"
               : "Acceso al material del curso"}
           </li>
-          <li className="flex items-center gap-2">
-            <Dot /> Certificado de participación
-          </li>
+          {/* Sin certificado propio (D-014), el texto de siempre; con uno, sus tipos, y si el curso no da, nada. */}
+          {course.certificate == null ? (
+            <li className="flex items-center gap-2">
+              <Dot /> Certificado de participación
+            </li>
+          ) : course.certificate.tiers.length > 0 ? (
+            <li className="flex items-center gap-2">
+              <Dot /> {certificadoEnCorto(course.certificate)}
+            </li>
+          ) : null}
         </ul>
       </div>
 

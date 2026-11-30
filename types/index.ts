@@ -82,6 +82,11 @@ export interface Course {
   pdf_url?: string | null;
   /** Mes y año del código de los cursos en vivo ("NOV/27"). */
   code_suffix?: string | null;
+  /** Contenido propio del curso (panel, D-014). null o ausente = el texto de su modalidad. */
+  includes?: string[] | null;
+  /** `tiers` vacío = el curso no da certificado. */
+  certificate?: { intro: string; tiers: { name: string; rule: string }[] } | null;
+  payment?: { region: string; methods: string[] }[] | null;
 }
 
 export interface Paginated<T> {

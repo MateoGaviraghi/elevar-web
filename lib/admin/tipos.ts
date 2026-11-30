@@ -312,6 +312,11 @@ export interface CursoDatos {
   badge: "" | "NUEVO" | "PROXIMO";
   /** Tope total de lugares del curso, sumando todas sus fechas (D-012); null = sin tope. */
   capacity: number | null;
+  /** Contenido propio del curso (D-014); null = el texto de su modalidad. */
+  includes: string[] | null;
+  /** `tiers` vacío = el curso no da certificado. */
+  certificate: { intro: string; tiers: { name: string; rule: string }[] } | null;
+  payment: { region: string; methods: string[] }[] | null;
 }
 
 /** Un encuentro de una fecha en vivo (D-013). */

@@ -14,7 +14,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Course } from "@/types";
-import type { ModalityTemplate } from "@/lib/formacion-templates";
+import { certificadoEnCorto, type ModalityTemplate } from "@/lib/formacion-templates";
 import { formatARS } from "@/lib/formatters";
 import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib/encuentros";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
@@ -777,7 +777,7 @@ export function BuyCard({ data }: { data: FichaData }) {
   const facts: { icon: IconName; text: string }[] = [];
   if (s) facts.push({ icon: "calendar", text: s.past ? `Se realizó ${cuandoEnOracion(s)}` : `${cap(s.short)}, ${s.time}` });
   else if (course.duration_hours) facts.push({ icon: "clock", text: `${course.duration_hours} horas certificadas` });
-  if (tpl.certificate) facts.push({ icon: "award", text: "Certificado de participación o aprobación" });
+  if (tpl.certificate) facts.push({ icon: "award", text: certificadoEnCorto(tpl.certificate) });
   if (tpl.promos.length) facts.push({ icon: "users", text: "10 % menos inscribiendo 2 o más" });
   if (usd) facts.push({ icon: "globe", text: `${usd} desde otros países` });
 

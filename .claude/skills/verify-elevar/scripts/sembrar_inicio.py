@@ -329,6 +329,29 @@ def _octava_tanda():
     print(f"octava tanda sembrada: curso {curso.pk}, fecha {fecha.pk}, orden {orden.public_id}")
 
 
+# --- Novena tanda (2026-11-30): contenido propio del curso (D-014). Un asincrónico publicado (SEM6) con «Qué incluye»,
+#     certificado y formas de pago propios, y otro (SEM7) que no da certificado. No se repite. ---
+def _novena_tanda():
+    from catalog.models import Category
+    if Course.objects.filter(code="SEM6").exists():
+        print("novena tanda ya sembrada"); return
+    cat = Category.objects.order_by("order", "id").first()
+    if cat is None:
+        print("novena tanda: no hay categorías"); return
+    comun = dict(category=cat, modality=Modality.ASYNC, is_published=True, price=Decimal("55000.00"), position=900,
+                 summary="Resumen inventado para probar el contenido propio.", duration_hours=6,
+                 syllabus=["Prueba de tema uno", "Prueba de tema dos"])
+    Course.objects.create(
+        code="SEM6", title="Prueba curso con contenido propio", slug="prueba-sem6", **comun,
+        includes=["Prueba: guía práctica en pdf.", "Prueba: dos clases de consulta en vivo."],
+        certificate={"intro": "Se otorga un certificado:", "tiers": [{"name": "De asistencia", "rule": "con el 80 % de las actividades hechas"}]},
+        payment=[{"region": "Para Argentina", "methods": ["Mercado Pago"]}, {"region": "Empresas", "methods": ["Factura a empresa"]}],
+    )
+    Course.objects.create(code="SEM7", title="Prueba curso sin certificado", slug="prueba-sem7", **comun,
+                          certificate={"intro": "", "tiers": []})
+    print("novena tanda sembrada: SEM6 y SEM7")
+
+
 if YA:
     print("primera tanda ya sembrada")
 else:
@@ -340,3 +363,4 @@ _quinta_tanda()
 _sexta_tanda()
 _septima_tanda()
 _octava_tanda()
+_novena_tanda()

@@ -1,4 +1,4 @@
-import type { Modality } from "@/types";
+import type { Course, Modality } from "@/types";
 import { pegarTodo } from "@/lib/texto";
 import { STRIPE_ENABLED } from "@/lib/pagos";
 
@@ -104,3 +104,26 @@ export const MODALITY_TEMPLATES: Record<Modality, ModalityTemplate> = pegarTodo(
   WEBINAR: EMPTY,
   EBOOK: EBOOK_TEMPLATE,
 });
+
+/**
+ * Los bloques de la ficha de un curso: lo propio del curso (cargado en el panel, D-014) encima del texto de su
+ * modalidad. Lo que el curso no cambió sale de la modalidad. Un certificado sin tipos = el curso no da certificado.
+ * «Cómo es la cursada» y las promociones son siempre los de la modalidad.
+ */
+export function plantillaDe(course: Pick<Course, "modality" | "includes" | "certificate" | "payment">): ModalityTemplate {
+  const base = MODALITY_TEMPLATES[course.modality] ?? EMPTY;
+  if (course.includes == null && course.certificate == null && course.payment == null) return base;
+  const propio = pegarTodo({
+    includes: course.includes ?? base.includes,
+    certificate: course.certificate == null ? base.certificate : course.certificate.tiers.length ? course.certificate : null,
+    payment: course.payment ?? base.payment,
+  });
+  return { ...base, ...propio };
+}
+
+/** «Certificado de participación o aprobación», armado con los nombres de los tipos («De participación»…). */
+export function certificadoEnCorto(cert: NonNullable<ModalityTemplate["certificate"]>): string {
+  const lista = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} o ${xs[xs.length - 1]}` : xs[0] ?? "");
+  if (cert.tiers.every((t) => /^de\s/i.test(t.name))) return `Certificado de ${lista(cert.tiers.map((t) => t.name.replace(/^de\s+/i, "").toLowerCase()))}`;
+  return `Certificado: ${lista(cert.tiers.map((t) => t.name))}`;
+}

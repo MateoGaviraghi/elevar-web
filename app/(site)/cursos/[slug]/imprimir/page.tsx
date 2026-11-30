@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { LOGO_GRAY } from "@/components/brand/logo-geometry";
 import { PrintButton } from "@/components/curso/ficha-parts";
-import { MODALITY_TEMPLATES } from "@/lib/formacion-templates";
+import { plantillaDe } from "@/lib/formacion-templates";
 import { CONTACT } from "@/lib/contact";
 import { formatARS } from "@/lib/formatters";
 import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib/encuentros";
@@ -59,7 +59,7 @@ export default async function PrintCoursePage(props: { params: Promise<{ slug: s
   const params = await props.params;
   const course = await fetchCourse(params.slug);
   if (!course) notFound();
-  const tpl = MODALITY_TEMPLATES[course.modality];
+  const tpl = plantillaDe(course);
   const free = parseFloat(course.price) === 0;
   const s = course.sessions[0];
   const tz = { timeZone: "America/Argentina/Buenos_Aires" } as const;
