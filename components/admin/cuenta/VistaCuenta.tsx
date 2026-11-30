@@ -375,7 +375,10 @@ function PanelSesiones({ estado, recargar, onCerrarUna, onCerrarDemas }: {
                   </span>
                 )}
               </p>
-              <p className="text-xs text-neutral-700">{s.actual ? `Entraste ${haceCuanto(s.ingreso_en)}` : `Usada ${haceCuanto(s.ultimo_uso_en)} · entró el ${fechaHora(s.ingreso_en)}`}</p>
+              <p className="text-xs text-neutral-700">
+                {s.actual ? `Entraste ${haceCuanto(s.ingreso_en)}` : `Usada ${haceCuanto(s.ultimo_uso_en)} · entró el ${fechaHora(s.ingreso_en)}`}
+                {s.recordada && s.vence_en && <span className="whitespace-nowrap"> · mantenida hasta el {fechaHora(s.vence_en)}</span>}
+              </p>
             </div>
             {!s.actual && (
               <BotonFicha variante="contorno" icono="salir" deshabilitado={cerrando !== null}

@@ -204,6 +204,9 @@ export interface SesionAbierta {
   ingreso_en: string | null;
   ultimo_uso_en: string | null;
   actual: boolean;
+  /** «Mantener la sesión en este equipo»: dura hasta `vence_en` sin corte por inactividad. */
+  recordada: boolean;
+  vence_en: string | null;
 }
 
 // --- Inscripciones (etapa 5) ---------------------------------------------------------------
