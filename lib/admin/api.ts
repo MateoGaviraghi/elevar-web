@@ -163,8 +163,9 @@ export function ingresar(correo: string, clave: string) {
   return escribir<IngresoRespuesta>("ingreso", "POST", { correo, clave });
 }
 
-export function enviarCodigo(codigo: string) {
-  return escribir<{ paso: "listo" }>("ingreso/codigo", "POST", { codigo });
+/** `recordar`: «Mantener la sesión en este equipo» (3 meses, sin corte por inactividad). */
+export function enviarCodigo(codigo: string, recordar = false) {
+  return escribir<{ paso: "listo" }>("ingreso/codigo", "POST", { codigo, recordar });
 }
 
 export function datosPrimerIngreso() {

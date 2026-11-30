@@ -15,6 +15,7 @@ import {
 } from "@/components/admin/ingreso";
 import { ApiError, enviarCodigo, rutaDeIngreso, rutaDeVuelta } from "@/lib/admin/api";
 import { textoDeError } from "@/lib/admin/formato";
+import { pegar, sinViuda } from "@/lib/texto";
 
 function FormularioCodigo() {
   const router = useRouter();
@@ -25,6 +26,10 @@ function FormularioCodigo() {
   const [error, setError] = useState<string | null>(null);
   const [sacudir, setSacudir] = useState(0);
   const [correcto, setCorrecto] = useState(false);
+  // «Mantener la sesión en este equipo» (2026-11-30, Mateo: «3 meses»). Va antes del código: el de la app se
+  // envía solo al sexto dígito. Destildada por defecto: en una compu compartida no se tilda.
+  const [recordar, setRecordar] = useState(false);
+  const recordarAhora = useRef(false);
   const { salir } = useIngreso();
   // Guardia sin esperar a React: el envío automático y el botón no pueden mandar dos veces.
   const enviandoAhora = useRef(false);
@@ -35,7 +40,7 @@ function FormularioCodigo() {
     setEnviando(true);
     setError(null);
     try {
-      await enviarCodigo(valor);
+      await enviarCodigo(valor, recordarAhora.current);
       // Código aceptado: las casillas se ponen verdes, el botón también, y después la salida.
       setEnviando(false);
       setCorrecto(true);
@@ -74,6 +79,17 @@ function FormularioCodigo() {
   return (
     <form onSubmit={enviar} className="flex flex-col gap-5" noValidate>
       <AvisoError mensaje={error} />
+      <label htmlFor="recordar" className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[12px] border border-ink-100 px-3.5 py-3 transition-colors duration-150 focus-within:ring-2 focus-within:ring-brand-500 [@media(hover:hover)]:hover:border-ink-300">
+        <input id="recordar" type="checkbox" checked={recordar} disabled={enviando || correcto}
+          onChange={(e) => { setRecordar(e.target.checked); recordarAhora.current = e.target.checked; }}
+          className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" />
+        <span className="min-w-0">
+          <span className="block font-sub text-sm font-semibold text-ink-900">{pegar("Mantener la sesión en este equipo")}</span>
+          {/* Una oración por renglón: partidas a la mitad quedaba «No la / tildes». */}
+          <span className="block text-xs text-neutral-700">{sinViuda("No te vuelve a pedir el ingreso por 3 meses.")}</span>
+          <span className="block text-xs text-neutral-700">{sinViuda("No la tildes en una compu compartida.")}</span>
+        </span>
+      </label>
       {respaldo ? (
         <CampoIngreso
           key="respaldo"
