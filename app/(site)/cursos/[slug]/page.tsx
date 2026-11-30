@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { RelatedCourses } from "@/components/catalog/related-courses";
 import { CourseFicha } from "@/components/curso/ficha";
-import { MODALITY_TEMPLATES } from "@/lib/formacion-templates";
+import { plantillaDe } from "@/lib/formacion-templates";
 import { ApiError, finalizado, getCourse, getCourses } from "@/lib/api";
 import type { Course } from "@/types";
 
@@ -68,7 +68,7 @@ export default async function CourseDetailPage(
 
   const data = {
     course,
-    tpl: MODALITY_TEMPLATES[course.modality],
+    tpl: plantillaDe(course),
     modality: MODALITY_PATH[course.modality],
   };
 

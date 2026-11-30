@@ -39,7 +39,7 @@ export function IndicadorPasos({ pasos, actual, alcanzado, alIr, etiqueta }: Ind
         const hecho = !esActual && i < alcanzado;
         const estado = esActual ? "es el actual" : hecho ? "completo" : "pendiente";
         return (
-          <li key={nombre} className={`min-w-0 ${esActual ? "flex-[2_1_0] sm:flex-1" : "flex-1"}`}>
+          <li key={nombre} className={`min-w-0 ${esActual ? "flex-[3_1_0] sm:flex-1" : "flex-1"}`}>
             <button type="button" aria-current={esActual ? "step" : undefined} disabled={i > alcanzado} onClick={() => !esActual && alIr(i)}
               aria-label={`Paso ${i + 1} de ${pasos.length}: ${nombre}, ${estado}`}
               className={`relative z-[1] flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[12px] px-2 font-sub text-sm font-semibold outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed ${

@@ -8,10 +8,11 @@ import { ApiError, panel } from "@/lib/admin/api";
 import { MODALIDAD, plata } from "@/lib/admin/formato";
 import type { Categoria, CursoDatos, CursoDetalle, Modalidad } from "@/lib/admin/tipos";
 import { IndicadorPasos, PanelesPasos } from "./Pasos";
+import { PasoIncluye, contenidoAEnviar, contenidoDe, erroresDeContenido, resumenDeContenido, type Contenido } from "./PasoIncluye";
 
 /**
  * El alta y la edición de un curso en una tarjeta con pasos, como el formulario del portal CESS (D-003: «el
- * formulario»; D-006, 2026-11-26): Datos · Precio · Ficha · Temario · Revisar. Los cinco paneles quedan montados:
+ * formulario»; D-006, 2026-11-26): Datos · Precio · Ficha · Temario · Incluye · Revisar (Incluye: D-014). Los paneles quedan montados:
  * lo escrito en un paso no se pierde y viaja entero al guardar. Un error vuelve al paso de su campo y le deja el
  * foco. Al editar se llega directo a cualquier paso y «Guardar cambios» está en todos (Mateo: «1 2 3 sí»); un curso
  * nuevo se crea desde Revisar. Cerrar con cambios sin guardar pregunta antes.
@@ -21,10 +22,10 @@ export const CURSO_VACIO: CursoDatos = {
   code: "", title: "", slug: "", summary: "", lead: "", description: "", objectives: "", syllabus: [], category: 0,
   modality: "ASYNC", price: "0.00", price_usd: null, currency: "ARS", level: "", duration_hours: null,
   instructor_names: "", instructor_role: "", pdf_url: "", code_suffix: "", position: 0, is_published: false,
-  is_featured: false, badge: "", capacity: null,
+  is_featured: false, badge: "", capacity: null, includes: null, certificate: null, payment: null,
 };
 
-const PASOS = ["Datos", "Precio", "Ficha", "Temario", "Revisar"] as const;
+const PASOS = ["Datos", "Precio", "Ficha", "Temario", "Incluye", "Revisar"] as const;
 const REVISAR = PASOS.length - 1;
 /** En qué paso vive cada campo: un error vuelve ahí. */
 const PASO_DE: Record<string, number> = {
@@ -32,6 +33,7 @@ const PASO_DE: Record<string, number> = {
   price: 1, price_usd: 1, badge: 1, position: 1, is_published: 1, is_featured: 1, currency: 1, capacity: 1,
   lead: 2, summary: 2, description: 2, objectives: 2,
   syllabus: 3, instructor_names: 3, instructor_role: 3, level: 3, duration_hours: 3, pdf_url: 3,
+  includes: 4, certificate: 4, payment: 4,
 };
 /** Sin «Taller»: el sitio sacó los talleres (15-MEMORY 2026-11-04, KAN-30) y la página pública de uno da error.
  *  Un curso que ya es taller la sigue mostrando, para no cambiarle la modalidad sin querer. */
@@ -63,8 +65,10 @@ interface Borrador {
   temario: string;
   /** El tope total como se escribe; vacío = sin tope. */
   tope: string;
+  /** «Qué incluye», certificado y formas de pago como se escriben; null = el texto de la modalidad (D-014). */
+  contenido: Contenido;
 }
-const borradorDe = (d: CursoDatos): Borrador => ({ datos: d, precio: d.price, precioUsd: d.price_usd ?? "", temario: d.syllabus.join("\n"), tope: d.capacity ? String(d.capacity) : "" });
+const borradorDe = (d: CursoDatos): Borrador => ({ datos: d, precio: d.price, precioUsd: d.price_usd ?? "", temario: d.syllabus.join("\n"), tope: d.capacity ? String(d.capacity) : "", contenido: contenidoDe(d) });
 const firma = (b: Borrador) => JSON.stringify(b);
 /** Un curso nuevo arranca con el precio vacío: se escribe a propósito (un webinar gratis, 0). */
 const VACIO: Borrador = { ...borradorDe(CURSO_VACIO), precio: "" };
@@ -83,7 +87,7 @@ function erroresPropios(b: Borrador, vendidos = 0): Record<string, string> {
     if (!Number.isInteger(n) || n < 1) e.capacity = "Escribí un número de lugares, por ejemplo 30, o dejalo vacío.";
     else if (n < vendidos) e.capacity = `Ya se vendieron ${vendidos} lugares: el tope no puede ser menor.`;
   }
-  return e;
+  return { ...e, ...erroresDeContenido(b.contenido) };
 }
 
 interface Props {
@@ -123,6 +127,12 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
     inicial.current = firma(inicio);
     setB(inicio);
   }, [detalle.estado, b]);
+
+  const ponerContenido = (c: Contenido, campo: string) => {
+    setB((x) => (x ? { ...x, contenido: c } : x));
+    setErrores(({ [campo]: _fuera, ...resto }) => resto);
+    setPreguntaSalir(false);
+  };
 
   // Al cambiar de paso, el foco va al primer campo del paso nuevo (no al abrir: lo deja la tarjeta).
   useEffect(() => {
@@ -192,6 +202,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
       price_usd: b.precioUsd.trim() === "" ? null : plataTexto(b.precioUsd),
       syllabus: b.temario.split("\n").map((l) => l.trim()).filter(Boolean),
       capacity: b.tope.trim() === "" ? null : Number(b.tope),
+      ...contenidoAEnviar(b.contenido),
     };
     try {
       const curso = cursoId === null ? await panel.crearCurso(enviar) : await panel.editarCurso(cursoId, enviar);
@@ -199,7 +210,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
       onGuardado(curso, nuevo);
     } catch (e) {
       if (e instanceof ApiError && Object.keys(e.fieldErrors).length) {
-        const delServidor = Object.fromEntries(Object.entries(e.fieldErrors).map(([k, v]) => [k, Array.isArray(v) ? v.join(" ") : String(v)]));
+        const delServidor = Object.fromEntries(Object.entries(e.fieldErrors).map(([k, v]) => [k, textoDeError(v)]));
         setErrores(delServidor);
         mostrarError(delServidor);
       } else if (e instanceof ApiError && e.sinSesion) {
@@ -275,6 +286,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
                 <PasoPrecio b={b!} errores={errores} poner={poner} ponerTexto={ponerTexto} alSalir={alSalir} vendidos={vendidos} />
                 <PasoFicha b={b!} errores={errores} poner={poner} />
                 <PasoTemario b={b!} errores={errores} poner={poner} ponerTexto={ponerTexto} />
+                <PasoIncluye c={b!.contenido} modalidad={b!.datos.modality} errores={errores} poner={ponerContenido} />
                 <PasoRevisar b={b!} categorias={categorias} nuevo={nuevo} alIr={irA} />
               </PanelesPasos>
               {/* Enter en un campo avanza o guarda, como el botón principal. */}
@@ -288,6 +300,13 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
 }
 
 // --- Los campos ---------------------------------------------------------------------------------------------------
+
+/** Los errores del servidor pueden venir anidados (un objeto por tipo de certificado o por región): se juntan. */
+function textoDeError(v: unknown): string {
+  if (Array.isArray(v)) return v.map(textoDeError).filter(Boolean).join(" ");
+  if (v && typeof v === "object") return Object.values(v).map(textoDeError).filter(Boolean).join(" ");
+  return v ? String(v) : "";
+}
 
 const CAMPO = "min-h-[44px] w-full rounded-[10px] border bg-neutral-0 px-3 text-base text-ink-900 outline-none transition-colors duration-150 placeholder:text-neutral-500 focus:border-ink-900 focus:ring-2 focus:ring-ink-900/10 sm:text-sm";
 const conError = (e?: string) => `${CAMPO} ${e ? "border-status-error" : "border-ink-200"}`;
@@ -483,6 +502,7 @@ function PasoRevisar({ b, categorias, nuevo, alIr }: { b: Borrador; categorias: 
       ["Temario", puntos.length ? `${puntos.length} ${puntos.length === 1 ? "punto" : "puntos"}` : vacio], ["Disertantes", corto(d.instructor_names)],
       ["Nivel y duración", [d.level, d.duration_hours ? `${d.duration_hours} h` : ""].filter(Boolean).join(" · ") || vacio], ["PDF", d.pdf_url ? "Link cargado" : "La ficha para imprimir"],
     ] },
+    ...(d.modality === "WEBINAR" ? [] : [{ paso: 4, filas: resumenDeContenido(b.contenido) as [string, ReactNode][] }]),
   ];
   return (
     <div className="flex flex-col gap-3 pt-1">
