@@ -131,7 +131,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
             <span className="font-display text-3xl font-semibold text-ink-900">
               {formatARS(course.price)}
             </span>
-            <span className="text-xs font-medium uppercase tracking-wider text-neutral-400">
+            <span className="text-xs font-medium uppercase tracking-wider text-neutral-700">
               {course.currency} · por participante
             </span>
           </div>
@@ -141,11 +141,11 @@ export function AddToCartPanel({ course }: { course: Course }) {
       {/* Selección de fecha (LIVE / WEBINAR) */}
       {sessionBased && (
         <div className="border-b border-neutral-200 p-6">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-500">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-700">
             {isWebinar ? "Próximo encuentro" : "Próximas fechas"}
           </p>
           {noSessions ? (
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-neutral-700">
               {/* Una oración por bloque: si no entran juntas, el corte cae en el punto. */}
               <span className="inline-block">{pegar("Sin fechas programadas por el momento.")}</span>{" "}
               <span className="inline-block">{pegar("Escribinos para conocer el próximo dictado.")}</span>
@@ -157,7 +157,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
                 const etiqueta = seatsLabel(libresCurso != null && (s.seats_available == null || libresCurso < s.seats_available) ? { ...s, seats_available: libresCurso } : s);
                 const { text, low } = lleno ? { text: "Agotado", low: false } : etiqueta;
                 const soldOut = lleno || etiqueta.soldOut;
-                const selected = sessionId === s.id;
+                const selected = !soldOut && sessionId === s.id;
                 return (
                   <button
                     key={s.id}
@@ -206,7 +206,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
       {lleno && (
         <div className="border-b border-neutral-200 p-6">
           <p className="text-sm font-semibold text-ink-900">Agotado</p>
-          <p className="mt-1 text-sm text-neutral-500">{pegar("Este curso completó todos sus lugares. Escribinos para saber cuándo vuelve a abrir.")}</p>
+          <p className="mt-1 text-sm text-neutral-700">{pegar("Este curso completó todos sus lugares. Escribinos para saber cuándo vuelve a abrir.")}</p>
         </div>
       )}
       {!lleno && libresCurso != null && libresCurso <= 5 && (
@@ -218,7 +218,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
       {/* Cantidad de inscripciones (no aplica a webinars gratuitos) */}
       {!isWebinar && !noSessions && !lleno && (
         <div className="border-b border-neutral-200 p-6">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-500">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-700">
             Inscripciones
           </p>
           <div className="flex items-center justify-between gap-4">
@@ -231,7 +231,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
               }}
             />
             {quantity > 1 && !isFree && (
-              <span className="text-right text-sm text-neutral-500">
+              <span className="text-right text-sm text-neutral-700">
                 Total{" "}
                 <span className="font-display text-base font-semibold text-ink-900">
                   {formatARS(lineTotal)}
@@ -240,7 +240,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
             )}
           </div>
           {quantity > 1 && (
-            <p className="mt-3 text-xs leading-relaxed text-neutral-500">
+            <p className="mt-3 text-xs leading-relaxed text-neutral-700">
               Vas a poder cargar el nombre y correo de cada participante en el carrito.
             </p>
           )}
@@ -256,7 +256,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
           <ul className="space-y-2.5">
             {relatedPromos.slice(0, 2).map((p) => (
               <li key={p.id} className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-700">
-                <span className="mt-px shrink-0 bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold text-neutral-0">
+                <span className="mt-px shrink-0 bg-brand-600 px-1.5 py-0.5 text-[10px] font-bold text-neutral-0">
                   {promoBadge(p)}
                 </span>
                 <span>
@@ -329,7 +329,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
           </button>
         )}
 
-        <ul className="mt-5 flex flex-col gap-2 text-xs text-neutral-500">
+        <ul className="mt-5 flex flex-col gap-2 text-xs text-neutral-700">
           {!isFree && (
             <li className="flex items-center gap-2">
               <Dot /> {STRIPE_ENABLED ? "Pago con Mercado Pago (pesos) o Stripe (dólares)" : "Pago con Mercado Pago"}

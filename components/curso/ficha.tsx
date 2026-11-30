@@ -90,7 +90,8 @@ export function CourseFicha({ data }: { data: FichaData }) {
                 <Breadcrumb data={data} />
               </div>
               <div className="hero-in mt-8 flex flex-wrap items-center gap-3">
-                <ModalityChip modality={course.modality} />
+                {/* Sobre el azul: el verde del chip daba 3,14 de contraste. */}
+                <ModalityChip modality={course.modality} className="!bg-neutral-0/10 !text-neutral-0" />
                 <span className="font-mono text-xs font-semibold tracking-wider text-brand-400">
                   {course.code}
                   {course.code_suffix ? ` · ${course.code_suffix}` : ""}
@@ -100,7 +101,12 @@ export function CourseFicha({ data }: { data: FichaData }) {
               <SplitLines as="h1" immediate delay={0.15} className="mt-5 max-w-3xl text-balance font-display text-3xl font-semibold leading-[1.1] tracking-tight md:text-[2.75rem]">
                 {course.title}
               </SplitLines>
-              <p className="hero-in mt-6 max-w-2xl text-base leading-relaxed text-neutral-200 md:text-lg">{leadOf(data)}</p>
+              <p className="hero-in mt-6 text-base leading-relaxed text-neutral-200 md:text-lg">
+                {/* Una oración por bloque: si no entran juntas, el corte cae en el punto. */}
+                {leadOf(data).split(/(?<=\.)\s+/).map((o, i) => (
+                  <span key={i} className="inline">{i > 0 && " "}<span className="inline-block">{o}</span></span>
+                ))}
+              </p>
               <div className="mt-7">
                 <HeroMeta data={data} />
               </div>

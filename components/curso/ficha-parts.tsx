@@ -461,12 +461,12 @@ export function SectionTitle({ title, meta, tone = "light" }: { title: string; m
   });
   const dark = tone === "dark";
   return (
-    <div ref={ref} className="relative mb-10 flex items-end justify-between gap-6 pb-5">
+    <div ref={ref} className="relative mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-5">
       <h2 className={`overflow-hidden pb-1 font-display text-3xl font-semibold tracking-tight md:text-[2.5rem] ${dark ? "text-neutral-0" : "text-ink-900"}`}>
         <span className="st-in block">{title}</span>
       </h2>
       {meta && (
-        <span className={`overflow-hidden text-sm ${dark ? "text-neutral-400" : "text-neutral-500"}`}>
+        <span className={`overflow-hidden text-sm ${dark ? "text-neutral-400" : "text-neutral-700"}`}>
           <span className="st-in block">{meta}</span>
         </span>
       )}
@@ -666,7 +666,7 @@ export function InstructorFeature({ course }: { course: Course }) {
         )}
       </div>
       <div>
-        <p className="di-in text-sm text-neutral-500">Disertante</p>
+        <p className="di-in text-sm text-neutral-700">Disertante</p>
         <p className="di-in mt-1 font-display text-3xl font-semibold tracking-tight text-ink-900 md:text-[2.5rem]">{ins.name}</p>
         <ul className="mt-6 border-t border-neutral-200">
           {lines.map((l) => (
@@ -785,7 +785,7 @@ export function BuyCard({ data }: { data: FichaData }) {
   return (
     <div ref={cardRef} className={`border ${t} ${ink ? "border-ink-700 bg-ink-900" : "border-neutral-200 bg-neutral-0"}`}>
       <div className="p-6">
-        <p className={`text-xs ${t} ${ink ? "text-neutral-400" : "text-neutral-500"}`}>{isFree(course) ? "Inscripción" : "Por participante"}</p>
+        <p className={`text-xs ${t} ${ink ? "text-neutral-400" : "text-neutral-700"}`}>{isFree(course) ? "Inscripción" : "Por participante"}</p>
         <p className={`mt-1 font-display text-4xl font-semibold tracking-tight ${t} ${ink ? "text-neutral-0" : "text-ink-900"}`}>{priceARS(course)}</p>
         <ul className="mt-5 space-y-2.5">
           {facts.map((f) => (
@@ -826,7 +826,7 @@ export function BuyCard({ data }: { data: FichaData }) {
           <button
             type="button"
             onClick={() => openCartDrawer()}
-            className={`block w-full pt-1 text-center text-xs font-medium underline-offset-4 hover:underline ${ink ? "text-neutral-400 hover:text-neutral-0" : "text-neutral-500 hover:text-ink-900"}`}
+            className={`block w-full pt-1 text-center text-xs font-medium underline-offset-4 hover:underline ${ink ? "text-neutral-400 hover:text-neutral-0" : "text-neutral-700 hover:text-ink-900"}`}
           >
             Ver carrito
           </button>
@@ -882,11 +882,11 @@ export function BuyBar({ course }: { course: Course }) {
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-neutral-0/95 backdrop-blur lg:hidden">
       <div className="flex items-center justify-between gap-4 py-3 pl-4 pr-20 sm:pl-6">
         <div className="min-w-0">
-          <p className="truncate text-xs text-neutral-500">{course.code} · {course.title}</p>
+          <p className="truncate text-xs text-neutral-700">{course.code} · {course.title}</p>
           <p className="whitespace-nowrap font-display text-lg font-semibold text-ink-900">
             {priceARS(course)}
             {agotado(course) ? <span className="ml-2 text-xs font-semibold text-brand-600">Agotado</span>
-              : usd && <span className="ml-2 text-xs font-medium text-neutral-500">{usd}</span>}
+              : usd && <span className="ml-2 text-xs font-medium text-neutral-700">{usd}</span>}
           </p>
         </div>
         {agotado(course) || realizado(course) ? (

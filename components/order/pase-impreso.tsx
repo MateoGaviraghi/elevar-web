@@ -43,7 +43,9 @@ export function PaseImpreso({ d }: { d: DatosPase }) {
               </span>
             </div>
             <p className="mt-4 font-display text-[64px] font-bold leading-[0.9] tracking-tight lg:text-[96px]">
-              <span className="inline-flex overflow-hidden pb-[0.04em]" aria-label={d.code}>
+              {/* El código se lee entero (las letras sueltas son para la animación). */}
+              <span className="sr-only">{d.code}</span>
+              <span className="inline-flex overflow-hidden pb-[0.04em]" aria-hidden>
                 {[...d.code].map((c, i) => (
                   <span key={i} aria-hidden className="im-char inline-block">
                     {c}

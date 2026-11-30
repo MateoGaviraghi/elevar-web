@@ -181,7 +181,9 @@ function Destacada({ c }: { c: Capsula }) {
             sizes="100vw"
             priority
             fetchPriority="high"
-            className="ds-foto object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(.16,1,.3,1)]"
+            // Sin transición CSS: GSAP escala la foto en cada cuadro y una transición de 1,2 s la dejaba atrasada
+            // (seguía moviéndose después de soltarse la sección; medido 2026-11-30).
+            className="ds-foto object-cover"
           />
         </div>
         <Container className="relative flex h-full items-end pb-8 md:pb-14">
@@ -221,6 +223,7 @@ function Tarjeta({ c }: { c: Capsula }) {
             className="object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.16,1,.3,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.06]"
           />
         </div>
+        <span aria-hidden className="re-tapa absolute inset-0 origin-top scale-y-0 bg-ink-900" />
       </div>
       <div className="p-5 transition-colors duration-500 md:p-6 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-neutral-0">
         <div className="[@media(hover:hover)_and_(pointer:fine)]:group-hover:[&_p]:text-neutral-300">
@@ -247,6 +250,7 @@ function Fila({ c }: { c: Capsula }) {
           <div className="re-cortina absolute inset-0">
             <Image src={c.foto} alt="" fill sizes="180px" className="object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]" />
           </div>
+          <span aria-hidden className="re-tapa absolute inset-0 origin-top scale-y-0 bg-ink-900" />
         </div>
         <div>
           <Meta c={c} />
@@ -281,16 +285,18 @@ function Todas({ notas }: { notas: Capsula[] }) {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Arrancan ya ocultas: antes se veían completas hasta llegar y ahí desaparecían de golpe
+        // para volver a entrar (el parpadeo que se veía al bajar; medido 2026-11-30: opacidad 1 → 0).
+        // La foto la tapa un panel azul que se corre hacia arriba (transform): un clip-path sobre la
+        // foto frenaba su carga diferida en el celular (Chrome no pide lo que está recortado).
+        gsap.set(".re-item", { y: 48, opacity: 0 });
+        gsap.set(".re-tapa", { scaleY: 1 });
         ScrollTrigger.batch(".re-item", {
           start: "top 85%",
           once: true,
           onEnter: (els) => {
-            gsap.fromTo(
-              els.map((e) => e.querySelector(".re-cortina")),
-              { clipPath: "inset(100% 0% 0% 0%)" },
-              { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "expo.inOut", stagger: 0.09 }
-            );
-            gsap.fromTo(els, { y: 48, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: "expo.out", stagger: 0.09 });
+            gsap.to(els.map((e) => e.querySelector(".re-tapa")), { scaleY: 0, duration: 1.2, ease: "expo.inOut", stagger: 0.09 });
+            gsap.to(els, { y: 0, opacity: 1, duration: 1.2, ease: "expo.out", stagger: 0.09 });
           },
         });
       });
@@ -309,7 +315,7 @@ function Todas({ notas }: { notas: Capsula[] }) {
     const st = flipState.current;
     if (!st || !scope.current) return;
     flipState.current = null;
-    gsap.set(scope.current.querySelectorAll(".re-cortina"), { clipPath: "inset(0% 0% 0% 0%)" });
+    gsap.set(scope.current.querySelectorAll(".re-tapa"), { scaleY: 0 });
     gsap.set(scope.current.querySelectorAll(".re-item"), { opacity: 1, y: 0 });
     Flip.from(st, { duration: 0.9, ease: "expo.inOut", absolute: true, nested: true, scale: true });
     gsap.from(scope.current.querySelectorAll(".re-item h3, .re-item p, .re-regla"), { opacity: 0, y: 14, duration: 0.8, ease: "expo.out", delay: 0.45, stagger: 0.02 });
