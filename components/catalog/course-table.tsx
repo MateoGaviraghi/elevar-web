@@ -148,7 +148,7 @@ function Row({ c, muted, onEnter }: { c: Course; muted?: boolean; onEnter: (c: C
         </span>
       </span>
       {/* Celular: los datos en una línea debajo del título. */}
-      <span className="mt-2 block overflow-hidden text-sm text-neutral-500 md:hidden">
+      <span className="mt-2 block overflow-hidden text-sm text-neutral-700 md:hidden">
         <span className="ct-in block">
           {[whenOrWho(c), hours(c) !== "—" ? hours(c) : null, lleno ? null : price].filter(Boolean).join(" · ")}
           {/* Celular: «Agotado» en su propio renglón, debajo de los datos (así no corta «12:58 / h»). */}
@@ -173,14 +173,14 @@ function GroupBlock({ g, modality, onEnter }: { g: Group; modality: Modality; on
           <h3 className="overflow-hidden font-display text-xl font-semibold tracking-tight text-ink-900 md:text-2xl">
             <span className="ct-in block">{g.title}</span>
           </h3>
-          <span className="overflow-hidden text-sm tabular-nums text-neutral-500">
+          <span className="overflow-hidden text-sm tabular-nums text-neutral-700">
             <span className="ct-in block">{g.items.length}</span>
           </span>
           <span aria-hidden className="ct-rule absolute inset-x-0 bottom-0 h-px origin-left bg-ink-900" />
         </div>
       )}
       {/* Encabezado de columnas (escritorio) solo en el primer grupo o sin título. */}
-      <div className={`ct-head relative hidden grid-cols-[5.5rem_minmax(0,1fr)_11.5rem_8.5rem_7rem_1.5rem] gap-6 pb-3 pt-6 text-xs font-medium text-neutral-500 md:grid ${g.title ? "" : "pt-0"}`}>
+      <div className={`ct-head relative hidden grid-cols-[5.5rem_minmax(0,1fr)_11.5rem_8.5rem_7rem_1.5rem] gap-6 pb-3 pt-6 text-xs font-medium text-neutral-700 md:grid ${g.title ? "" : "pt-0"}`}>
         <M>Código</M>
         <M>{modality === "WEBINAR" ? "Webinar" : "Curso"}</M>
         <M>{COLS[modality]}</M>

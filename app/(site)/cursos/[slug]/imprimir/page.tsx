@@ -84,14 +84,14 @@ export default async function PrintCoursePage(props: { params: Promise<{ slug: s
     <div className="bg-neutral-50 py-10 print:bg-transparent print:py-0">
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
       <div className="mx-auto mb-6 flex max-w-[820px] items-center justify-between px-4 print:hidden">
-        <p className="text-sm text-neutral-500">Vista para imprimir o guardar como PDF.</p>
+        <p className="text-sm text-neutral-700">Vista para imprimir o guardar como PDF.</p>
         <PrintButton />
       </div>
 
       <article id="ficha-pdf" className="mx-auto max-w-[820px] border border-neutral-200 bg-neutral-0 px-10 py-12 shadow-sm">
         <header className="flex items-start justify-between gap-6 border-b-2 border-ink-900 pb-5">
           <Logo wordColor={LOGO_GRAY} className="h-8 w-auto" />
-          <div className="text-right text-[11px] leading-relaxed text-neutral-500">
+          <div className="text-right text-[11px] leading-relaxed text-neutral-700">
             <p>{CONTACT.email}</p>
             <p>{CONTACT.phoneDisplay}</p>
             <p>elevar.com.ar</p>
@@ -104,7 +104,7 @@ export default async function PrintCoursePage(props: { params: Promise<{ slug: s
         <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-3">
           {facts.map(([k, v]) => (
             <div key={k} className="border-t border-neutral-200 pt-2">
-              <dt className="text-[10px] font-semibold uppercase tracking-widest text-neutral-500">{k}</dt>
+              <dt className="text-[10px] font-semibold uppercase tracking-widest text-neutral-700">{k}</dt>
               <dd className="text-[13px] font-medium text-ink-900">{v}</dd>
             </div>
           ))}
@@ -192,7 +192,7 @@ export default async function PrintCoursePage(props: { params: Promise<{ slug: s
           </Block>
         )}
 
-        <footer className="mt-10 border-t border-neutral-200 pt-4 text-[11px] text-neutral-500">
+        <footer className="mt-10 border-t border-neutral-200 pt-4 text-[11px] text-neutral-700">
           Inscripción en elevar.com.ar · {CONTACT.email} · WhatsApp {CONTACT.phoneDisplay}
         </footer>
       </article>

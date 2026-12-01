@@ -200,7 +200,7 @@ function CoursePicker({ courses, value, onChange }: { courses: Course[]; value: 
         className="group flex w-full items-center justify-between gap-4 py-1 text-left"
       >
         <span className="min-w-0">
-          <span className="block text-xs text-neutral-500">
+          <span className="block text-xs text-neutral-700">
             {value.code} · {modalityShort(value)}
           </span>
           <span className="mt-1 block truncate font-display text-lg font-semibold text-ink-900 md:text-xl">{value.title}</span>
@@ -229,7 +229,7 @@ function CoursePicker({ courses, value, onChange }: { courses: Course[]; value: 
             />
           </label>
           <ul role="listbox" aria-label="Cursos" data-lenis-prevent className="max-h-72 overflow-y-auto overscroll-contain">
-            {list.length === 0 && <li className="px-4 py-4 text-sm text-neutral-500">No hay cursos con ese nombre.</li>}
+            {list.length === 0 && <li className="px-4 py-4 text-sm text-neutral-700">No hay cursos con ese nombre.</li>}
             {list.map((c) => (
               <li key={c.id} role="option" aria-selected={c.id === value.id}>
                 <button
@@ -242,7 +242,7 @@ function CoursePicker({ courses, value, onChange }: { courses: Course[]; value: 
                   className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 border-b border-neutral-100 px-4 py-3 text-left transition-colors duration-300 hover:bg-neutral-50 ${c.id === value.id ? "bg-neutral-50" : ""}`}
                 >
                   <span className="min-w-0">
-                    <span className="block text-xs text-neutral-500">
+                    <span className="block text-xs text-neutral-700">
                       {c.code} · {modalityShort(c)}
                     </span>
                     <span className="block truncate text-sm font-medium text-ink-900">{c.title}</span>
@@ -372,7 +372,7 @@ function Calculator({ courses, promos, group }: { courses: Course[]; promos: Pro
             <span className="pc-title block">Calculá tu descuento</span>
           </h2>
           {group && (
-            <span className="hidden overflow-hidden whitespace-nowrap text-sm text-neutral-500 sm:block">
+            <span className="hidden overflow-hidden whitespace-nowrap text-sm text-neutral-700 sm:block">
               <span className="pc-title block">{group.title}</span>
             </span>
           )}
@@ -385,17 +385,17 @@ function Calculator({ courses, promos, group }: { courses: Course[]; promos: Pro
             {/* z-20: la entrada con GSAP deja a cada fila en su propia capa; sin esto, la
                 lista de cursos queda debajo de la fila siguiente y no se puede tocar. */}
             <div className="pc-in relative z-20 grid grid-cols-[minmax(0,1fr)] gap-3 py-5 md:grid-cols-[10rem_minmax(0,1fr)] md:items-center md:gap-8">
-              <p className="text-sm text-neutral-500">Curso</p>
+              <p className="text-sm text-neutral-700">Curso</p>
               <CoursePicker courses={options} value={course} onChange={setCourse} />
             </div>
             <div className="pc-rule h-px origin-left bg-neutral-200" />
             <div className="pc-in grid grid-cols-[minmax(0,1fr)] gap-3 py-5 md:grid-cols-[10rem_minmax(0,1fr)] md:items-center md:gap-8">
-              <p className="text-sm text-neutral-500">¿Quiénes cursan?</p>
+              <p className="text-sm text-neutral-700">¿Quiénes cursan?</p>
               <Audience team={team} onChange={setAudience} />
             </div>
             <div className="pc-rule h-px origin-left bg-neutral-200" />
             <div className="pc-in grid grid-cols-[minmax(0,1fr)] gap-3 py-5 md:grid-cols-[10rem_minmax(0,1fr)] md:items-center md:gap-8">
-              <p className="text-sm text-neutral-500">Personas</p>
+              <p className="text-sm text-neutral-700">Personas</p>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Stepper value={qty} min={team ? minTeam : 1} disabled={!team} onChange={(n) => setPeople(n)} />
                 <p className="text-sm text-ink-700">
@@ -520,7 +520,7 @@ function Coupons({ promos }: { promos: Promo[] }) {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm text-neutral-500">Cargá el código en el carrito antes de pasar al pago.</p>
+        <p className="mt-6 text-sm text-neutral-700">Cargá el código en el carrito antes de pasar al pago.</p>
       </Container>
     </section>
   );

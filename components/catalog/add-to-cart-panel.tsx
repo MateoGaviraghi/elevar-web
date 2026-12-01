@@ -182,7 +182,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
                       </span>
                       <span
                         className={`text-xs ${
-                          low ? "text-brand-600" : soldOut ? "text-neutral-400" : "text-neutral-500"
+                          low ? "text-brand-600" : soldOut ? "text-neutral-400" : "text-neutral-700"
                         }`}
                       >
                         {text}

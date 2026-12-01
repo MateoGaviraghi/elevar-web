@@ -106,14 +106,14 @@ export default function CartPage() {
     <>
       <section className="border-b border-neutral-200 bg-neutral-0">
         <Container className="py-12 md:py-16">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-500">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-700">
             Carrito
           </p>
           <h1 className="font-display text-3xl font-semibold tracking-tight text-ink-900 md:text-4xl">
             Tu carrito
           </h1>
           {!isEmpty && hydrated && (
-            <p className="mt-3 text-sm text-neutral-500">
+            <p className="mt-3 text-sm text-neutral-700">
               {units} {units === 1 ? "inscripción" : "inscripciones"} en {items.length}{" "}
               {items.length === 1 ? "curso" : "cursos"}
             </p>
@@ -161,7 +161,7 @@ export default function CartPage() {
                             <div className="mb-1.5 flex flex-wrap items-center gap-2">
                               <ModalityChip modality={item.modality} />
                               {item.sessionLabel && (
-                                <span className="inline-flex items-center gap-1 text-xs text-neutral-500">
+                                <span className="inline-flex items-center gap-1 text-xs text-neutral-700">
                                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                                     <rect x="3" y="4" width="18" height="18" rx="2" />
                                     <line x1="3" y1="10" x2="21" y2="10" />
@@ -174,7 +174,7 @@ export default function CartPage() {
                               {item.titleSnapshot}
                             </p>
                             {!isFree && (
-                              <p className="mt-1 text-xs text-neutral-500">
+                              <p className="mt-1 text-xs text-neutral-700">
                                 {formatARS(price)} por participante
                               </p>
                             )}
@@ -196,7 +196,7 @@ export default function CartPage() {
                               <button
                                 type="button"
                                 onClick={() => handleRemove(item)}
-                                className="text-xs font-medium text-neutral-500 underline-offset-4 transition-colors hover:text-red-600 hover:underline"
+                                className="text-xs font-medium text-neutral-700 underline-offset-4 transition-colors hover:text-red-600 hover:underline"
                               >
                                 Quitar
                               </button>
@@ -226,7 +226,7 @@ export default function CartPage() {
 
                 <Link
                   href="/formacion"
-                  className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-neutral-500 transition-colors hover:text-brand-600"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-neutral-700 transition-colors hover:text-brand-600"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <line x1="19" y1="12" x2="5" y2="12" />
@@ -248,7 +248,7 @@ export default function CartPage() {
 
                   {/* Cupón */}
                   <div className="border-b border-neutral-200 p-6">
-                    <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-neutral-700">
                       Cupón de descuento
                     </label>
                     {coupon && !couponError ? (
@@ -295,7 +295,7 @@ export default function CartPage() {
 
                   <div className="p-6">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-neutral-500">Subtotal</span>
+                      <span className="text-neutral-700">Subtotal</span>
                       <span className="font-medium text-ink-900">
                         {validating ? "…" : formatARS(subtotal)}
                       </span>
@@ -318,7 +318,7 @@ export default function CartPage() {
 
                     {parseFloat(discountTotal) > 0 && (
                       <div className="mt-3 flex items-center justify-between border-t border-dashed border-neutral-200 pt-3 text-sm">
-                        <span className="text-neutral-500">Descuentos</span>
+                        <span className="text-neutral-700">Descuentos</span>
                         <span className="font-medium text-emerald-700">
                           −{formatARS(discountTotal)}
                         </span>
@@ -354,7 +354,7 @@ export default function CartPage() {
                         Revisá los ítems sin cupo
                       </button>
                     )}
-                    <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-neutral-400">
+                    <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-neutral-700">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                         <rect x="3" y="11" width="18" height="11" rx="2" />
                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -405,7 +405,7 @@ function AttendeesEditor({
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 text-left"
       >
-        <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+        <span className="text-xs font-semibold uppercase tracking-wider text-neutral-700">
           Participantes ({completed}/{item.quantity} cargados)
         </span>
         <svg
@@ -426,7 +426,7 @@ function AttendeesEditor({
 
       {open && (
         <div className="mt-4 space-y-4">
-          <p className="text-xs leading-relaxed text-neutral-500">
+          <p className="text-xs leading-relaxed text-neutral-700">
             Cargá el correo de cada participante: ahí enviamos el acceso y el certificado. Si
             preferís, podés completarlos después en el paso de pago.
           </p>

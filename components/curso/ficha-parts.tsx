@@ -744,14 +744,14 @@ export function Certificate3D({ course, tier }: { course: Course; tier: string }
           <div className="relative flex h-full flex-col">
             <div className="flex items-start justify-between">
               <Logo wordColor={LOGO_GRAY} className="h-5 w-auto sm:h-6" />
-              <span className="text-[8px] font-semibold uppercase tracking-[0.25em] text-neutral-500">{course.code}</span>
+              <span className="text-[8px] font-semibold uppercase tracking-[0.25em] text-neutral-700">{course.code}</span>
             </div>
             <p className="mt-[7%] text-[9px] font-semibold uppercase tracking-[0.35em] text-brand-600 sm:text-[10px]">Certificado</p>
             <p className="font-display text-lg font-semibold text-ink-900 sm:text-2xl">{tier}</p>
             <p className="mt-2 line-clamp-2 text-[10px] leading-snug text-neutral-700 sm:text-xs">{course.title}</p>
-            {course.duration_hours ? <p className="mt-1 text-[9px] text-neutral-500 sm:text-[10px]">Duración certificada: {course.duration_hours} h</p> : null}
+            {course.duration_hours ? <p className="mt-1 text-[9px] text-neutral-700 sm:text-[10px]">Duración certificada: {course.duration_hours} h</p> : null}
             <div className="mt-auto flex items-end justify-between">
-              <span className="text-[8px] uppercase tracking-widest text-neutral-400">elevar.com.ar</span>
+              <span className="text-[8px] uppercase tracking-widest text-neutral-700">elevar.com.ar</span>
               <span className="grid h-11 w-11 place-items-center rounded-full border-2 border-brand-500/60 text-[7px] font-bold uppercase tracking-wider text-brand-600 sm:h-14 sm:w-14 sm:text-[8px]">Elevar</span>
             </div>
           </div>

@@ -232,7 +232,7 @@ function Tarjeta({ c }: { c: Capsula }) {
         <h3 className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight text-ink-900 transition-colors duration-500 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-neutral-0">
           {c.title}
         </h3>
-        <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-500">
+        <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-600 transition-colors duration-500 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-brand-400">
           Leer la cápsula
           <Flecha className="h-4 w-4 -rotate-45 transition-transform duration-500 group-hover:translate-x-1" />
         </span>
