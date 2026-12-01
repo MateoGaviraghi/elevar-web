@@ -232,15 +232,15 @@ export function CourseFicha({ data }: { data: FichaData }) {
       </div>
 
       {/* ── Cierre (naranja) ── */}
-      <section data-tone="dark" className="bg-brand-500 py-14 text-neutral-0 md:py-16">
+      <section data-tone="dark" className="bg-brand-600 py-14 text-neutral-0 md:py-16">
         <Container>
           <div ref={closing} className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="cl-in font-mono text-xs font-semibold tracking-wider text-neutral-0/85">{course.code}</p>
+              <p className="cl-in font-mono text-xs font-semibold tracking-wider text-neutral-0">{course.code}</p>
               <p className="cl-in mt-2 text-balance font-display text-2xl font-semibold leading-tight tracking-tight md:text-4xl">
                 {pegar(`${isFree(course) ? "Reservá tu lugar en" : "Inscribite a"} ${course.title}`)}
               </p>
-              <p className="cl-in mt-3 text-sm text-neutral-0/90">
+              <p className="cl-in mt-3 text-sm text-neutral-0">
                 {priceARS(course)}
                 {priceUSD(course) ? ` · ${priceUSD(course)} desde otros países` : ""}
               </p>
