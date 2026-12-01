@@ -128,7 +128,7 @@ export function PromoStrip() {
     <section
       ref={root}
       data-tone="dark"
-      className="bg-brand-500 py-16 text-neutral-0 md:py-24"
+      className="bg-brand-600 py-16 text-neutral-0 md:py-24"
       onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)}
     >

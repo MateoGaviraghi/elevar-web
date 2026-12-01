@@ -358,7 +358,7 @@ export function Closing() {
     gsap.from(root.querySelectorAll(".pc-in"), { y: 18, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.08, delay: 0.25, scrollTrigger: st });
   });
   return (
-    <section ref={ref} data-tone="dark" className="bg-brand-500 py-16 text-neutral-0 md:py-20">
+    <section ref={ref} data-tone="dark" className="bg-brand-600 py-16 text-neutral-0 md:py-20">
       <Container className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
         <div className="max-w-2xl">
           <h2 className="overflow-hidden font-display text-3xl font-semibold tracking-tight md:text-[2.5rem]">

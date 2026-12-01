@@ -183,10 +183,10 @@ function Pase({ co, grande = false }: { co: Checkout; grande?: boolean }) {
   const resto = co.items.length - 1;
   const nombre = `${co.buyer.firstName} ${co.buyer.lastName}`.trim();
   return (
-    <div className="pase-card relative overflow-hidden bg-brand-500 text-neutral-0 lg:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]">
+    <div className="pase-card relative overflow-hidden bg-brand-600 text-neutral-0 lg:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]">
       <Anillos className={`pointer-events-none absolute text-neutral-0/20 ${grande ? "-right-20 -top-20 h-96 w-96" : "-right-16 -top-16 h-72 w-72"}`} />
       <div className={`relative ${grande ? "p-9 xl:p-10" : "p-6"}`}>
-        <div className="flex items-center justify-between text-[12px] font-medium text-neutral-0/80">
+        <div className="flex items-center justify-between text-[12px] font-medium text-neutral-0">
           <span>ELEVAR · Pase de inscripción</span>
           <span className="tabular-nums">
             {co.units} {co.units === 1 ? "lugar" : "lugares"}
@@ -200,20 +200,20 @@ function Pase({ co, grande = false }: { co: Checkout; grande?: boolean }) {
               </span>
             ))}
           </span>
-          {resto > 0 && <span className="ml-2 align-top text-2xl font-semibold text-neutral-0/75">+{resto}</span>}
+          {resto > 0 && <span className="ml-2 align-top text-2xl font-semibold text-neutral-0">+{resto}</span>}
         </p>
         <p className={`pase-dato mt-4 line-clamp-2 font-medium leading-snug ${grande ? "text-lg" : "text-[15px]"}`}>{first.titleSnapshot}</p>
 
         <dl className={`pase-dato mt-6 grid grid-cols-[100px_minmax(0,1fr)] gap-x-4 border-t border-neutral-0/25 pt-5 ${grande ? "gap-y-3.5 text-[15px]" : "gap-y-3 text-sm"}`}>
-          <dt className="text-neutral-0/70">Participante</dt>
+          <dt className="text-neutral-0">Participante</dt>
           <dd className="font-semibold"><Vivo value={nombre} vacio="Tu nombre" /></dd>
-          <dt className="text-neutral-0/70">Empresa</dt>
+          <dt className="text-neutral-0">Empresa</dt>
           <dd><Vivo value={co.buyer.company} vacio="Tu laboratorio" /></dd>
-          <dt className="text-neutral-0/70">Correo</dt>
+          <dt className="text-neutral-0">Correo</dt>
           <dd><Vivo value={co.buyer.email} vacio="tu@correo.com" /></dd>
-          <dt className="text-neutral-0/70">Fecha</dt>
+          <dt className="text-neutral-0">Fecha</dt>
           <dd>{fechaDe(first)}</dd>
-          <dt className="text-neutral-0/70">Modalidad</dt>
+          <dt className="text-neutral-0">Modalidad</dt>
           <dd>{MODALIDAD[first.modality]}</dd>
         </dl>
       </div>
@@ -225,7 +225,7 @@ function Pase({ co, grande = false }: { co: Checkout; grande?: boolean }) {
       </div>
 
       <div className={`pase-dato relative flex items-end justify-between gap-4 ${grande ? "px-9 py-7 xl:px-10" : "p-6"}`}>
-        <span className="text-sm font-medium text-neutral-0/80">Total</span>
+        <span className="text-sm font-medium text-neutral-0">Total</span>
         <span className={`font-display font-bold tabular-nums tracking-tight ${grande ? "text-5xl xl:text-6xl" : "text-4xl"}`}>{totalTexto(co)}</span>
       </div>
     </div>

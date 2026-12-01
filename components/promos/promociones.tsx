@@ -420,7 +420,7 @@ function Calculator({ courses, promos, group }: { courses: Course[]; promos: Pro
                   <p className="text-sm text-neutral-400">
                     <span className="line-through">{formatARS(pricing.subtotal)}</span>
                   </p>
-                  <p className="mt-1 inline-flex items-center gap-2 bg-brand-500 px-2.5 py-1 text-sm font-semibold text-neutral-0">
+                  <p className="mt-1 inline-flex items-center gap-2 bg-brand-600 px-2.5 py-1 text-sm font-semibold text-neutral-0">
                     Ahorrás {formatARS(saving.amount)} · {group?.value ?? ""} %
                   </p>
                 </>

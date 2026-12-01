@@ -79,7 +79,7 @@ export function CartIcon() {
         <span
           ref={badge}
           aria-hidden="true"
-          className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-brand-500 text-neutral-0 text-[10px] font-semibold leading-none"
+          className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-brand-600 text-neutral-0 text-[10px] font-semibold leading-none"
         >
           {count > 9 ? "9+" : count}
         </span>

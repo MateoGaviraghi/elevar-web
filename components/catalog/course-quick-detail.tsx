@@ -52,7 +52,7 @@ export function CourseQuickDetail({ course, promos, onClose }: { course: Course;
         <ul className="qd-item mt-5 flex flex-col gap-2">
           {related.map((p) => (
             <li key={p.id} className="flex items-center gap-3 text-xs text-ink-700">
-              <span className="bg-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-0">{promoBadge(p)}</span>
+              <span className="bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-0">{promoBadge(p)}</span>
               {p.title}
             </li>
           ))}
