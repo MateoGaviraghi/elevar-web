@@ -34,7 +34,7 @@ export function CheckoutClient() {
           <p className="text-lg text-ink-700">Tu carrito está vacío.</p>
           <Link
             href="/formacion"
-            className="mt-6 inline-flex items-center justify-center bg-brand-500 px-7 py-3.5 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-600"
+            className="mt-6 inline-flex items-center justify-center bg-brand-600 px-7 py-3.5 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-700"
           >
             Explorar formación
           </Link>

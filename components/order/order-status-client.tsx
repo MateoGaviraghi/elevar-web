@@ -154,7 +154,7 @@ export function OrderStatusClient({ publicId }: { publicId: string }) {
 // Botones sobre tinta: relleno que sube al pasar el mouse (0,8 s), como los del sitio.
 const BTN_BASE =
   "group relative isolate inline-flex h-12 items-center justify-center gap-2 overflow-hidden px-7 text-sm font-semibold tracking-wide transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-neutral-0 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-ink-900 hover:before:scale-y-100 motion-reduce:before:duration-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900";
-const BTN_PRIMARIO = `${BTN_BASE} bg-brand-500 text-neutral-0`;
+const BTN_PRIMARIO = `${BTN_BASE} bg-brand-600 text-neutral-0`;
 const BTN_LINEA = `${BTN_BASE} border border-neutral-0/30 text-neutral-0`;
 
 function Fondo({ children }: { children: React.ReactNode }) {

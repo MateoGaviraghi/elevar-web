@@ -384,7 +384,7 @@ function PayButton({
     `${compacto ? "mt-5" : "mt-8"} flex h-14 w-full items-center justify-center gap-2.5 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50`;
   if (free) {
     return (
-      <button type="button" onClick={onClick} disabled={disabled} className={`${base} bg-brand-500 text-neutral-0 hover:bg-brand-600`}>
+      <button type="button" onClick={onClick} disabled={disabled} className={`${base} bg-brand-600 text-neutral-0 hover:bg-brand-700`}>
         {processing ? <><Spinner /> Procesando…</> : "Confirmar inscripción"}
       </button>
     );

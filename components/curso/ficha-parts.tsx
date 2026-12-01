@@ -267,7 +267,7 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName; classNam
 const FILL =
   "relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.19,1,0.22,1)] hover:before:scale-y-100";
 export const BTN = {
-  primary: `${FILL} inline-flex items-center justify-center gap-2 bg-brand-500 px-6 py-3.5 text-sm font-semibold text-neutral-0 before:bg-ink-900`,
+  primary: `${FILL} inline-flex items-center justify-center gap-2 bg-brand-600 px-6 py-3.5 text-sm font-semibold text-neutral-0 before:bg-ink-900`,
   onBrand: `${FILL} inline-flex items-center justify-center gap-2 bg-neutral-0 px-6 py-3.5 text-sm font-semibold text-ink-900 before:bg-ink-900 hover:text-neutral-0`,
   ghostDark: `${FILL} inline-flex items-center justify-center gap-2 border border-neutral-0/30 px-6 py-3.5 text-sm font-semibold text-neutral-0 before:bg-neutral-0 hover:text-ink-900`,
   ghostLight: `${FILL} inline-flex items-center justify-center gap-2 border border-ink-900/25 px-6 py-3.5 text-sm font-semibold text-ink-900 before:bg-ink-900 hover:text-neutral-0`,
@@ -912,7 +912,7 @@ export function BuyBar({ course }: { course: Course }) {
 /** Botón de la página para imprimir: abre "Guardar como PDF" del navegador. */
 export function PrintButton() {
   return (
-    <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 bg-brand-500 px-5 py-3 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-600 print:hidden">
+    <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 bg-brand-600 px-5 py-3 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-700 print:hidden">
       Guardar como PDF
     </button>
   );

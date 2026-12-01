@@ -24,7 +24,7 @@ const BASE =
   "group relative isolate inline-flex items-center justify-center gap-2 overflow-hidden font-semibold tracking-wide rounded-none transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.16,1,0.3,1)] hover:before:scale-y-100 motion-reduce:before:duration-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-40 disabled:pointer-events-none";
 
 const VARIANTS: Record<Exclude<Variant, "link">, string> = {
-  primary: "bg-brand-500 text-neutral-0 before:bg-ink-900 active:before:bg-ink-800",
+  primary: "bg-brand-600 text-neutral-0 before:bg-ink-900 active:before:bg-ink-800",
   outline: "border border-ink-900 text-ink-900 before:bg-ink-900 hover:text-neutral-0",
   ghost: "text-ink-800 before:hidden hover:text-brand-500",
 };

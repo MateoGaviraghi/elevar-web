@@ -19,7 +19,7 @@ import { pegar } from "@/lib/texto";
 // Botón sobre azul: naranja que se llena de blanco al pasar el mouse (el relleno
 // tinta de los botones del sitio se perdería contra el fondo).
 const CV_BUTTON =
-  "group relative isolate inline-flex h-12 items-center justify-center gap-2 overflow-hidden bg-brand-500 px-7 text-sm font-semibold tracking-wide text-neutral-0 transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-neutral-0 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-ink-900 hover:before:scale-y-100 motion-reduce:before:duration-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900";
+  "group relative isolate inline-flex h-12 items-center justify-center gap-2 overflow-hidden bg-brand-600 px-7 text-sm font-semibold tracking-wide text-neutral-0 transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-neutral-0 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-ink-900 hover:before:scale-y-100 motion-reduce:before:duration-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900";
 
 function Portrait({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);

@@ -147,7 +147,7 @@ export function WebinarSignupModal({ course, open, onClose, sessionId }: Props) 
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/formacion/webinars-gratuitos"
-                    className="inline-flex items-center justify-center bg-brand-500 px-6 py-3 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-600"
+                    className="inline-flex items-center justify-center bg-brand-600 px-6 py-3 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-700"
                   >
                     Ver más webinars
                   </Link>
@@ -245,7 +245,7 @@ export function WebinarSignupModal({ course, open, onClose, sessionId }: Props) 
                   type="button"
                   onClick={submit}
                   disabled={state === "sending"}
-                  className="mt-2 inline-flex w-full items-center justify-center bg-brand-500 px-5 py-3.5 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-600 disabled:opacity-60"
+                  className="mt-2 inline-flex w-full items-center justify-center bg-brand-600 px-5 py-3.5 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-700 disabled:opacity-60"
                 >
                   {state === "sending" ? "Registrando…" : "Confirmar inscripción"}
                 </button>

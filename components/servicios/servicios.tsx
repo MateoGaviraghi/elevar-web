@@ -25,9 +25,9 @@ const LLENA =
   "group/btn relative isolate inline-flex h-14 items-center justify-center gap-2 overflow-hidden px-8 text-sm font-semibold tracking-wide transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.16,1,0.3,1)] hover:before:scale-y-100 motion-reduce:before:duration-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500 focus-visible:ring-offset-2";
 const BOTON = {
   /** Naranja sobre tinta: se llena de blanco. */
-  naranja: `${LLENA} bg-brand-500 text-neutral-0 before:bg-neutral-0 hover:text-ink-900`,
+  naranja: `${LLENA} bg-brand-600 text-neutral-0 before:bg-neutral-0 hover:text-ink-900`,
   /** Naranja sobre blanco: se llena de tinta. */
-  naranjaClaro: `${LLENA} bg-brand-500 text-neutral-0 before:bg-ink-900`,
+  naranjaClaro: `${LLENA} bg-brand-600 text-neutral-0 before:bg-ink-900`,
   tinta: `${LLENA} bg-ink-900 text-neutral-0 before:bg-neutral-0 hover:text-ink-900`,
   blanco: `${LLENA} bg-neutral-0 text-ink-900 before:bg-ink-900 hover:text-neutral-0`,
 };

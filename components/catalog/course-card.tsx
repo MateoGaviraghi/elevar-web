@@ -111,7 +111,7 @@ export function CourseCard({ course, index }: CourseCardProps) {
   });
 
   const btn =
-    "relative isolate inline-flex h-10 items-center gap-2 overflow-hidden whitespace-nowrap bg-brand-500 px-4 text-sm font-semibold text-neutral-0 before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-ink-900 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.19,1,0.22,1)] hover:before:scale-y-100";
+    "relative isolate inline-flex h-10 items-center gap-2 overflow-hidden whitespace-nowrap bg-brand-600 px-4 text-sm font-semibold text-neutral-0 before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-ink-900 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.19,1,0.22,1)] hover:before:scale-y-100";
 
   return (
     <article

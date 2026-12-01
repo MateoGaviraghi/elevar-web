@@ -242,7 +242,7 @@ export function MobileMenu({
               target="_blank"
               rel="noopener noreferrer"
               onClick={onClose}
-              className="flex min-h-[46px] w-full items-center justify-center gap-2 bg-brand-500 px-5 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-600 sm:w-auto sm:flex-1"
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 bg-brand-600 px-5 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-700 sm:w-auto sm:flex-1"
             >
               Plataforma Elevar <span aria-hidden>↗</span>
             </a>
