@@ -16,6 +16,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefO
 import type { Course, Modality } from "@/types";
 import { MODALITIES, type ModalityInfo } from "@/lib/formacion-modalities";
 import { formatARS } from "@/lib/formatters";
+import { sinViuda } from "@/lib/texto";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { Container } from "@/components/ui/container";
 import { keepScrollOnNextPath, scrollPageTo } from "@/components/anim/smooth-scroll";
@@ -150,7 +151,8 @@ function Row({ c, muted, onEnter }: { c: Course; muted?: boolean; onEnter: (c: C
       {/* Celular: los datos en una línea debajo del título. */}
       <span className="mt-2 block overflow-hidden text-sm text-neutral-700 md:hidden">
         <span className="ct-in block">
-          {[whenOrWho(c), hours(c) !== "—" ? hours(c) : null, lleno ? null : price].filter(Boolean).join(" · ")}
+          {/* sinViuda: el último dato («Gratis», el precio) nunca baja solo. */}
+          {sinViuda([whenOrWho(c), hours(c) !== "—" ? hours(c) : null, lleno ? null : price].filter(Boolean).join(" · "))}
           {/* Celular: «Agotado» en su propio renglón, debajo de los datos (así no corta «12:58 / h»). */}
           {lleno && <span className="block font-semibold text-brand-600">Agotado</span>}
         </span>

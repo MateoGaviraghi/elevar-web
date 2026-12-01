@@ -18,7 +18,7 @@ import { certificadoEnCorto, sinCertificado, type ModalityTemplate } from "@/lib
 import { formatARS } from "@/lib/formatters";
 import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib/encuentros";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
-import { pegar } from "@/lib/texto";
+import { pegar, sinViuda } from "@/lib/texto";
 import { WHATSAPP_URL } from "@/lib/nav";
 import { openCartDrawer } from "@/lib/cart";
 import { agotado, canQuickAdd, quickAddCourse } from "@/lib/quick-add";
@@ -642,7 +642,7 @@ export function CursadaPath({ tpl }: { tpl: ModalityTemplate }) {
           <span aria-hidden className="cu-dot absolute -left-12 top-0.5 grid h-6 w-6 place-items-center rounded-full border border-neutral-0/40 bg-ink-900 font-mono text-[10px] font-semibold text-neutral-0 md:-left-16 md:h-8 md:w-8 md:text-xs">
             {i + 1}
           </span>
-          <p className="cu-txt max-w-2xl text-[17px] leading-relaxed text-neutral-200">{step}</p>
+          <p className="cu-txt max-w-2xl text-[17px] leading-relaxed text-neutral-200">{sinViuda(step)}</p>
         </li>
       ))}
     </ol>

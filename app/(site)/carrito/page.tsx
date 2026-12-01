@@ -19,6 +19,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { formatARS } from "@/lib/formatters";
 import { STRIPE_ENABLED } from "@/lib/pagos";
 import { fechaEnPantalla } from "@/lib/encuentros";
+import { pegar, sinViuda } from "@/lib/texto";
 
 function lineKey(courseId: number, sessionId: number | null): string {
   return `${courseId}:${sessionId ?? "x"}`;
@@ -171,11 +172,11 @@ export default function CartPage() {
                               )}
                             </div>
                             <p className="text-[15px] font-medium leading-snug text-ink-900">
-                              {item.titleSnapshot}
+                              {sinViuda(item.titleSnapshot)}
                             </p>
                             {!isFree && (
                               <p className="mt-1 text-xs text-neutral-700">
-                                {formatARS(price)} por participante
+                                {pegar(`${formatARS(price)} por participante`)}
                               </p>
                             )}
                             {unavailable && (
@@ -200,9 +201,18 @@ export default function CartPage() {
                               >
                                 Quitar
                               </button>
+                              {/* Celular: el total de la línea va acá; a la derecha le dejaba al título 95 px a 360 y
+                                  «microbiología:» se salía de su columna. */}
+                              <span
+                                className={`ml-auto font-display text-lg font-semibold sm:hidden ${
+                                  isFree ? "text-brand-600" : "text-ink-900"
+                                }`}
+                              >
+                                {isFree ? "Gratis" : formatARS(lineTotal)}
+                              </span>
                             </div>
                           </div>
-                          <div className="shrink-0 text-right">
+                          <div className="hidden shrink-0 text-right sm:block">
                             <span
                               className={`font-display text-lg font-semibold ${
                                 isFree ? "text-brand-600" : "text-ink-900"

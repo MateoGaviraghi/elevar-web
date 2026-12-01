@@ -5,6 +5,7 @@ import type { Course, Modality } from "@/types";
 import { ModalityChip } from "@/components/ui/modality-chip";
 import { formatARS, formatDateShort } from "@/lib/formatters";
 import { agotado, canQuickAdd, nextSession, quickAddCourse } from "@/lib/quick-add";
+import { pegar } from "@/lib/texto";
 
 // Tarjeta alta del carrusel de cursos (referencia: Apple · Get to know iPhone).
 // Sin foto: el código del curso hace de imagen sobre el color de la modalidad.
@@ -60,8 +61,10 @@ export const CourseRailCard = forwardRef<
         </div>
         <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
           <ModalityChip modality={course.modality} className="self-start" />
-          <h3 className="mt-3 line-clamp-4 font-display text-base font-semibold leading-snug text-ink-900 transition-colors group-hover:text-brand-600">
-            {course.title}
+          <h3 className="mt-3 line-clamp-6 font-display text-base font-semibold leading-snug text-ink-900 transition-colors group-hover:text-brand-600">
+            {/* Entero: los títulos más largos ocupan 5 renglones a 360; con 4 se cortaban a mitad de palabra.
+                pegar() y no sinViuda(): con «en el» pegado, el grupo final no entra en una tarjeta angosta. */}
+            {pegar(course.title)}
           </h3>
           <p className="mt-auto pt-3 text-xs text-neutral-700">{courseWhen(course)}</p>
           <p className="mt-1 font-display text-lg font-semibold text-ink-900">

@@ -13,7 +13,7 @@
  */
 import { useRef } from "react";
 import type { CartItem, Modality } from "@/types";
-import { pegar } from "@/lib/texto";
+import { pegar, sinViuda } from "@/lib/texto";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import type { Checkout } from "./use-checkout";
 import {
@@ -202,7 +202,7 @@ function Pase({ co, grande = false }: { co: Checkout; grande?: boolean }) {
           </span>
           {resto > 0 && <span className="ml-2 align-top text-2xl font-semibold text-neutral-0">+{resto}</span>}
         </p>
-        <p className={`pase-dato mt-4 line-clamp-2 font-medium leading-snug ${grande ? "text-lg" : "text-[15px]"}`}>{first.titleSnapshot}</p>
+        <p className={`pase-dato mt-4 line-clamp-2 font-medium leading-snug ${grande ? "text-lg" : "text-[15px]"}`}>{sinViuda(first.titleSnapshot)}</p>
 
         <dl className={`pase-dato mt-6 grid grid-cols-[100px_minmax(0,1fr)] gap-x-4 border-t border-neutral-0/25 pt-5 ${grande ? "gap-y-3.5 text-[15px]" : "gap-y-3 text-sm"}`}>
           <dt className="text-neutral-0">Participante</dt>

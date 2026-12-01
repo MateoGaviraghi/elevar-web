@@ -7,7 +7,7 @@ import { plantillaDe, sinCertificado } from "@/lib/formacion-templates";
 import { CONTACT } from "@/lib/contact";
 import { formatARS } from "@/lib/formatters";
 import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib/encuentros";
-import { pegar } from "@/lib/texto";
+import { pegar, sinViuda } from "@/lib/texto";
 import { ApiError, getCourse } from "@/lib/api";
 import type { Course } from "@/types";
 
@@ -75,7 +75,7 @@ export default async function PrintCoursePage(props: { params: Promise<{ slug: s
   if (s && variosEncuentros(s)) {
     facts.push(["Fechas", pegar(`${periodo(s).replace(/^d/, "D")} · ${s.meetings!.length} encuentros`)]);
     encuentrosDe(s).forEach((m, i) => facts.push([`Encuentro ${i + 1}`, pegar(`${diaLargo(m.starts_at)}, ${horaDe(m.starts_at)} a ${horaDe(m.ends_at)} h (GMT-3)`)]));
-  } else if (when) facts.push(["Fecha y hora", when]);
+  } else if (when) facts.push(["Fecha y hora", pegar(when)]);
   if (course.duration_hours) facts.push([sinCertificado(course) ? "Duración" : "Duración certificada", `${course.duration_hours} ${course.duration_hours === 1 ? "hora" : "horas"}`]);
   if (course.instructor) facts.push(["Disertante", course.instructor.name]);
   facts.push(["Costo", free ? "Gratuito" : `Argentina: ${formatARS(course.price)}${course.price_usd ? ` · Otros países: USD ${parseFloat(course.price_usd)}` : ""}`]);
@@ -99,7 +99,7 @@ export default async function PrintCoursePage(props: { params: Promise<{ slug: s
         </header>
 
         <p className="mt-7 font-mono text-xs font-semibold text-brand-600">{course.code}</p>
-        <h1 className="mt-1 font-display text-2xl font-semibold leading-tight text-ink-900">{course.title}</h1>
+        <h1 className="mt-1 font-display text-2xl font-semibold leading-tight text-ink-900">{sinViuda(course.title)}</h1>
 
         <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-3">
           {facts.map(([k, v]) => (
@@ -170,11 +170,20 @@ export default async function PrintCoursePage(props: { params: Promise<{ slug: s
         )}
         {tpl.payment.length > 0 && (
           <Block title="Formas de pago">
-            <div className="grid grid-cols-2 gap-6">
+            {/* Una columna en el celular: en dos, «Transferencia bancaria» no entraba a 360. */}
+            <div className="grid gap-6 sm:grid-cols-2">
               {tpl.payment.map((g) => (
                 <div key={g.region}>
                   <p className="font-semibold text-ink-900">{g.region}</p>
-                  <p>{g.methods.join(" · ")}</p>
+                  {/* Cada medio entero: «Mercado Pago · Transferencia bancaria» no corta adentro de un nombre. */}
+                  <p>
+                    {g.methods.map((m, i) => (
+                      <span key={m}>
+                        {i > 0 && " · "}
+                        <span className="whitespace-nowrap">{m}</span>
+                      </span>
+                    ))}
+                  </p>
                 </div>
               ))}
             </div>

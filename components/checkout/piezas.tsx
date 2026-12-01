@@ -10,7 +10,7 @@ import Link from "next/link";
 import type { MedioDePago } from "@/types";
 import { formatARS, formatUSD } from "@/lib/formatters";
 import { CONTACT } from "@/lib/contact";
-import { pegar } from "@/lib/texto";
+import { pegar, sinViuda } from "@/lib/texto";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { MercadoPagoLogo, CardBrands, MP_BLUE, MP_BLUE_DARK } from "./mercado-pago";
 import { StripeLogo, STRIPE_ACCENT, STRIPE_ACCENT_DARK } from "./stripe";
@@ -162,7 +162,7 @@ export function Participantes({ co, tono = "claro" }: { co: Checkout; tono?: Ton
         const list = co.attendees[key] ?? [];
         return (
           <div key={key}>
-            <p className={`text-sm font-semibold leading-snug ${dark ? "text-neutral-0" : "text-ink-900"}`}>{item.titleSnapshot}</p>
+            <p className={`text-sm font-semibold leading-snug ${dark ? "text-neutral-0" : "text-ink-900"}`}>{sinViuda(item.titleSnapshot)}</p>
             <p className={`mt-0.5 text-xs ${dark ? "text-neutral-0/55" : "text-neutral-700"}`}>
               {item.quantity} inscripciones{item.sessionLabel ? ` · ${fechaEnPantalla(item.sessionLabel)}` : ""}
             </p>
@@ -201,7 +201,8 @@ export function Participantes({ co, tono = "claro" }: { co: Checkout; tono?: Ton
 export function Pago({ co, tono = "claro", onPay, compacto = false }: { co: Checkout; tono?: Tono; onPay?: () => void; compacto?: boolean }) {
   const dark = tono === "oscuro";
   const [faltaAcepta, setFaltaAcepta] = useState(false);
-  const linkLegal = `font-semibold underline underline-offset-2 transition-colors ${dark ? "text-neutral-0 hover:text-brand-300" : "text-ink-900 hover:text-brand-600"}`;
+  // whitespace-nowrap: «política de privacidad» no se parte en dos renglones (a 412 cortaba con lugar).
+  const linkLegal = `whitespace-nowrap font-semibold underline underline-offset-2 transition-colors ${dark ? "text-neutral-0 hover:text-brand-300" : "text-ink-900 hover:text-brand-600"}`;
   // Compacto: las dos opciones lado a lado, para que todo entre en una pantalla.
   // Stripe necesita el precio en dólares de todos los cursos del carrito (co.totalUsd).
   const stripeSinPrecio = co.totalUsd == null;
@@ -478,7 +479,7 @@ export function LineasOrden({ co, tono = "oscuro" }: { co: Checkout; tono?: Tono
             <div className="min-w-0">
               <p className={`text-sm leading-snug ${gone ? "opacity-50" : ""} ${dark ? "text-neutral-0" : "text-ink-900"}`}>
                 {item.quantity > 1 && <span className="mr-1 font-semibold">{item.quantity}×</span>}
-                {item.titleSnapshot}
+                {sinViuda(item.titleSnapshot)}
               </p>
               {gone && (
                 <p className={`mt-1 flex flex-wrap items-center gap-x-3 text-xs font-medium ${dark ? "text-brand-300" : "text-brand-600"}`}>
