@@ -585,7 +585,12 @@ export function Vivo({ value, vacio, className = "" }: { value: string; vacio: s
   }, [lleno]);
   return (
     <span className={`block overflow-hidden ${className}`}>
-      <span ref={el} className={`block truncate ${lleno ? "" : "opacity-40"}`}>
+      {/* Vacío: blanco pleno con subrayado punteado, un renglón para completar (texto chico sobre naranja
+          siempre en blanco pleno: con opacidad no llega a 4,5). */}
+      <span
+        ref={el}
+        className={`block truncate ${lleno ? "" : "underline decoration-neutral-0/70 decoration-dotted decoration-2 underline-offset-4"}`}
+      >
         {lleno ? value : vacio}
       </span>
     </span>
