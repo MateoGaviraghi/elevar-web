@@ -95,7 +95,7 @@ export function PanelShell({ children }: PanelShellProps) {
     setEstado({ tipo: "cargando" });
     try {
       const usuario = await yo();
-      if (!usuario.segundo_factor_listo) {
+      if ((!usuario.segundo_factor_listo && !usuario.sin_segundo_factor) || usuario.cambiar_clave) {
         router.replace("/admin/primer-ingreso");
         return;
       }

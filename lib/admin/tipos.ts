@@ -7,7 +7,8 @@ export type Rol = "admin";
 
 /** POST ingreso/ → paso siguiente. */
 export interface IngresoRespuesta {
-  paso: "codigo" | "primer-ingreso";
+  /** "listo": entra sin segundo factor (D-017). */
+  paso: "codigo" | "primer-ingreso" | "listo";
 }
 
 /** GET yo/ (YoSerializer). */
@@ -17,6 +18,8 @@ export interface Yo {
   rol: Rol;
   segundo_factor_listo: boolean;
   cambiar_clave: boolean;
+  /** D-017: entra solo con contraseña hasta que se le active el código. */
+  sin_segundo_factor: boolean;
 }
 
 /** GET primer-ingreso/ (panel.ingreso.datos_primer_ingreso). */
@@ -27,6 +30,8 @@ export interface PrimerIngresoDatos {
   /** La clave en base32, para cargarla a mano. */
   clave: string;
   cambiar_clave: boolean;
+  /** D-017: solo se elige la contraseña, sin QR. */
+  sin_segundo_factor: boolean;
 }
 
 /** POST primer-ingreso/ → los 10 códigos de respaldo, una sola vez. */
