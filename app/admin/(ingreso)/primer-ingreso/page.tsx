@@ -65,6 +65,14 @@ export default function PrimerIngresoPage() {
     );
   }
 
+  if (estado.tipo === "configurar" && estado.datos.sin_segundo_factor) {
+    return (
+      <IngresoMarco titulo="Elegí tu contraseña" bajada="Es la que vas a usar para entrar al panel. Tiene que tener 8 caracteres o más.">
+        <ElegirClave />
+      </IngresoMarco>
+    );
+  }
+
   return (
     <IngresoMarco
       titulo="Configurá el segundo factor"
@@ -172,6 +180,55 @@ function Configurar({ datos, onListo }: ConfigurarProps) {
         )}
         <BotonEnvio enviando={enviando} texto="Confirmar" textoEnviando="Confirmando…" exito={correcto} textoExito="Código correcto" />
       </section>
+    </form>
+  );
+}
+
+/** D-017: primer ingreso sin segundo factor. Solo se cambia la contraseña temporal y se entra al panel. */
+function ElegirClave() {
+  const router = useRouter();
+  const [claveNueva, setClaveNueva] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [correcto, setCorrecto] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [errorClave, setErrorClave] = useState<string | undefined>();
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    setEnviando(true);
+    setError(null);
+    setErrorClave(undefined);
+    try {
+      await confirmarPrimerIngreso("", claveNueva);
+      setEnviando(false);
+      setCorrecto(true);
+      await esperar(950);
+      router.replace("/admin");
+      router.refresh();
+    } catch (e) {
+      if (e instanceof ApiError && e.sinSesion) return router.replace("/admin/ingresar");
+      if (e instanceof ApiError && e.fieldErrors.clave_nueva) setErrorClave(e.fieldErrors.clave_nueva.join(" "));
+      else setError(textoDeError(e instanceof ApiError ? e.code : undefined));
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <form onSubmit={enviar} className="flex flex-col gap-5" noValidate>
+      <AvisoError mensaje={error} />
+      <CampoIngreso
+        etiqueta="Contraseña nueva"
+        id="clave_nueva"
+        type="password"
+        autoComplete="new-password"
+        minLength={8}
+        maxLength={128}
+        required
+        value={claveNueva}
+        onChange={(e) => setClaveNueva(e.target.value)}
+        error={errorClave}
+      />
+      <BotonEnvio enviando={enviando} texto="Guardar y entrar" textoEnviando="Guardando…" exito={correcto} textoExito="Contraseña guardada" />
     </form>
   );
 }

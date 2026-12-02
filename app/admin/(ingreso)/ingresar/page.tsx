@@ -28,6 +28,9 @@ function FormularioIngreso() {
       await esperar(950);
       if (paso === "primer-ingreso") {
         router.replace("/admin/primer-ingreso");
+      } else if (paso === "listo") {
+        router.replace(volver);
+        router.refresh();
       } else {
         router.replace(volver === "/admin" ? "/admin/ingresar/codigo" : `/admin/ingresar/codigo?volver=${encodeURIComponent(volver)}`);
       }
