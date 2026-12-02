@@ -101,6 +101,7 @@ export const ACCION: Record<string, string> = {
   "usuario.rol": "Cambio de rol",
   "usuario.nombre": "Cambió su nombre",
   "usuario.segundo_factor_reiniciado": "Reinicio del segundo factor",
+  "usuario.clave_temporal": "Contraseña temporal nueva",
   "consulta.estado": "Cambió el estado de una consulta",
   "consulta.respuesta": "Contestó una consulta por correo",
   "orden.cumplida": "Marcó una orden como cumplida",
