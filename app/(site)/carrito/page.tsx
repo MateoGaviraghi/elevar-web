@@ -262,7 +262,7 @@ export default function CartPage() {
                       Cupón de descuento
                     </label>
                     {coupon && !couponError ? (
-                      <div className="flex items-center justify-between gap-3 border border-emerald-200 bg-emerald-50 px-4 py-3">
+                      <div data-sin-burbuja className="flex items-center justify-between gap-3 border border-emerald-200 bg-emerald-50 px-4 py-3">
                         <span className="font-mono text-sm font-semibold text-emerald-700">
                           {coupon}
                         </span>
@@ -275,7 +275,7 @@ export default function CartPage() {
                         </button>
                       </div>
                     ) : (
-                      <div className="flex">
+                      <div data-sin-burbuja className="flex">
                         <input
                           value={couponDraft}
                           onChange={(e) => setCouponDraft(e.target.value.toUpperCase())}
@@ -347,9 +347,11 @@ export default function CartPage() {
                     </div>
                   </div>
 
+                  {/* data-sin-burbuja: la burbuja de WhatsApp se aparta de este botón y del cupón. */}
                   <div className="border-t border-neutral-200 p-6">
                     {allAvailable ? (
                       <Link
+                        data-sin-burbuja
                         href="/checkout"
                         className={buttonClasses({ variant: "primary", size: "lg", className: "w-full" })}
                       >
@@ -357,6 +359,7 @@ export default function CartPage() {
                       </Link>
                     ) : (
                       <button
+                        data-sin-burbuja
                         type="button"
                         disabled
                         className={buttonClasses({ variant: "primary", size: "lg", className: "w-full" })}

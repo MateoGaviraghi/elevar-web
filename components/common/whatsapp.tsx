@@ -12,6 +12,64 @@ import { AvisoDatos } from "@/components/legal/aviso-datos";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * Un botón fijo (la burbuja, la flecha de volver arriba) se aparta mientras un
+ * control marcado con `data-sin-burbuja` pasa por debajo, y vuelve cuando se va
+ * (Mateo, 2026-12-03: la burbuja tapaba «Aplicar» del cupón en el celular).
+ * `ancla` es la caja fija, que no se mueve y sirve para medir; `blanco` es lo que
+ * se anima: baja 16 px y se desvanece (0,25 s) y vuelve (0,4 s, expo.out). Con
+ * movimiento reducido, solo se desvanece. `quieto` lo deja en su lugar (menú abierto).
+ */
+export function useApartarse(
+  ancla: React.RefObject<HTMLElement | null>,
+  blanco: React.RefObject<HTMLElement | null>,
+  quieto?: React.RefObject<boolean>
+) {
+  useEffect(() => {
+    const a = ancla.current;
+    const b = blanco.current;
+    if (!a || !b) return;
+    let fuera = false;
+    let raf = 0;
+    const mirar = () => {
+      raf = 0;
+      const r = a.getBoundingClientRect();
+      const pisa =
+        !quieto?.current &&
+        r.width > 0 &&
+        Array.from(document.querySelectorAll<HTMLElement>("[data-sin-burbuja]")).some((el) => {
+          const e = el.getBoundingClientRect();
+          return e.width > 0 && e.right > r.left - 8 && e.left < r.right + 8 && e.bottom > r.top - 8 && e.top < r.bottom + 8;
+        });
+      if (pisa === fuera) return;
+      fuera = pisa;
+      const reducido = prefersReducedMotion();
+      gsap.to(
+        b,
+        pisa
+          ? { y: reducido ? 0 : 16, autoAlpha: 0, duration: 0.25, ease: "power2.in", overwrite: true }
+          : { y: 0, autoAlpha: 1, duration: reducido ? 0.2 : 0.4, ease: "expo.out", overwrite: true }
+      );
+    };
+    const pedir = () => {
+      if (!raf) raf = requestAnimationFrame(mirar);
+    };
+    pedir();
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    // El largo de la página cambia sin scroll (cupón que se abre, carrito que carga).
+    const ro = new ResizeObserver(pedir);
+    ro.observe(document.body);
+    return () => {
+      window.removeEventListener("scroll", pedir);
+      window.removeEventListener("resize", pedir);
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+      gsap.killTweensOf(b);
+    };
+  }, [ancla, blanco, quieto]);
+}
+
 /** Logo oficial de WhatsApp (glifo de la marca). */
 export function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -96,6 +154,10 @@ export function WhatsAppFab() {
   const [modal, setModal] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
+  const ancla = useRef<HTMLElement>(null);
+  const burbuja = useRef<HTMLDivElement>(null);
+  const abierto = useRef(false);
+  useApartarse(ancla, burbuja, abierto);
 
   useGSAP(
     () => {
@@ -126,6 +188,7 @@ export function WhatsAppFab() {
   );
 
   useEffect(() => {
+    abierto.current = open;
     const t = tl.current;
     if (t) {
       if (open) t.timeScale(1).play();
@@ -156,7 +219,7 @@ export function WhatsAppFab() {
         <div aria-hidden onClick={() => setOpen(false)} className="wa-veil invisible fixed inset-0 z-[39] bg-ink-900/30 opacity-0 print:hidden" />
 
         {/* `aside`: la burbuja es una zona con nombre de la página (axe «region»). */}
-        <aside aria-label="WhatsApp" className="fixed bottom-5 right-5 z-40 print:hidden">
+        <aside ref={ancla} aria-label="WhatsApp" className="fixed bottom-5 right-5 z-40 print:hidden">
           <ul id="wa-menu" aria-label="Opciones de WhatsApp">
             {FAB_OPTIONS.map((o) => {
               const card = (
@@ -192,6 +255,8 @@ export function WhatsAppFab() {
             })}
           </ul>
 
+          {/* Envoltura que se aparta: la burbuja conserva su propio transform (rebote, hover). */}
+          <div ref={burbuja}>
           <button
             type="button"
             onClick={toggle}
@@ -210,6 +275,7 @@ export function WhatsAppFab() {
               </svg>
             </span>
           </button>
+          </div>
         </aside>
       </div>
 
