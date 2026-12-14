@@ -88,7 +88,7 @@ Rama: `panel/etapa-2-ingreso`. Repos: `elevar-web` (y `elevar-backend` si el pue
   - Un usuario sin factor configurado termina en `/admin/primer-ingreso`.
 - `grep -rn "localStorage\|sessionStorage" app/admin components/admin lib/admin` no encuentra nada.
 - `grep -rn "DEMO_CREDENTIALS" .` (sin `node_modules`) no encuentra nada.
-- En el navegador, la cookie de sesión figura `HttpOnly` y `Secure` (en la vista previa de Vercel), y `document.cookie` no la muestra.
+- En el navegador, la cookie de sesión figura `HttpOnly` y `Secure` (en el sitio publicado), y `document.cookie` no la muestra.
 - Las pantallas de ingreso miradas a 360, 375, 412, 1440 y 1920 px, sin nada cortado ni errores en la consola.
 
 ---

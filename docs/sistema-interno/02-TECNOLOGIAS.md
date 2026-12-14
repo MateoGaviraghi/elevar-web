@@ -5,7 +5,7 @@ Leídas el 2026-11-17 de `elevar-web/pnpm-lock.yaml` (versión instalada, no la 
 ## Cómo está armado
 
 ```
-Navegador ──► elevar-web (Next.js, en Vercel) ──► elevar-backend (Django + DRF, en Railway) ──► Postgres (Railway)
+Navegador ──► elevar-web (Next.js, en Cloudflare) ──► elevar-backend (Django + DRF, en Railway) ──► Postgres (Railway)
                sitio público + pantallas del panel      API pública + API del panel + login
 ```
 
@@ -29,8 +29,8 @@ Navegador ──► elevar-web (Next.js, en Vercel) ──► elevar-backend (Dj
 | framer-motion | 11.18.2 | Ídem |
 | lenis | 1.3.23 | Scroll suave del sitio público. **No va en el panel** |
 | Gestor de paquetes | pnpm, con `pnpm-lock.yaml` | Instalar siempre con `pnpm install --frozen-lockfile` |
-| Hosting | Vercel (proyecto `elevar`, dirección de prueba `elevar-sandy.vercel.app`) | |
-| Node.js | {{CONFIRMAR}} la versión que usa Vercel en el proyecto. No hay `engines` ni `.nvmrc` | |
+| Hosting | Cloudflare Workers (Worker `elevar`, dirección de prueba `elevar.nodotech-dev.workers.dev`) con `@opennextjs/cloudflare` 1.20.20 | Desde el 2026-12-14. Cómo se publica: `tools/cloudflare/README.md` |
+| Node.js | 24 para compilar (imagen `node:24-bookworm`) | Publicado no corre Node: corre el motor de Cloudflare con `nodejs_compat`. No hay `engines` ni `.nvmrc` |
 
 No están instalados: librería de íconos (los íconos son SVG escritos a mano en cada componente), Zod, una librería de tablas, ni herramientas de pruebas del frontend. Lo que haga falta agregar se pide según `03-FRONTERA.md` («Dependencias nuevas»).
 
