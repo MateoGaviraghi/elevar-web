@@ -7,7 +7,7 @@
  * - Solo pasan la cookie de sesión del panel y la del token CSRF; el resto de las cookies del
  *   sitio no salen hacia el backend.
  * - Devuelve la respuesta tal cual, incluidas sus Set-Cookie.
- * - Le pasa a Django la IP real de la persona (la que pone Vercel en x-real-ip) junto con la
+ * - Le pasa a Django la IP real de la persona (la que pone Cloudflare en cf-connecting-ip) junto con la
  *   clave compartida PANEL_PUENTE_CLAVE (variable del servidor, sensible). Django solo cree esa IP
  *   si la clave coincide (backend panel/auditoria.py, decidido 2026-11-18): sin ella, todos
  *   llegaban con la IP del proxy de Railway y el límite de intentos era uno solo para todos.
@@ -31,12 +31,11 @@ function errorPuente(status: number, code: string, message: string) {
   return NextResponse.json({ error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-/** La IP de la persona según Vercel: x-real-ip, o el primer valor de x-forwarded-for (Vercel
- * los pisa con lo que ve; no son los que manda el navegador). En local no vienen: queda vacía. */
+/** La IP de la persona según Cloudflare: cf-connecting-ip, que pone su borde y no el navegador.
+ * No se cae a x-forwarded-for ni a x-real-ip: esos los puede escribir cualquiera, y con esta IP
+ * se cuentan los intentos de ingreso. En local no viene: queda vacía. */
 function ipDeLaPersona(request: NextRequest): string {
-  const real = request.headers.get("x-real-ip")?.trim();
-  if (real) return real;
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  return request.headers.get("cf-connecting-ip")?.trim() ?? "";
 }
 
 function cookiesFiltradas(encabezado: string | null): string {

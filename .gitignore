@@ -5,6 +5,11 @@ out
 next-env.d.ts
 .env*.local
 .vercel
+
+# Cloudflare Workers (tools/cloudflare)
+.open-next/
+.wrangler/
+.dev.vars*
 .DS_Store
 
 # Playwright (tiene cookies de sesión y datos de prueba)

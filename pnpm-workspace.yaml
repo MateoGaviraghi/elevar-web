@@ -1,7 +1,9 @@
 packages:
   - "."
 allowBuilds:
+  esbuild: false
   unrs-resolver: false
+  workerd: false
 # Parches de seguridad de dependencias indirectas (2026-11-02). Mismo bloque que
 # "pnpm.overrides" en package.json: pnpm 10+ lee este archivo, pnpm 9 lee package.json.
 overrides:
