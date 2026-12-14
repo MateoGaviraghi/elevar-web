@@ -22,6 +22,8 @@ const nextConfig = {
     // corta hacia afuera y sin permisos del navegador que no usa. Va primero: en /admin pisan las del panel.
     // Sin CSP completa: con nonces Next arma cada página en cada visita (se pierde la caché).
     const sitio = [
+      // Solo HTTPS: en Vercel lo ponía la plataforma; en Cloudflare Workers hay que mandarlo.
+      { key: "Strict-Transport-Security", value: "max-age=63072000" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
       { key: "X-Content-Type-Options", value: "nosniff" },
