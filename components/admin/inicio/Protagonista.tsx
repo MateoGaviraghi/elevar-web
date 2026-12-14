@@ -237,7 +237,7 @@ function Proximo({ d }: { d: Inicio }) {
             <Medidor claro parte={prox.inscriptos} total={prox.cupo ?? Math.max(prox.inscriptos, 1)} />
             <p className="absolute inset-x-0 bottom-0 text-center">
               <Cifra valor={prox.inscriptos} className="font-sub text-3xl font-bold [@media(min-width:1024px)_and_(max-height:780px)]:text-2xl" />
-              <span className="block text-xs text-neutral-0/75">{prox.cupo ? `de ${prox.cupo} lugares` : "inscriptos, sin cupo"}</span>
+              <span className="block text-xs text-neutral-0/75">{prox.cupo ? `de ${prox.cupo} lugares` : "inscriptos, sin límite de lugares"}</span>
             </p>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-[12px] bg-neutral-0/[0.07] p-2.5">

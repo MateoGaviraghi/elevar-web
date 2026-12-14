@@ -122,11 +122,11 @@ function Auditoria() {
   }, [mostrado]);
 
   const columnas: Columna<Evento>[] = [
-    { titulo: "Quién", celda: (e) => <Persona e={e} />, ancho: "w-[22%]" },
-    { titulo: "Qué hizo", celda: (e) => <Accion e={e} /> },
-    { titulo: "Sobre qué", celda: (e) => <span className="whitespace-nowrap text-sm text-ink-900">{sobreQue(e)}</span>, ocultar: "hidden md:table-cell", centro: true },
+    { titulo: "Quién", celda: (e) => <Persona e={e} /> },
+    { titulo: "Qué hizo", celda: (e) => <Accion e={e} />, flexible: true },
+    { titulo: "Sobre qué", celda: (e) => <span className="whitespace-nowrap text-sm text-ink-900">{sobreQue(e)}</span>, ocultar: "hidden xl:table-cell", centro: true },
     {
-      titulo: "Cuándo", centro: true, ocultar: "hidden lg:table-cell",
+      titulo: "Cuándo", centro: true, ocultar: "hidden md:table-cell",
       celda: (e) => (
         <span className="block whitespace-nowrap">
           <span className="block font-sub text-sm font-semibold text-ink-900">{hace(e.created_at)}</span>
@@ -145,7 +145,7 @@ function Auditoria() {
   const limpiar = () => ir({ grupo: "", accion: "", entidad: "", fecha: "", q: "" });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 lg:h-[calc(100dvh-4rem)]">
+    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 xl:h-[calc(100dvh-4rem)]">
       <Banda sobre="Administración" titulo="Auditoría" bajada="Quién hizo qué, sobre qué y cuándo. Solo lectura: nada se cambia ni se borra."
         contador={cifras.estado.tipo === "listo" ? `${numero(cifras.estado.datos.hoy)} hoy` : undefined}>
         <Cifras estado={cifras.estado} grupo={v.grupo} enlace={enlace} />
@@ -154,7 +154,7 @@ function Auditoria() {
       <div className="flex min-h-0 flex-1 flex-col gap-3">
         <BarraFiltros pastillas={pastillas.length ? <>{pastillas}<Limpiar onLimpiar={limpiar} /></> : undefined}>
           <Buscador etiqueta="Buscar por persona o número" valor={v.q} onCambiar={(q) => ir({ q })} />
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:flex">
             <Menu etiqueta="Acción" valor={v.accion} opciones={ACCIONES} porDefecto="" onCambiar={(accion) => ir({ accion })} />
             <Menu etiqueta="Sobre" valor={v.entidad} opciones={SOBRE} porDefecto="" onCambiar={(entidad) => ir({ entidad })} />
             <Menu etiqueta="Fecha" valor={v.fecha} opciones={FECHAS} porDefecto="" onCambiar={(fecha) => ir({ fecha })} />
@@ -210,8 +210,8 @@ function Persona({ e }: { e: Evento }) {
       <span aria-hidden className={`inline-grid h-9 w-9 shrink-0 place-items-center rounded-full font-sub text-xs font-semibold ${sistema ? "bg-ink-900 text-neutral-0" : "bg-ink-50 text-ink-900 ring-1 ring-ink-100"}`}>
         {sistema ? <Icono nombre="escudo" tam={18} acento="#F79268" /> : iniciales(e.persona)}
       </span>
-      <span className="min-w-0">
-        <span className="block truncate font-semibold text-ink-900">{e.persona}</span>
+      <span className="min-w-0 max-w-[12rem]">
+        <span className="block truncate font-semibold text-ink-900" title={e.persona}>{e.persona}</span>
         <span className="block truncate text-xs text-neutral-700">{sistema ? "Sin sesión o automático" : "Usuario del panel"}</span>
       </span>
     </span>
@@ -225,7 +225,7 @@ function Accion({ e }: { e: Evento }) {
       <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${tonoPunto(e.accion)}`} />
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold text-ink-900">{ACCION[e.accion] ?? e.accion}</span>
-        {detalle.length > 0 && <span className="block max-w-[420px] truncate text-xs text-neutral-700">{detalle.join(" · ")}</span>}
+        {detalle.length > 0 && <span className="block truncate text-xs text-neutral-700" title={detalle.join(" · ")}>{detalle.join(" · ")}</span>}
       </span>
     </span>
   );

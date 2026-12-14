@@ -177,3 +177,14 @@ Para activarle el código: borrar la variable en Railway. La próxima vez que us
 Riesgo aceptado por Mateo: hasta la reunión, con la contraseña de Laura se ven datos de compradores y se tocan órdenes y cobros por 3 meses en ese equipo; la ficha de sesiones pide segundo factor obligatorio en S3 y 15 caracteres si la contraseña es el único factor. Siguen los bloqueos por intentos (5 por correo e IP en 15 minutos) y el cierre remoto desde Mi cuenta.
 Descartado: apagar el código para todos; 15 caracteres (Mateo: «8 está bien»).
 Archivos: backend `config/settings/base.py`, `panel/{ingreso,permisos,sesion,serializers,views}.py`, `tests/panel/{conftest,test_sin_segundo_factor}.py`; frontend `app/admin/(ingreso)/ingresar/page.tsx`, `ingresar/codigo/page.tsx`, `primer-ingreso/page.tsx`, `components/admin/shell.tsx`, `lib/admin/{api,tipos}.ts`.
+
+## D-018 — 2026-12-14 — Las listas entran sin barra horizontal; el pago se abre en Cobros; «sin límite»; Mi cuenta sin Actividad (tanda 1 de la revisión 2.0)
+Pedido (Mateo): «habiendo espacio tengo que hacer scroll para ver de un costado a otro» y «abro la tarjeta de cobros y se me va a otra página … no tiene sentido». Al plan: «GO-AHEAD, todo».
+Elegido:
+- Columna del nombre `flexible` (`Tabla.tsx`): toma lo que dejan las otras y acorta con «…» (el nombre completo, al dejar el mouse encima). Las demás miden su contenido. Sin topes a mano (`max-w-[calc(100vw…)]`) ni anchos en porcentaje. En pantallas angostas se esconde un dato secundario, que sigue en la tarjeta: Orden en Órdenes, Estado en Inscripciones y Cobros, «Sobre qué» en Auditoría (desde 1280 se ven); Origen (desde 1360) y Recibida (desde 1280) en Consultas.
+- Los filtros van en la misma línea que el buscador desde 1280, no desde 1024. Entre 1024 y 1279 la página corre entera. La regla «cada vista entra sin scroll» vale desde 1280.
+- Tocar un pago o «Ver la orden» abre la tarjeta en Cobros (`?ver=`), con ↑ ↓ entre los pagos de la página; al cerrarla quedan los filtros. Es la misma tarjeta de Órdenes (`components/admin/ordenes/FichaOrden.tsx`). Reemplaza la parte de D-011 que llevaba a Órdenes.
+- «Sin cupo» pasa a «sin límite» o «sin límite de lugares»: se leía como «lleno».
+- Sale «Actividad» de Mi cuenta (reunión con Laura): repetía Auditoría.
+- El cartel de una lista vacía (`Vacia`) pega las palabras de enlace solo.
+Archivos: `components/admin/lista/{Tabla,BarraFiltros,Banda}.tsx`, `components/admin/ordenes/FichaOrden.tsx` (nuevo), las seis `app/admin/(panel)/*/page.tsx` de listas, `components/admin/{cobros/FormularioVenta,cuenta/VistaCuenta,cursos/Fechas,inicio/Protagonista,inscripciones/ListaPdf}.tsx`, `lib/admin/{api,tipos}.ts`.

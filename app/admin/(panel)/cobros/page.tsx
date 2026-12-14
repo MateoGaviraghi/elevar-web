@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { DelMes, MESES_LARGOS, PorCurso, PorMes } from "@/components/admin/cobros/Vistas";
 import { FormularioVenta } from "@/components/admin/cobros/FormularioVenta";
@@ -13,6 +13,7 @@ import { useAviso } from "@/components/admin/lista/Ficha";
 import { useDatosRecordados } from "@/components/admin/lista/memoria";
 import { Paginacion, TAMANOS } from "@/components/admin/lista/Paginacion";
 import { ChipPunto, Tabla, Vacia, type Columna } from "@/components/admin/lista/Tabla";
+import { FichaOrden } from "@/components/admin/ordenes/FichaOrden";
 import { avisarContadores } from "@/components/admin/shell";
 import { panel } from "@/lib/admin/api";
 import { FORMA_MANUAL, MEDIO_DE_PAGO, fechaHora, plata } from "@/lib/admin/formato";
@@ -21,11 +22,11 @@ import type { CobroCifras, CobroFila, EstadoCobro, OrdenDetalle } from "@/lib/ad
 /**
  * Cobros (2026-11-27, D-011), con la forma del portal CESS como las otras listas: banda azul con cuatro cifras que
  * filtran (lo del mes), las pestañas Lista · Por mes · Por curso y «Cargar una venta a mano»; abajo, lo cobrado en
- * el mes en una tarjeta por moneda (pesos y dólares nunca se suman). La lista son los pagos: cada fila abre su
- * orden en Órdenes. La planilla para el contador baja lo filtrado.
+ * el mes en una tarjeta por moneda (pesos y dólares nunca se suman). La lista son los pagos: tocar una
+ * fila abre la tarjeta de su orden acá mismo (D-018; antes llevaba a Órdenes). La planilla para el contador baja lo filtrado.
  */
 
-const POR_DEFECTO = { vista: "lista", estado: "COBRADOS", medio: "", moneda: "", curso: "", fecha: "mes", q: "", pagina: "1", por: "10", venta: "" };
+const POR_DEFECTO = { vista: "lista", estado: "COBRADOS", medio: "", moneda: "", curso: "", fecha: "mes", q: "", pagina: "1", por: "10", venta: "", ver: "" };
 type Clave = keyof typeof POR_DEFECTO;
 type Vista = "lista" | "meses" | "cursos";
 const VISTAS: readonly { id: Vista; texto: string }[] = [{ id: "lista", texto: "Lista" }, { id: "meses", texto: "Por mes" }, { id: "cursos", texto: "Por curso" }];
@@ -68,7 +69,6 @@ function rangoDe(fecha: string): { desde?: string; hasta?: string } {
 function Cobros() {
   const params = useSearchParams();
   const pathname = usePathname();
-  const router = useRouter();
   const v = useMemo(() => {
     const r = { ...POR_DEFECTO };
     for (const k of Object.keys(POR_DEFECTO) as Clave[]) r[k] = params.get(k) ?? POR_DEFECTO[k];
@@ -80,7 +80,7 @@ function Cobros() {
 
   const enlace = useCallback((cambios: Partial<Record<Clave, string>>) => {
     const nuevos = new URLSearchParams(params.toString());
-    if (Object.keys(cambios).some((k) => !["pagina", "por", "venta", "vista"].includes(k))) nuevos.delete("pagina");
+    if (Object.keys(cambios).some((k) => !["pagina", "por", "venta", "vista", "ver"].includes(k))) nuevos.delete("pagina");
     for (const [k, val] of Object.entries(cambios) as [Clave, string][]) {
       if (val === POR_DEFECTO[k]) nuevos.delete(k);
       else nuevos.set(k, val);
@@ -122,8 +122,28 @@ function Cobros() {
     avisar(`Venta cargada: #${o.numero} de ${o.buyer_name}, ${plata(o.total, o.currency)}. Está en Órdenes, esperando el acceso.`);
   };
 
+  // La tarjeta de la orden se abre acá, desde la fila, y al cerrarla quedan los mismos filtros (D-018).
+  const idx = filas.findIndex((f) => f.public_id === v.ver);
+  const [mostrada, setMostrada] = useState(v.ver);
+  if (v.ver && v.ver !== mostrada) setMostrada(v.ver);
+  const cerrarFicha = useCallback(() => ir({ ver: "" }), [ir]);
+  const alSalir = useCallback(() => {
+    const id = mostrada;
+    setMostrada("");
+    [...document.querySelectorAll<HTMLElement>(`[data-abrir="${id}"]`)].find((b) => b.offsetParent !== null)?.focus();
+  }, [mostrada]);
+  const filaDe = useCallback((id: string) => () => {
+    const el = [...document.querySelectorAll<HTMLElement>(`[data-fila="${id}"]`)].find((f) => f.offsetParent !== null);
+    return el?.getBoundingClientRect() ?? null;
+  }, []);
+  /** Algo cambió desde la tarjeta (acceso, anulación o un aviso): se vuelven a pedir la lista, las cifras y el menú. */
+  const recargar = () => {
+    setVersion((n) => n + 1);
+    avisarContadores();
+  };
+
   const columnas: Columna<CobroFila>[] = [
-    { titulo: "Comprador", celda: (c) => <Comprador c={c} />, ancho: "w-[32%]" },
+    { titulo: "Comprador", celda: (c) => <Comprador c={c} />, flexible: true },
     {
       titulo: "Cobro", ocultar: "hidden md:table-cell", centro: true,
       celda: (c) => (
@@ -142,13 +162,12 @@ function Cobros() {
         </span>
       ),
     },
-    { titulo: "Estado", celda: (c) => <EstadoCobroChip c={c} />, centro: true, ocultar: "hidden lg:table-cell" },
+    { titulo: "Estado", celda: (c) => <EstadoCobroChip c={c} />, centro: true, ocultar: "hidden xl:table-cell" },
     {
       titulo: "Acciones", centro: true,
-      celda: (c) => <BotonAccion icono="abrir" onClick={() => abrirOrden(c.public_id)} etiqueta={`Ver la orden de ${c.buyer_name}`}>Ver la orden</BotonAccion>,
+      celda: (c) => <BotonAccion icono="abrir" onClick={() => ir({ ver: c.public_id })} etiqueta={`Ver la orden de ${c.buyer_name}`}>Ver la orden</BotonAccion>,
     },
   ];
-  const abrirOrden = (id: string) => router.push(`/admin/ordenes?estado=TODAS&ver=${encodeURIComponent(id)}`);
 
   const pastillas: ReactNode[] = [];
   if (v.estado !== "COBRADOS") pastillas.push(<Pastilla key="e" texto={ESTADOS.find((o) => o.valor === v.estado)?.texto ?? v.estado} onQuitar={() => ir({ estado: "COBRADOS" })} />);
@@ -160,7 +179,7 @@ function Cobros() {
   const limpiar = () => ir({ estado: "COBRADOS", medio: "", moneda: "", curso: "", fecha: "mes", q: "" });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 lg:h-[calc(100dvh-4rem)]">
+    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 xl:h-[calc(100dvh-4rem)]">
       <Banda sobre="Administración" titulo="Cobros"
         contador={cifras.estado.tipo === "listo" ? `${numero(cifras.estado.datos.cobrados)} ${cifras.estado.datos.cobrados === 1 ? "pago" : "pagos"} en ${MESES_LARGOS[Number(cifras.estado.datos.mes.slice(5, 7)) - 1]}` : undefined}
         derecha={
@@ -180,7 +199,7 @@ function Cobros() {
         <div id="vista-lista" role="tabpanel" aria-labelledby="pestana-lista" className="flex min-h-0 flex-1 flex-col gap-3">
           <BarraFiltros pastillas={pastillas.length ? <>{pastillas}<Limpiar onLimpiar={limpiar} /></> : undefined}>
             <Buscador etiqueta="Buscar por nombre, número o comprobante" valor={v.q} onCambiar={(q) => ir({ q })} />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:flex">
               <Menu etiqueta="Fecha" valor={v.fecha} opciones={FECHAS} porDefecto="mes" onCambiar={(fecha) => ir({ fecha })} />
               <Menu etiqueta="Moneda" valor={v.moneda} opciones={MONEDAS} porDefecto="" onCambiar={(moneda) => ir({ moneda })} />
               <Menu etiqueta="Medio" valor={v.medio} opciones={MEDIOS} porDefecto="" onCambiar={(medio) => ir({ medio })} />
@@ -203,8 +222,8 @@ function Cobros() {
               <EstadoNoListo estado={lista.estado} recargar={lista.recargar} />
             </div>
           ) : (
-            <Tabla etiqueta="Pagos" filas={filas} columnas={columnas} clave={(c) => c.public_id} alAbrir={(c) => abrirOrden(c.public_id)}
-              movil={(c) => <FilaMovil c={c} />} cargando={lista.estado.tipo === "cargando"}
+            <Tabla etiqueta="Pagos" filas={filas} columnas={columnas} clave={(c) => c.public_id} alAbrir={(c) => ir({ ver: c.public_id })}
+              movil={(c) => <FilaMovil c={c} />} cargando={lista.estado.tipo === "cargando"} activa={v.ver || null}
               vacio={hayFiltros
                 ? <Vacia titulo="No hay pagos con estos filtros." texto="Probá con otra fecha, otra moneda u otro medio." accion={<Limpiar onLimpiar={limpiar} />} />
                 : <Vacia titulo="Todavía no entró ningún pago este mes." texto="Cuando alguien pague en el sitio o cargues una venta fuera del sistema, aparece acá." accion={<BotonFicha onClick={abrirVenta} icono="mas">Cargar una venta fuera del sistema</BotonFicha>} />}
@@ -221,6 +240,14 @@ function Cobros() {
         </div>
       )}
 
+      {mostrada && (
+        <FichaOrden id={mostrada} abierta={!!v.ver} nombre={filas[idx]?.buyer_name} origen={filaDe(mostrada)} onSalida={alSalir} version={0} accion="" onCerrar={cerrarFicha} avisar={avisar}
+          onCumplida={async (o) => { recargar(); avisar(`#${o.numero} de ${o.buyer_name}: cumplida.`); }} onAvisos={recargar}
+          onAnulada={(o) => { recargar(); avisar(`#${o.numero} de ${o.buyer_name}: venta anulada.`); }}
+          posicion={idx >= 0 ? `${idx + 1} de ${filas.length}` : undefined}
+          onAnterior={idx > 0 ? () => ir({ ver: filas[idx - 1]!.public_id }) : undefined}
+          onSiguiente={idx >= 0 && idx < filas.length - 1 ? () => ir({ ver: filas[idx + 1]!.public_id }) : undefined} />
+      )}
       {ventaMostrada && (
         <FormularioVenta abierta={v.venta === "nueva"} origen={() => origenVenta.current?.getBoundingClientRect() ?? null}
           onCerrar={() => ir({ venta: "" })} onSalida={() => setVentaMostrada(false)} onCargada={cargada} />
@@ -238,7 +265,7 @@ function Cifras({ estado, v, enlace }: { estado: EstadoDatos<CobroCifras>; v: ty
   }
   const d = estado.datos;
   const mes = MESES_LARGOS[Number(d.mes.slice(5, 7)) - 1]!;
-  const base = { pagina: "1", vista: "lista", fecha: "mes", medio: "", moneda: "", curso: "", q: "" };
+  const base = { pagina: "1", ver: "", vista: "lista", fecha: "mes", medio: "", moneda: "", curso: "", q: "" };
   const elegida = (e: string) => v.vista !== "meses" && v.vista !== "cursos" && v.estado === e;
   return (
     <>
@@ -262,9 +289,8 @@ function Comprador({ c }: { c: CobroFila }) {
       <span aria-hidden className={`inline-grid h-9 w-9 shrink-0 place-items-center rounded-full font-sub text-xs font-semibold ${c.payment_method === "MANUAL" ? "bg-ink-900 text-neutral-0" : "bg-ink-50 text-ink-900 ring-1 ring-ink-100"}`}>
         {iniciales(c.buyer_name)}
       </span>
-      {/* En una tabla «truncate» no achica la columna: el tope deja lugar a las otras (15-MEMORY 2026-11-26). */}
-      <span className="min-w-0 md:max-w-[max(10rem,calc(100vw-46rem))] lg:max-w-[max(12rem,calc(100vw-68rem))]">
-        <span className="block truncate font-semibold text-ink-900">{c.buyer_name}{c.buyer_company ? <span className="font-normal text-neutral-700"> · {c.buyer_company}</span> : null}</span>
+      <span className="min-w-0">
+        <span className="block truncate font-semibold text-ink-900" title={c.buyer_company ? `${c.buyer_name} · ${c.buyer_company}` : c.buyer_name}>{c.buyer_name}{c.buyer_company ? <span className="font-normal text-neutral-700"> · {c.buyer_company}</span> : null}</span>
         <span className="block truncate text-xs text-neutral-700" title={cursos}>{c.lugares > 1 ? `${c.lugares} lugares · ` : ""}{cursos}</span>
       </span>
     </span>

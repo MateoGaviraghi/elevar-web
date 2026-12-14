@@ -37,7 +37,6 @@ import type {
   Pagina,
   AuditoriaCifras,
   MiCuenta,
-  Movimiento,
   SesionAbierta,
   Totales,
   IngresoRespuesta,
@@ -219,7 +218,6 @@ export const panel = {
   auditoriaCifras: () => pedir<AuditoriaCifras>("auditoria/cifras"),
   miCuenta: () => pedir<MiCuenta>("cuenta"),
   cambiarNombre: (nombre: string) => escribir<MiCuenta>("cuenta", "PATCH", { nombre }),
-  miActividad: () => pedir<Movimiento[]>("cuenta/actividad"),
   cerrarSesionDe: (id: string) => escribir<{ cerrada: boolean }>(`cuenta/sesiones/${encodeURIComponent(id)}/cerrar`, "POST"),
   cambiarClave: (actual: string, nueva: string, cerrar_otras: boolean) =>
     escribir<{ otras_sesiones_cerradas: number }>("cuenta/clave", "POST", { actual, nueva, cerrar_otras }),

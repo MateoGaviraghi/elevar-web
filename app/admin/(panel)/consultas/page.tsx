@@ -177,10 +177,10 @@ function Consultas() {
   }, []);
 
   const columnas: Columna<ConsultaFila>[] = [
-    { titulo: "Persona", celda: (c) => <Persona c={c} />, ancho: "w-[32%]" },
-    { titulo: "Origen", celda: (c) => <Origen c={c} />, ocultar: "hidden md:table-cell", centro: true },
+    { titulo: "Persona", celda: (c) => <Persona c={c} />, flexible: true },
+    { titulo: "Origen", celda: (c) => <Origen c={c} />, ocultar: "hidden min-[1360px]:table-cell", centro: true },
     {
-      titulo: "Recibida", ocultar: "hidden lg:table-cell", centro: true,
+      titulo: "Recibida", ocultar: "hidden xl:table-cell", centro: true,
       celda: (c) => (
         <span className="block whitespace-nowrap">
           <span className="block font-sub text-sm font-semibold text-ink-900">{hace(c.created_at)}</span>
@@ -188,7 +188,7 @@ function Consultas() {
         </span>
       ),
     },
-    { titulo: "Estado", celda: (c) => <EstadoFila c={c} />, centro: true },
+    { titulo: "Estado", celda: (c) => <EstadoFila c={c} />, centro: true, ocultar: "hidden md:table-cell" },
     {
       titulo: "Acciones", centro: true,
       celda: (c) => (
@@ -210,7 +210,7 @@ function Consultas() {
   const limpiar = () => ir({ estado: "NEW", origen: "", fecha: "", q: "" });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 lg:h-[calc(100dvh-4rem)]">
+    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 xl:h-[calc(100dvh-4rem)]">
       <Banda sobre="Atender" titulo="Consultas"
         contador={cifras.estado.tipo === "listo" ? `${numero(cifras.estado.datos.sin_contestar)} sin contestar` : undefined}
         derecha={<Pestanas etiqueta="Vistas de consultas" vistas={VISTAS} vista={vista} elegir={(x) => ir({ vista: x })} />}>
@@ -221,7 +221,7 @@ function Consultas() {
         <div id="vista-lista" role="tabpanel" aria-labelledby="pestana-lista" className="flex min-h-0 flex-1 flex-col gap-3">
           <BarraFiltros pastillas={pastillas.length ? <>{pastillas}<Limpiar onLimpiar={limpiar} /></> : undefined}>
             <Buscador etiqueta="Buscar por nombre o empresa" valor={v.q} onCambiar={(q) => ir({ q })} />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:flex">
               <Menu etiqueta="Estado" valor={v.estado} opciones={ESTADOS} porDefecto="NEW" onCambiar={(estado) => ir({ estado })} />
               <Menu etiqueta="Origen" valor={v.origen} opciones={ORIGENES} porDefecto="" onCambiar={(origen) => ir({ origen })} />
               <Menu etiqueta="Fecha" valor={v.fecha} opciones={FECHAS} porDefecto="" onCambiar={(fecha) => ir({ fecha })} />
@@ -291,8 +291,8 @@ function Persona({ c }: { c: ConsultaFila }) {
         {iniciales(c.name)}
       </span>
       <span className="min-w-0">
-        <span className="block truncate font-semibold text-ink-900">{c.name}</span>
-        <span className="block truncate text-xs text-neutral-700">{c.company || "Sin empresa"}</span>
+        <span className="block truncate font-semibold text-ink-900" title={c.name}>{c.name}</span>
+        <span className="block truncate text-xs text-neutral-700" title={c.company || undefined}>{c.company || "Sin empresa"}</span>
       </span>
     </span>
   );
