@@ -126,7 +126,7 @@ function Cursos() {
   };
 
   const columnas: Columna<CursoFila>[] = [
-    { titulo: "Curso", celda: (c) => <Curso c={c} />, ancho: "w-[44%]" },
+    { titulo: "Curso", celda: (c) => <Curso c={c} />, flexible: true },
     { titulo: "Precio", celda: (c) => <Precio c={c} />, centro: true },
     { titulo: "Próxima fecha", celda: (c) => <Proxima c={c} />, centro: true, ocultar: "hidden lg:table-cell" },
     { titulo: "Estado", celda: (c) => <ChipPunto texto={c.is_published ? "Publicado" : "Borrador"} tono={c.is_published ? "ok" : "neutro"} />, centro: true },
@@ -141,7 +141,7 @@ function Cursos() {
   const limpiar = () => ir({ estado: "TODOS", modalidad: "", categoria: "", q: "" });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 lg:h-[calc(100dvh-4rem)]">
+    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 xl:h-[calc(100dvh-4rem)]">
       <Banda sobre="Catálogo" titulo="Cursos"
         contador={cifras.estado.tipo === "listo" ? `${numero(cifras.estado.datos.publicados)} ${cifras.estado.datos.publicados === 1 ? "publicado" : "publicados"}` : undefined}
         derecha={
@@ -155,7 +155,7 @@ function Cursos() {
       <div className="flex min-h-0 flex-1 flex-col gap-3">
         <BarraFiltros pastillas={pastillas.length ? <>{pastillas}<Limpiar onLimpiar={limpiar} /></> : undefined}>
           <Buscador etiqueta="Buscar por título o código" valor={v.q} onCambiar={(q) => ir({ q })} />
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:flex">
             <Menu etiqueta="Cuáles" valor={v.estado} opciones={ESTADOS} porDefecto="TODOS" onCambiar={(estado) => ir({ estado })} />
             <Menu etiqueta="Modalidad" valor={v.modalidad} opciones={MODALIDADES} porDefecto="" onCambiar={(modalidad) => ir({ modalidad })} />
             <Menu etiqueta="Categoría" valor={v.categoria} opciones={opcionesCategoria} porDefecto="" onCambiar={(categoria) => ir({ categoria })} />

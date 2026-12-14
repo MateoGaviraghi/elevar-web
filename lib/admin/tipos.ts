@@ -194,15 +194,6 @@ export interface MiCuenta {
   sesiones: number;
 }
 
-export interface Movimiento {
-  id: number;
-  created_at: string;
-  accion: string;
-  entidad: string;
-  entidad_id: string;
-  detalle: Record<string, unknown>;
-}
-
 export interface SesionAbierta {
   id: string;
   dispositivo: string;

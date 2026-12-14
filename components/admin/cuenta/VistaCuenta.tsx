@@ -4,8 +4,8 @@ import { useCallback, useLayoutEffect, useRef, useState, type FormEvent, type Ke
 import { useDatos, useErrorDeAccion } from "@/components/admin/datos";
 import { avisarUsuario, useUsuario } from "@/components/admin/shell";
 import { ApiError, panel } from "@/lib/admin/api";
-import { ACCION, ROLES, detalleEnPalabras, fechaHora, haceCuanto } from "@/lib/admin/formato";
-import type { MiCuenta, Movimiento, SesionAbierta } from "@/lib/admin/tipos";
+import { ROLES, fechaHora, haceCuanto } from "@/lib/admin/formato";
+import type { MiCuenta, SesionAbierta } from "@/lib/admin/tipos";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { pegar } from "@/lib/texto";
 import { Icono, escribirEn, useEscribirIcono } from "../iconos";
@@ -18,16 +18,15 @@ import { useLlega } from "../lista/Banda";
 /**
  * Mi cuenta con la forma del portal CESS (su `VistaCuenta`, D-035 y D-036; 2026-11-26, Mateo: «falta la cuenta
  * como la que tiene el portal»). Arriba la banda azul con tus iniciales, tu nombre, tu correo, «Editar nombre» y
- * tres datos. Abajo una tarjeta con secciones: Perfil, Seguridad, Sesiones y Actividad. Al elegir una, el
+ * tres datos. Abajo una tarjeta con secciones: Perfil, Seguridad y Sesiones. Al elegir una, el
  * resaltado se desliza (0,35 s), su ícono se dibuja y el contenido entra escalonado. ↑ ↓ (o ← →) recorren el
  * menú; en el celular el menú es una fila arriba. Los formularios abren una tarjeta chica que crece del botón.
  */
-type Id = "perfil" | "seguridad" | "sesiones" | "actividad";
+type Id = "perfil" | "seguridad" | "sesiones";
 const SECCIONES: { id: Id; icono: string; titulo: string; texto: string; bajada: string }[] = [
   { id: "perfil", icono: "persona", titulo: "Perfil", texto: "Tu nombre y tu correo", bajada: "Así te ven en la auditoría y en el historial de cada cosa." },
   { id: "seguridad", icono: "escudo", titulo: "Seguridad", texto: "Contraseña y segundo factor", bajada: "Las dos protecciones de tu cuenta." },
   { id: "sesiones", icono: "pantalla", titulo: "Sesiones", texto: "Dónde está abierta", bajada: "Cada navegador donde entraste y no saliste. Si no reconocés uno, cerralo." },
-  { id: "actividad", icono: "reloj", titulo: "Actividad", texto: "Lo que hiciste", bajada: "Tus últimos 20 movimientos en el panel." },
 ];
 
 type Dialogo = null | "nombre" | "clave" | "codigos";
@@ -38,7 +37,6 @@ export function VistaCuenta() {
   const { aviso, avisar } = useAviso();
   const cuenta = useDatos(() => panel.miCuenta(), []);
   const sesiones = useDatos(() => panel.sesiones(), []);
-  const actividad = useDatos(() => panel.miActividad(), []);
   const [actual, setActual] = useState<Id>("perfil");
   const [dialogo, setDialogo] = useState<Dialogo>(null);
   const [abierto, setAbierto] = useState(false);
@@ -53,7 +51,7 @@ export function VistaCuenta() {
 
   const datos: MiCuenta | null = cuenta.estado.tipo === "listo" ? cuenta.estado.datos : null;
   const nombre = datos?.nombre ?? usuario.nombre;
-  const recargarTodo = () => { void cuenta.recargar(); void sesiones.recargar(); void actividad.recargar(); };
+  const recargarTodo = () => { void cuenta.recargar(); void sesiones.recargar(); };
 
   return (
     <div className="flex flex-col gap-4">
@@ -83,7 +81,6 @@ export function VistaCuenta() {
               recargarTodo();
             }} />
         )}
-        {actual === "actividad" && <PanelActividad estado={actividad.estado} />}
       </Tarjeta>
 
       <Ficha chica abierta={abierto} sobre="Mi cuenta" onCerrar={cerrar} onSalida={() => setDialogo(null)} origen={() => origen.current}
@@ -216,7 +213,7 @@ function Tarjeta({ actual, elegir, children }: { actual: Id; elegir: (id: Id) =>
   return (
     <div ref={caja} className="grid overflow-hidden rounded-[22px] border border-ink-100 bg-neutral-0 shadow-[0_1px_2px_rgba(11,30,51,.05)] lg:grid-cols-[280px_minmax(0,1fr)]">
       <div ref={menu} role="tablist" aria-label="Secciones de tu cuenta" aria-orientation="vertical" onKeyDown={teclas}
-        className="relative grid grid-cols-2 gap-1 border-b border-ink-100 bg-ink-50/60 p-2 sm:grid-cols-4 lg:flex lg:flex-col lg:border-b-0 lg:border-r lg:p-3">
+        className="relative grid grid-cols-3 gap-1 border-b border-ink-100 bg-ink-50/60 p-2 lg:flex lg:flex-col lg:border-b-0 lg:border-r lg:p-3">
         <p aria-hidden className="hidden px-3 pb-1 pt-1 font-sub text-[11px] font-semibold uppercase tracking-wider text-ink-500 lg:block">Tu cuenta</p>
         <span ref={resalte} aria-hidden className="pointer-events-none absolute left-0 top-0 rounded-[14px] bg-neutral-0 opacity-0 shadow-[0_1px_2px_rgba(11,30,51,.08)] ring-1 ring-ink-100" />
         {SECCIONES.map((s) => {
@@ -224,7 +221,7 @@ function Tarjeta({ actual, elegir, children }: { actual: Id; elegir: (id: Id) =>
           return (
             <button key={s.id} type="button" role="tab" id={`cu-tab-${s.id}`} data-id={s.id} aria-selected={activa} aria-controls="cu-panel"
               tabIndex={activa ? 0 : -1} onClick={() => elegir(s.id)} onPointerEnter={escribir}
-              className="relative z-[1] flex min-h-[48px] shrink-0 items-center gap-3 rounded-[14px] px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:min-h-[60px]">
+              className="relative z-[1] flex min-h-[48px] shrink-0 flex-col items-center gap-1 rounded-[14px] px-1 py-2 text-left sm:flex-row sm:gap-3 sm:px-3 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:min-h-[60px]">
               <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[10px] transition-colors duration-200 ${activa ? "bg-ink-900 text-neutral-0" : "bg-neutral-0 text-ink-900 ring-1 ring-ink-100"}`}>
                 <Icono nombre={s.icono} tam={20} acento={activa ? "#F79268" : undefined} />
               </span>
@@ -391,48 +388,6 @@ function PanelSesiones({ estado, recargar, onCerrarUna, onCerrarDemas }: {
       </ul>
       {lista.length > 30 && <p className="text-sm text-neutral-700">{pegar(`Y ${lista.length - 30} sesiones más, todas viejas: «Cerrar las demás» las cierra juntas.`)}</p>}
       {otras === 0 && <p className="text-sm text-neutral-700">Tu cuenta solo está abierta en este dispositivo.</p>}
-    </div>
-  );
-}
-
-/** La línea de tiempo se dibuja de arriba abajo y cada punto aparece cuando la línea llega a él. */
-function PanelActividad({ estado }: { estado: ReturnType<typeof useDatos<Movimiento[]>>["estado"] }) {
-  const lista = useRef<HTMLDivElement>(null);
-  const listo = estado.tipo === "listo";
-  useLayoutEffect(() => {
-    const l = lista.current;
-    if (!l || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      const items = l.querySelectorAll("[data-mov]");
-      gsap.fromTo("[data-hilo]", { scaleY: 0 }, { scaleY: 1, duration: 0.25 + Math.min(items.length, 10) * 0.08, ease: "power1.inOut", transformOrigin: "top", delay: 0.1 });
-      gsap.fromTo("[data-punto]", { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(2)", stagger: 0.08, delay: 0.15, clearProps: "transform" });
-      gsap.fromTo("[data-cuerpo]", { opacity: 0, x: 12 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.08, delay: 0.18, ease: "power3.out", clearProps: "opacity,transform" });
-    }, l);
-    return () => ctx.revert();
-  }, [listo]);
-  if (estado.tipo === "cargando") return <div className="h-40 animate-pulse rounded-[16px] bg-ink-50" />;
-  if (estado.tipo !== "listo") return <p className="text-sm text-ink-900">No se pudo traer tu actividad.</p>;
-  if (!estado.datos.length) return <p className="text-sm text-neutral-700">Todavía no hay movimientos tuyos.</p>;
-  return (
-    <div ref={lista} className="relative">
-      <span data-hilo aria-hidden className="absolute bottom-3 left-[7px] top-3 w-px bg-ink-100" />
-      <ol className="flex flex-col gap-3">
-        {estado.datos.map((m) => {
-          const detalle = detalleEnPalabras(m.accion, m.detalle);
-          return (
-            <li key={m.id} data-mov className="relative flex gap-4">
-              <span data-punto aria-hidden className={`relative z-[1] mt-1.5 h-[15px] w-[15px] shrink-0 rounded-full border-[3px] border-neutral-0 ${tonoPunto(m.accion)}`} />
-              <div data-cuerpo className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink-900">{ACCION[m.accion] ?? m.accion}</p>
-                  {detalle.length > 0 && <p className="text-xs text-neutral-700">{detalle.join(" · ")}</p>}
-                </div>
-                <time dateTime={m.created_at} title={fechaHora(m.created_at)} className="shrink-0 text-xs tabular-nums text-neutral-700">{haceCuanto(m.created_at)}</time>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
     </div>
   );
 }

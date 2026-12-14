@@ -135,7 +135,7 @@ function Lista({ f, personas, generada }: { f: FechaInscripciones; personas: Per
             </View>
             <View style={s.cupo}>
               <Text style={s.cupoNum}>{f.inscriptos}{f.capacity !== null && <Text style={s.cupoDe}> / {f.capacity}</Text>}</Text>
-              <Text style={s.cupoTexto}>{f.capacity === null ? "Sin cupo" : lleno ? "Cupo completo" : `Quedan ${f.capacity - f.inscriptos} lugares`}</Text>
+              <Text style={s.cupoTexto}>{f.capacity === null ? "Sin límite de lugares" : lleno ? "Cupo completo" : `Quedan ${f.capacity - f.inscriptos} lugares`}</Text>
               {f.capacity !== null && (
                 <View style={s.barra}><View style={[s.barraLlena, { width: `${Math.max(parte * 100, 3)}%`, backgroundColor: lleno ? "#F37040" : NARANJA }]} /></View>
               )}

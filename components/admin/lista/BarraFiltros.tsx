@@ -14,7 +14,7 @@ export function BarraFiltros({ children, pastillas }: { children: ReactNode; pas
   useLlega(caja, 1);
   return (
     <div ref={caja} className="shrink-0 rounded-[18px] border border-ink-100 bg-neutral-0 p-2.5">
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-stretch">{children}</div>
+      <div className="flex flex-col gap-2 xl:flex-row xl:items-stretch">{children}</div>
       {pastillas && <div className="mt-2 flex flex-wrap items-center gap-2 px-1">{pastillas}</div>}
     </div>
   );
@@ -37,7 +37,7 @@ export function Buscador({ etiqueta, valor, onCambiar }: { etiqueta: string; val
         <circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" stroke="#E94E1B" />
       </svg>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-sub text-[11px] font-semibold text-ink-500">{etiqueta}</span>
+        <span className="truncate font-sub text-[11px] font-semibold text-ink-500" title={etiqueta}>{etiqueta}</span>
         <input id={id} type="search" value={texto} onChange={(e) => setTexto(e.target.value)} autoComplete="off"
           className="w-full bg-transparent text-base text-ink-900 outline-none placeholder:text-neutral-500 sm:text-sm" />
       </span>
@@ -115,7 +115,7 @@ export function Menu<V extends string>({ etiqueta, valor, opciones, onCambiar, p
   };
 
   return (
-    <div ref={caja} className="relative min-w-0 lg:w-[11.5rem]">
+    <div ref={caja} className="relative min-w-0 xl:w-[9.5rem] min-[1440px]:w-[11.5rem]">
       <button ref={boton} type="button" aria-haspopup="listbox" aria-expanded={abierto} aria-controls={id} onClick={() => (abierto ? cerrar() : abrir())} onKeyDown={teclaBoton}
         className={`flex min-h-[52px] w-full items-center gap-2.5 rounded-[12px] border px-3.5 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-500 ${
           filtra ? "border-brand-500 bg-brand-50" : "border-ink-100 bg-neutral-0 [@media(hover:hover)]:hover:border-ink-200"
@@ -123,7 +123,7 @@ export function Menu<V extends string>({ etiqueta, valor, opciones, onCambiar, p
         {icono}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-sub text-[11px] font-semibold text-ink-500">{etiqueta}</span>
-          <span className="truncate text-sm font-semibold text-ink-900">{elegida.texto}</span>
+          <span className="truncate text-sm font-semibold text-ink-900" title={elegida.texto}>{elegida.texto}</span>
         </span>
         <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden className={`shrink-0 text-ink-500 transition-transform duration-200 ${abierto ? "rotate-180" : ""}`}>
           <path d="m5.5 8 4.5 4.5L14.5 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

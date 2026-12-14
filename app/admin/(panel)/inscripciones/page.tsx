@@ -136,10 +136,10 @@ function Inscripciones() {
   }, []);
 
   const columnas: Columna<FechaInscripciones>[] = [
-    { titulo: "Fecha", celda: (f) => <Cuando f={f} />, ancho: "w-[16%]" },
-    { titulo: "Webinar o curso", celda: (f) => <Curso f={f} />, ancho: "w-[40%]" },
-    { titulo: "Inscriptos", celda: (f) => <Cupo f={f} />, centro: true },
-    { titulo: "Estado", celda: (f) => <ChipPunto texto={ESTADO[f.status].texto} tono={ESTADO[f.status].tono} />, centro: true, ocultar: "hidden lg:table-cell" },
+    { titulo: "Fecha", celda: (f) => <Cuando f={f} /> },
+    { titulo: "Webinar o curso", celda: (f) => <Curso f={f} />, flexible: true },
+    { titulo: "Inscriptos", celda: (f) => <Cupo f={f} />, centro: true, ocultar: "hidden md:table-cell" },
+    { titulo: "Estado", celda: (f) => <ChipPunto texto={ESTADO[f.status].texto} tono={ESTADO[f.status].tono} />, centro: true, ocultar: "hidden xl:table-cell" },
     {
       titulo: "Acciones", centro: true,
       celda: (f) => <BotonAccion icono="persona" onClick={() => ir({ ver: String(f.id) })} etiqueta={`Ver quién viene a ${f.curso}, ${dia(f.starts_at)}`}>Ver inscriptos</BotonAccion>,
@@ -154,7 +154,7 @@ function Inscripciones() {
   const limpiar = () => ir({ cuando: "PROXIMAS", tipo: "", curso: "", q: "" });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 lg:h-[calc(100dvh-4rem)]">
+    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 xl:h-[calc(100dvh-4rem)]">
       <Banda sobre="Atender" titulo="Inscripciones"
         contador={cifras.estado.tipo === "listo" ? `${numero(cifras.estado.datos.proximas)} ${cifras.estado.datos.proximas === 1 ? "fecha por venir" : "fechas por venir"}` : undefined}
         derecha={<Vienen estado={cifras.estado} />}>
@@ -164,7 +164,7 @@ function Inscripciones() {
       <div className="flex min-h-0 flex-1 flex-col gap-3">
         <BarraFiltros pastillas={pastillas.length ? <>{pastillas}<Limpiar onLimpiar={limpiar} /></> : undefined}>
           <Buscador etiqueta="Buscar por curso o persona" valor={v.q} onCambiar={(q) => ir({ q })} />
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:flex">
             <Menu etiqueta="Cuándo" valor={v.cuando} opciones={CUANDO} porDefecto="PROXIMAS" onCambiar={(cuando) => ir({ cuando })} />
             <Menu etiqueta="Tipo" valor={v.tipo} opciones={TIPOS} porDefecto="" onCambiar={(tipo) => ir({ tipo })} />
             <Menu etiqueta="Curso" valor={v.curso} opciones={opcionesCurso} porDefecto="" onCambiar={(curso) => ir({ curso })} />
@@ -257,15 +257,15 @@ function Curso({ f }: { f: FechaInscripciones }) {
   );
 }
 
-/** «47 de 60» con una barra; sin cupo, solo el número. */
+/** «47 de 60» con una barra; sin límite, solo el número. */
 function Cupo({ f }: { f: FechaInscripciones }) {
   const lleno = llena(f);
   const parte = f.capacity ? Math.min(1, f.inscriptos / f.capacity) : 0;
   return (
-    <span className="inline-flex w-28 flex-col items-center gap-1">
+    <span className="inline-flex min-w-28 flex-col items-center gap-1">
       <span className="whitespace-nowrap font-sub text-sm tabular-nums text-ink-900">
         <b className="font-semibold">{numero(f.inscriptos)}</b>
-        {f.capacity !== null ? <span className="text-neutral-700"> de {numero(f.capacity)}</span> : <span className="text-neutral-700"> · sin cupo</span>}
+        {f.capacity !== null ? <span className="text-neutral-700"> de {numero(f.capacity)}</span> : <span className="text-neutral-700"> · sin límite</span>}
       </span>
       {f.capacity !== null && (
         <span aria-hidden className="block h-1.5 w-full overflow-hidden rounded-full bg-ink-100">
@@ -450,7 +450,7 @@ function CupoFicha({ f }: { f: FechaInscripciones }) {
           {f.capacity !== null && <span className="text-lg text-neutral-700"> / {numero(f.capacity)}</span>}
         </p>
         <p className={`text-right font-sub text-sm font-semibold ${quedan === 0 ? "text-status-error" : "text-ink-900"}`}>
-          {quedan === null ? "Sin cupo" : quedan === 0 ? "No quedan lugares" : quedan === 1 ? "Queda 1 lugar" : `Quedan ${numero(quedan)} lugares`}
+          {quedan === null ? "Sin límite de lugares" : quedan === 0 ? "No quedan lugares" : quedan === 1 ? "Queda 1 lugar" : `Quedan ${numero(quedan)} lugares`}
         </p>
       </div>
       {f.capacity !== null && (

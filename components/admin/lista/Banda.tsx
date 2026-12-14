@@ -41,7 +41,7 @@ export function Banda({ sobre, titulo, contador, bajada, derecha, children, cinc
     <section ref={caja} aria-labelledby="titulo-lista" className="relative shrink-0 overflow-hidden rounded-[22px] bg-ink-900 px-5 py-4 text-neutral-0 sm:px-6">
       <Trama />
       <div className="relative flex flex-col gap-3">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start lg:justify-between">
           <div className="min-w-0">
             <p className="font-sub text-[11px] font-semibold uppercase tracking-wider text-brand-300">{sobre}</p>
             <h1 id="titulo-lista" className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-3xl font-semibold tracking-tight">
@@ -50,7 +50,7 @@ export function Banda({ sobre, titulo, contador, bajada, derecha, children, cinc
             </h1>
             {bajada && <p className={`mt-1 text-sm text-neutral-0/80 ${SI_ALCANZA}`}>{pegar(bajada)}</p>}
           </div>
-          {derecha && <div className="shrink-0">{derecha}</div>}
+          {derecha && <div className="max-w-full shrink-0">{derecha}</div>}
         </div>
         {children && <div className={`grid grid-cols-2 gap-2 xl:gap-3 ${cinco ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>{children}</div>}
       </div>

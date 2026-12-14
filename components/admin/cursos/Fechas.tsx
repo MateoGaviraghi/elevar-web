@@ -97,7 +97,7 @@ export function Fechas({ cursoId, webinar, fechas, onCambio }: { cursoId: number
                       <p className="font-sub text-sm font-semibold tabular-nums text-ink-900">{dia(f.starts_at)} · {hora(f.starts_at)} a {hora(f.ends_at)}</p>
                     )}
                     <p className="text-xs tabular-nums text-neutral-700">
-                      {numero(gente)}{f.capacity !== null ? ` de ${numero(f.capacity)} lugares` : webinar ? " inscriptos · sin cupo" : " lugares · sin cupo"}
+                      {numero(gente)}{f.capacity !== null ? ` de ${numero(f.capacity)} lugares` : webinar ? " inscriptos · sin límite de lugares" : " lugares · sin límite"}
                       {!webinar && f.compras ? ` · ${f.compras} ${f.compras === 1 ? "compra" : "compras"}` : ""}
                     </p>
                   </div>

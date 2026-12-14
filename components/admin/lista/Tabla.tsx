@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import "./insignia.css";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { pegar } from "@/lib/texto";
 import { SCROLL_FINO } from "../inicio/piezas";
 import { cambio, useLlega } from "./Banda";
 
@@ -68,7 +69,7 @@ export function Tabla<T>({ etiqueta, filas: nuevas, columnas, clave, alAbrir, mo
                 <tr className="border-b border-ink-100">
                   {columnas.map((c) => (
                     <th key={c.titulo} scope="col"
-                      className={`h-10 whitespace-nowrap px-4 font-sub text-[11px] font-semibold uppercase tracking-wider text-ink-500 first:pl-5 last:pr-5 ${c.derecha ? "text-right" : c.centro ? "text-center" : "text-left"} ${c.ocultar ?? ""} ${c.ancho ?? ""}`}>
+                      className={`h-10 whitespace-nowrap px-4 font-sub text-[11px] font-semibold uppercase tracking-wider text-ink-500 first:pl-5 last:pr-5 ${c.derecha ? "text-right" : c.centro ? "text-center" : "text-left"} ${c.ocultar ?? ""} ${c.flexible ? FLEXIBLE : ""}`}>
                       {c.titulo}
                     </th>
                   ))}
@@ -81,7 +82,7 @@ export function Tabla<T>({ etiqueta, filas: nuevas, columnas, clave, alAbrir, mo
                     <tr key={k} data-fila={k} onClick={(e) => !(e.target as HTMLElement).closest("[data-accion]") && alAbrir(f)}
                       className={`cursor-pointer border-b border-ink-100 transition-colors duration-150 last:border-b-0 [@media(hover:hover)]:hover:bg-ink-50/70 ${activa === k ? "bg-ink-50" : ""}`}>
                       {columnas.map((c, i) => (
-                        <td key={c.titulo} className={`h-14 px-4 py-2 align-middle first:pl-5 last:pr-5 ${c.derecha ? "text-right" : c.centro ? "text-center" : ""} ${c.ocultar ?? ""}`}>
+                        <td key={c.titulo} className={`h-14 px-4 py-2 align-middle first:pl-5 last:pr-5 ${c.derecha ? "text-right" : c.centro ? "text-center" : ""} ${c.ocultar ?? ""} ${c.flexible ? FLEXIBLE : ""}`}>
                           {i === 0 ? (
                             <button type="button" onClick={(e) => { e.stopPropagation(); alAbrir(f); }} data-abrir={k}
                               className="block w-full rounded-[8px] text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
@@ -124,8 +125,13 @@ export interface Columna<T> {
   centro?: boolean;
   /** Clases para esconder la columna en pantallas más chicas (por ejemplo `hidden xl:table-cell`). */
   ocultar?: string;
-  ancho?: string;
+  /** La columna del nombre: ocupa lo que sobra y acorta con «…». Las demás miden su contenido. Una por tabla. */
+  flexible?: boolean;
 }
+
+/** En una tabla de ancho automático `truncate` solo no achica la columna: el nombre largo empujaba las acciones
+ *  afuera. Con esto la columna no pide ancho propio y toma el que dejan las otras (D-018). */
+const FLEXIBLE = "w-full max-w-0";
 
 interface TablaProps<T> {
   etiqueta: string;
@@ -162,8 +168,8 @@ function Esqueleto() {
 export function Vacia({ titulo, texto, accion }: { titulo: string; texto?: string; accion?: ReactNode }) {
   return (
     <div className="flex h-full min-h-[180px] flex-col items-center justify-center gap-1.5 px-6 py-8 text-center">
-      <p className="font-display text-lg font-semibold text-ink-900">{titulo}</p>
-      {texto && <p className="text-sm text-neutral-700">{texto}</p>}
+      <p className="font-display text-lg font-semibold text-ink-900">{pegar(titulo)}</p>
+      {texto && <p className="text-sm text-neutral-700">{pegar(texto)}</p>}
       {accion && <div className="mt-2">{accion}</div>}
     </div>
   );

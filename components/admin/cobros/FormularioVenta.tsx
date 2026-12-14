@@ -378,7 +378,7 @@ function PasoCurso({ b, errs, poner, alSalir, cursos, curso, conFecha, cantidad 
             <option value="">Elegí una</option>
             {fechas.map((f) => (
               <option key={f.id} value={f.id} disabled={f.libres === 0}>
-                {fechaHora(f.inicio)} · {f.libres === null ? "sin cupo" : f.libres === 0 ? "llena" : `${f.libres} ${f.libres === 1 ? "lugar libre" : "lugares libres"}`}
+                {fechaHora(f.inicio)} · {f.libres === null ? "sin límite de lugares" : f.libres === 0 ? "llena" : `${f.libres} ${f.libres === 1 ? "lugar libre" : "lugares libres"}`}
               </option>
             ))}
           </select>
