@@ -16,7 +16,7 @@ Este documento está completo a propósito: no hay que ir a buscar nada afuera. 
 | Límite por cuenta | 5 fallos en 15 minutos → la cuenta no puede entrar por 15 minutos | ASVS 6.3.1 |
 | Límite por IP | 20 fallos en 15 minutos → esa IP recibe 429 por 15 minutos | ASVS 6.3.1. Se limita por cuenta **y** por IP: solo por IP no frena un ataque repartido |
 | Dónde se cuenta | Por cuenta: tabla `panel.IntentoIngreso`. Por IP: `django-ratelimit` (ya instalado) sobre la vista de ingreso | |
-| IP real | Detrás del proxy de Railway, la IP viene en `X-Forwarded-For`. {{CONFIRMAR}} cuál es el salto confiable antes de usarla (si se lee mal, se puede falsificar) | |
+| IP real | El puente de Next la toma de `cf-connecting-ip` (la pone Cloudflare, no el navegador) y la manda a Django con la clave `PANEL_PUENTE_CLAVE`. Django solo la cree si la clave coincide. Nunca se lee `X-Forwarded-For` ni `X-Real-IP` en el puente: los puede escribir cualquiera | |
 | Cuentas por defecto | Ninguna («admin», «root», «test»). Las cuentas se crean con nombre de persona | ASVS 6.3.2 |
 | Registro | Ingreso correcto, fallido y bloqueado van a `panel.EventoAuditoria` | |
 
@@ -73,7 +73,7 @@ Este documento está completo a propósito: no hay que ir a buscar nada afuera. 
 
 ### Cómo viaja la sesión (decidido el 2026-11-17: puente en Next)
 
-El sitio está en Vercel y el backend en Railway, en dominios distintos. Una cookie `SameSite=Lax` de Railway **no** viaja en un pedido que el navegador hace desde el dominio de Vercel. Hay dos caminos:
+El sitio está en Cloudflare y el backend en Railway, en dominios distintos. Una cookie `SameSite=Lax` de Railway **no** viaja en un pedido que el navegador hace desde el dominio del sitio. Hay dos caminos:
 
 - **Elegido: puente en Next** (Mateo, 2026-11-17). El navegador le pide todo a `/api/panel/...` del mismo sitio. Un route handler de Next (`app/api/panel/[...ruta]/route.ts`) reenvía el pedido a `https://<backend>/api/v1/panel/...` con la cookie y el token CSRF, y devuelve la respuesta tal cual, incluidas sus `Set-Cookie`. La cookie queda en el dominio del sitio. El puente no decide nada de seguridad: solo reenvía. Reenvía solo a la dirección del backend fijada en una variable del servidor (`PANEL_API_URL`), nunca a una que venga del pedido.
 - Descartada por ahora: sitio y backend bajo el mismo dominio (`elevar.com.ar` y `api.elevar.com.ar`). Requiere los dominios definitivos, que hoy no están. Se puede revisar cuando existan.
@@ -151,7 +151,7 @@ Sin esta prueba, «los permisos están bien» es una opinión. Vive en `tests/pa
 1. Un secreto nunca va en el código, en un archivo del repo, en un registro, en un mensaje de chat ni en una captura.
 2. **Nunca se crea ni se modifica un `.env.example`.** Nunca se abre un `.env`: de las variables se conocen solo los nombres, leídos del código (`os.getenv(...)`).
 3. Un secreto por ambiente: producción no comparte valores con pruebas ni con desarrollo.
-4. Backend: las variables viven en Railway (servicio `backend`). Frontend: en Vercel, marcadas como **sensibles** (tras el incidente de seguridad de Vercel de abril de 2026, las variables no marcadas quedaron expuestas en un grupo de clientes).
+4. Backend: las variables viven en Railway (servicio `backend`). Frontend: en Cloudflare, como secreto del Worker (`npx wrangler secret put NOMBRE`), nunca en `vars` ni en `wrangler.jsonc`: ahí van solo direcciones públicas.
 5. En Next, una variable con `NEXT_PUBLIC_` la lee cualquiera en el navegador: ningún secreto ahí. `PANEL_API_URL` va **sin** ese prefijo.
 6. Nombres nuevos del panel: `PANEL_SESION_HORAS`, `PANEL_INACTIVIDAD_MINUTOS`, `PANEL_API_URL`, `PANEL_CLAVE_CIFRADO` (si se decide cifrar). Los valores los carga quien publica.
 7. **Si un secreto se filtró:** primero se cambia en el proveedor y se vuelve a publicar; después se revisan los registros del proveedor; recién al final se saca de los archivos. Cambiar `DJANGO_SECRET_KEY` cierra todas las sesiones: es lo que se quiere.
@@ -178,10 +178,10 @@ Sin esta prueba, «los permisos están bien» es una opinión. Vive en `tests/pa
 
 1. Pruebas, tipos y lint en verde, con la salida a la vista: `pytest -q` y `ruff check .` en el backend; `pnpm lint` y la compilación en el frontend (con el servidor de desarrollo apagado).
 2. La prueba de permisos (sección 5) pasa.
-3. Probado antes en una vista previa de Vercel contra un backend que **no** es el de producción.
+3. Probado antes con el motor de Cloudflare en local (`bash tools/cloudflare/probar-local.sh`) contra un backend que **no** es el de producción.
 4. Variables nuevas cargadas en producción (solo se miran los nombres).
 5. Si hay migración: no rompe el código que está publicado (no borra ni renombra nada que se use); los índices sobre tablas con datos se crean sin bloquear (`03-FRONTERA.md`).
-6. Se sabe cómo volver atrás: Vercel, la publicación anterior; Railway, «Rollback» del despliegue anterior (vuelve imagen y variables; la base **no** vuelve).
+6. Se sabe cómo volver atrás: Cloudflare, `npx wrangler rollback <versión>` (no cambia los secretos); Railway, «Rollback» del despliegue anterior (vuelve imagen y variables; la base **no** vuelve).
 7. Después de publicar: ingresar con segundo factor en el dominio real, abrir una pantalla con datos, salir.
 
 ### La primera vez que el panel ve datos reales
@@ -199,7 +199,7 @@ Cuenta como incidente: un acceso no autorizado, una fuga de datos o de un secret
 
 1. Confirmar que de verdad pasó algo.
 2. Anotar la hora y todo lo que se hace desde ese momento.
-3. **Guardar evidencia antes de tocar nada:** exportar registros de Railway, Vercel y la auditoría; capturas; el commit publicado.
+3. **Guardar evidencia antes de tocar nada:** exportar registros de Railway, Cloudflare y la auditoría; capturas; el commit publicado.
 4. Contener: volver a la publicación anterior; cambiar la credencial filtrada; dar de baja al usuario comprometido.
 5. Cambiar **toda** credencial que pudo quedar expuesta, no solo la que se sabe. Cambiar `DJANGO_SECRET_KEY` cierra todas las sesiones.
 6. Entender el alcance con la auditoría: qué datos, de quién, desde cuándo.

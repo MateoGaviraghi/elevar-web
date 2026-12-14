@@ -75,7 +75,7 @@ Hoy los dos repos tienen solo `main` y Mateo publica directo ahí. Desde que emp
 | Tipos permitidos | `feat`, `fix`, `docs`, `chore`, `refactor`, `test` |
 | Un PR del panel incluye sus pruebas y la actualización de estos documentos si cambió una decisión | |
 | Un PR de más de unas cientas de líneas se parte | |
-| `main` se publica sola: el frontend en Vercel al hacer push; el backend lo publica Mateo con la CLI de Railway | {{CONFIRMAR}} si el panel también publica el backend (ver `10-PENDIENTES.md`) |
+| `main` **no** se publica sola: el frontend se publica con `bash tools/cloudflare/publicar.sh` desde `main` limpio; el backend, con la CLI de Railway. Cada publicación, con el OK de Mateo | {{CONFIRMAR}} si el panel también publica el backend (ver `10-PENDIENTES.md`) |
 
 Lo que Mateo tiene en curso en `main` no se reescribe: nada de `push --force` sobre `main`.
 

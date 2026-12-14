@@ -4,7 +4,7 @@ Todo lo marcado `{{CONFIRMAR}}` en estos documentos está acá, con quién lo de
 
 | # | Qué falta decidir | Opción recomendada | Decide | Bloquea |
 |---|---|---|---|---|
-| 1 | Cómo viaja la sesión entre el sitio (Vercel) y el backend (Railway), que están en dominios distintos | **Decidido 2026-11-17 (Mateo: «sesión por el puente de Next»):** puente en Next (`app/api/panel/[...ruta]/route.ts`) hacia Django, con la cookie en el dominio del sitio (`07-SEGURIDAD.md`, sección 4) | Mateo | — |
+| 1 | Cómo viaja la sesión entre el sitio (Cloudflare desde el 2026-12-14, antes Vercel) y el backend (Railway), que están en dominios distintos | **Decidido 2026-11-17 (Mateo: «sesión por el puente de Next»):** puente en Next (`app/api/panel/[...ruta]/route.ts`) hacia Django, con la cookie en el dominio del sitio (`07-SEGURIDAD.md`, sección 4) | Mateo | — |
 | 2 | Cuántas personas usan el panel y con qué permisos | **Decidido 2026-11-17 (Mateo: «solamente va a haber un usuario para ella en el admin»):** un solo usuario, el de Laura, rol `admin`. Sin rol `operador` ni pantalla de usuarios; soporte por comandos de Django | Mateo | — |
 | 3 | Qué pasa con el admin de Django (`/admin/` del backend) cuando exista el panel | **Decidido 2026-11-30 (Mateo: «GO-AHEAD, apagalo»; D-016):** apagado en producción (`DJANGO_ADMIN_ACTIVO = False` en `config/settings/production.py`, `/admin/` responde 404). Sigue prendido en la compu. Soporte de usuarios por los comandos `crear_usuario_panel`, `reiniciar_segundo_factor_panel` y `baja_usuario_panel` | Mateo | — |
 | 4 | Promociones y cupones editables desde el panel | Afuera de la primera versión: siguen en el código del frontend | Mateo | — |
@@ -21,7 +21,7 @@ Todo lo marcado `{{CONFIRMAR}}` en estos documentos está acá, con quién lo de
 | 15 | Ruta de salud que consulte la base, para el monitor externo | Agregar `/api/v1/health/db/` | Mateo (`core/` es compartido) | Etapa 8 |
 | 16 | Política de contenido (CSP) para `/admin/**` | Agregarla en la etapa 2 junto con las demás cabeceras | Mateo (archivo compartido) | Etapa 2 |
 | 17 | Quién publica el backend en Railway (hoy solo Mateo, desde su máquina) | Mateo publica; el panel le avisa cuando un PR del backend queda unido | Mateo | Cada publicación |
-| 18 | Versión de Node que usa Vercel; versión y región de Postgres en Railway | Leerlas de los paneles de Vercel y Railway y anotarlas en `02-TECNOLOGIAS.md` | Mateo | — |
+| 18 | Versión y región de Postgres en Railway (Node ya está en `02-TECNOLOGIAS.md`) | Leerlas del panel de Railway y anotarlas en `02-TECNOLOGIAS.md` | Mateo | — |
 | 19 | Columnas que faltan en `catalog.Course` (objetivos, temario, rol del disertante, precio en dólares, gratuito, PDF) y en `orders.Order` (`buyer_dni`, `buyer_company`): nombres y tipos | Las define Mateo al pasar cursos y órdenes a la base | Mateo | Etapas 6 y 7 |
 | 20 | Versiones exactas de `django-otp`, `argon2-cffi` y `@playwright/test` | **Backend decidido 2026-11-18:** `django-otp` 1.7.5 y `argon2-cffi` 25.1.0, sin alertas. `@playwright/test` 1.65.1, sin alertas | Quien construye el panel | — |
 | 21 | Parámetros de Argon2 que usa Django por defecto (memoria, vueltas, hilos) | **Verificado 2026-11-18:** 100 MiB, 2, 8; cumple el piso (19 MiB, 2, 1) | Quien construye el panel | — |
@@ -31,8 +31,8 @@ Todo lo marcado `{{CONFIRMAR}}` en estos documentos está acá, con quién lo de
 | 26 | Contraseña temporal (vence a las 72 h, se cambia en el primer ingreso) | **Decidido 2026-11-18:** entra en la etapa 1 | Justo | — |
 | 27 | Códigos de respaldo: `otp_static` (en claro) o tabla propia con hash | **Decidido 2026-11-18:** `panel.CodigoRespaldo` con SHA-256 | Justo | — |
 | 29 | Con qué se dibuja el QR del primer ingreso | **Decidido 2026-11-18:** `segno` en el backend; `GET primer-ingreso/` devuelve `qr` (SVG en una dirección `data:`) | Justo | — |
-| 30 | El puente reenvía el `Origin` del navegador y Django lo compara en cada escritura | En desarrollo `CSRF_TRUSTED_ORIGINS = ["http://localhost:3000"]`. En producción, `CSRF_TRUSTED_ORIGINS` (variable de Railway) tiene que incluir la dirección del sitio en Vercel | Mateo | Etapa 8 |
-| 31 | Detrás del puente, Django ve la IP de Vercel, no la del navegador: el límite por IP cuenta a todos juntos | Se resuelve junto con #8 (encabezado confiable) | Quien construye el panel, con Mateo | Etapa 8 |
+| 30 | El puente reenvía el `Origin` del navegador y Django lo compara en cada escritura | En desarrollo `CSRF_TRUSTED_ORIGINS = ["http://localhost:3000"]`. En producción, `CSRF_TRUSTED_ORIGINS` (variable de Railway) tiene que incluir la dirección del sitio en Cloudflare (cargada el 2026-12-14) | Mateo | Etapa 8 |
+| 31 | Detrás del puente, Django veía la IP del hosting y no la del navegador: el límite por IP contaba a todos juntos | **Resuelto (2026-11-18; en Cloudflare, 2026-12-14):** el puente manda la IP real con `PANEL_PUENTE_CLAVE` (`07-SEGURIDAD.md`, «IP real») | Quien construye el panel, con Mateo | Etapa 8 |
 | 32 | Una fecha o un curso que se cambia en el panel tarda hasta 5 minutos en verse en el sitio (`lib/api.ts` cachea el catálogo con `revalidate: 300`) | Que el sitio refresque el catálogo cuando el panel guarda (por ejemplo `revalidateTag` desde una ruta que llama el backend), o aceptar los 5 minutos y avisarle a Laura | Mateo (`lib/api.ts`) | Etapa 8 |
 | 33 | Exportar consultas (la matriz de 07 lo permite) | No está en 05-PANTALLAS: no se hizo. Solo se exportan inscripciones | Mateo y Laura | — |
 | 28 | Límite por IP: `django-ratelimit` cuenta en el caché, y no hay `CACHES` (memoria por proceso; 2 workers de gunicorn) | Un caché compartido (`DatabaseCache` en Postgres) antes de producción | Mateo (settings compartidos) | Etapa 8 |
