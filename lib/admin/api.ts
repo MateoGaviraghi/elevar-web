@@ -254,6 +254,7 @@ export const panel = {
   ordenCifras: () => pedir<OrdenCifras>("ordenes/cifras"),
   orden: (publicId: string) => pedir<OrdenDetalle>(`ordenes/${encodeURIComponent(publicId)}`),
   verDni: (publicId: string) => escribir<{ dni: string }>(`ordenes/${publicId}/dni`, "POST"),
+  verCuit: (publicId: string) => escribir<{ cuit: string }>(`ordenes/${publicId}/cuit`, "POST"),
   marcarCumplida: (publicId: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/cumplida`, "POST"),
   guardarNota: (publicId: string, nota: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/nota`, "POST", { nota }),
   /** Le vuelve a mandar al comprador el mail de compra confirmada (una vez cada 10 minutos). */

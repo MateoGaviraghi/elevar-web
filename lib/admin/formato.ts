@@ -108,6 +108,7 @@ export const ACCION: Record<string, string> = {
   "orden.devuelta": "Se devolvió el pago de una orden",
   "orden.nota": "Escribió una nota en una orden",
   "orden.ver_dni": "Vio el DNI de un comprador",
+  "orden.ver_cuit": "Vio el CUIT de un comprador",
   "orden.confirmacion_reenviada": "Reenvió el mail de compra confirmada",
   "aviso.resuelto": "Resolvió un aviso de cobro",
   "aviso.pospuesto": "Pospuso un aviso de cobro",
