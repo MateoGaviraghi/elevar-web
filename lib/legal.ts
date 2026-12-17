@@ -14,7 +14,8 @@ import { STRIPE_ENABLED } from "@/lib/pagos";
 
 /** Quién es el responsable de los datos y quién vende (Ley 25.326 art. 6; Res. AAIP 14/2018 art. 2). */
 export const RESPONSABLE = {
-  razonSocial: "{{CONFIRMAR: razón social}}",
+  razonSocial: "DELISSI LAURA VALERIA",
+  // Laura pasó «CUIL 27-29436126-5» donde se le pidió el CUIT (2026-12): queda a confirmar.
   cuit: "{{CONFIRMAR: CUIT}}",
   domicilio: CONTACT.address,
   email: CONTACT.email,
@@ -22,7 +23,7 @@ export const RESPONSABLE = {
 } as const;
 
 /** Fecha desde la que rige cada texto. Cambia cada vez que se cambia el texto. */
-export const VIGENCIA = "19 de noviembre de 2026";
+export const VIGENCIA = "17 de diciembre de 2026";
 
 /** Texto literal de la Res. AAIP 14/2018, art. 3. No se edita. */
 export const LEYENDA_AAIP =
@@ -185,14 +186,14 @@ export const TERMINOS: Seccion[] = [
     titulo: "Cómo te inscribís",
     bloques: [
       "Elegís el curso, cargás tus datos y los de cada participante y pagás. La inscripción queda confirmada cuando el pago se aprueba: en ese momento te llega un mail de confirmación y podés ver y descargar el comprobante de tu orden.",
-      "El comprobante no reemplaza a la factura. {{CONFIRMAR: cuándo y cómo se manda la factura}}.",
+      `El comprobante no reemplaza a la factura. Si necesitás factura, mandanos los datos a ${MAIL} y te la enviamos dentro de las 24 horas.`,
     ],
   },
   {
     id: "precios",
     titulo: "Precios y medios de pago",
     bloques: [
-      "Los precios están en pesos argentinos {{CONFIRMAR: si incluyen IVA}}. El total que vas a pagar se ve en el carrito antes de cargar tus datos.",
+      "Los precios están en pesos argentinos y ya incluyen IVA. El total que vas a pagar se ve en el carrito antes de cargar tus datos.",
       {
         lista: [
           "Desde Argentina: Mercado Pago (tarjeta de crédito o débito, efectivo o dinero en cuenta, con las cuotas que ofrezca Mercado Pago) o transferencia bancaria.",
@@ -235,8 +236,9 @@ export const TERMINOS: Seccion[] = [
     titulo: "Arrepentimiento, cambios y reintegros",
     bloques: [
       "Si compraste por esta web podés arrepentirte de la compra {{CONFIRMAR: plazo con el abogado}}, sin dar motivo y sin costo, desde el [Botón de arrepentimiento](/arrepentimiento). No hace falta crear una cuenta: al enviarlo te damos un código y te lo mandamos por mail.",
-      "{{CONFIRMAR: qué pasa si un curso en vivo cambia de fecha o se suspende, y si se puede pasar la inscripción a otra persona o a otro curso}}.",
-      "Los reintegros se hacen por el mismo medio con el que pagaste {{CONFIRMAR: plazo}}.",
+      "Si un curso en vivo cambia de fecha, te avisamos y elegís si mantenés la inscripción o te devolvemos el dinero. Si se suspende, te lo devolvemos.",
+      `Podés pasar tu inscripción a otra persona o a otro curso: pedilo por mail a ${MAIL}.`,
+      "Hacemos los reintegros dentro de las 24 horas, por el mismo medio con el que pagaste.",
     ],
   },
   {

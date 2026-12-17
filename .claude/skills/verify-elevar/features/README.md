@@ -21,7 +21,7 @@ Se recorren con `scripts/recorrer-sitio.mjs` (ver SKILL.md, «Sitio público»).
 | `/` | Inicio del sitio | sí | sin ficha todavía |
 | `/formacion` · `/formacion/<modalidad>` | Portada de Formación y lista de cursos por modalidad | sí | sin ficha todavía |
 | `/cursos/<slug>` | Ficha de un curso | sí | sin ficha todavía |
-| `/servicios` · `/servicios/<slug>` | Servicios | no | sin ficha todavía |
+| `/servicios` · `/servicios/<slug>` | Servicios: los cinco de Laura en bandas, página de cada uno, redirecciones de los viejos | no | `servicios.md` |
 | `/nosotros` | Nosotros | no | sin ficha todavía |
 | `/blog` | Lista del blog: encabezado, destacada que se abre, grilla/lista, cierre | no | `blog.md` (con `scripts/acciones-blog.mjs`) |
 | `/blog/<slug>` | Una nota del blog («Cartas»): cabecera con isotipo, partes en tarjetas que se apilan, anterior y siguiente | no | `nota.md` (con `scripts/acciones-nota.mjs`) |

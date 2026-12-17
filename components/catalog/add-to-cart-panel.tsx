@@ -63,13 +63,15 @@ export function AddToCartPanel({ course }: { course: Course }) {
   const chosenSession = needsSession ? sessions.find((s) => s.id === sessionId) : undefined;
   const maxQty = Math.max(1, Math.min(chosenSession?.seats_available ?? 20, libresCurso ?? 20));
 
-  // Promos que aplican a este curso, para anticipar el beneficio en la ficha.
+  // Cupones que aplican a este curso. Los descuentos automáticos (10 % / 20 %) ya están en
+  // «Costo y pago» de la ficha: se muestran una sola vez (revisión 2.0).
   const relatedPromos = promos.filter(
     (p) =>
-      p.scope === "ALL" ||
+      p.trigger === "COUPON" &&
+      (p.scope === "ALL" ||
       (p.scope === "MODALITY" && p.modality === course.modality) ||
       (p.scope === "CATEGORY" && p.categorySlug === course.category?.slug) ||
-      (p.scope === "COURSE" && (p.courseIds ?? []).includes(course.id))
+      (p.scope === "COURSE" && (p.courseIds ?? []).includes(course.id)))
   );
 
   const lineTotal = parseFloat(course.price) * quantity;

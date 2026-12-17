@@ -1,6 +1,9 @@
 import { pegarTodo, sinViuda } from "@/lib/texto";
 
-// Servicios de ELEVAR (2026-11-03, versión "Bandas" elegida por Mateo). Texto completo de
+// Servicios de ELEVAR (2026-11-03, versión "Bandas" elegida por Mateo). Revisión 2.0
+// (2026-12-16): los cinco servicios, sus nombres y sus párrafos son los de Laura (Excel
+// «Revision 2.0», fila 20), literales: `frase` es la primera oración y `desc` el párrafo
+// entero. Los textos de elevar.com.ar quedan como cuerpo de cada página. Texto completo de
 // elevar.com.ar/servicios/*, copiado de las páginas reales (solo se corrigieron tildes y
 // erratas del original), más los títulos y bajadas de Laura (revisión 1.0). Las fotos son
 // las de muestra (`/assets/mockup`) hasta tener las reales {{CONFIRMAR}}.
@@ -43,10 +46,10 @@ function sinViudas<T>(d: T): T {
 const DATOS: Servicio[] = sinViudas(pegarTodo([
   {
     id: "acreditacion-iso-17025",
-    nombre: "Acreditación ISO/IEC 17025",
-    titulo: "Acompañamiento en la acreditación ISO/IEC 17025",
-    frase: "Asistimos en la acreditación ISO/IEC 17025 en un alcance definido, para lograr reconocimiento y posicionamiento en el mercado.",
-    desc: "Acompañamos a los laboratorios durante todo el proceso de acreditación ISO/IEC 17025, desde el diagnóstico inicial hasta la evaluación del organismo de acreditación. Brindamos asistencia en la preparación de documentación, la implementación de requisitos, la formación del personal y el tratamiento de no conformidades.",
+    nombre: "Acreditación de laboratorios",
+    titulo: "Acreditación de laboratorios",
+    frase: "Acompañamos a laboratorios de ensayo y calibración en los procesos de obtención, mantenimiento y ampliación de la acreditación bajo la norma ISO/IEC 17025.",
+    desc: "Acompañamos a laboratorios de ensayo y calibración en los procesos de obtención, mantenimiento y ampliación de la acreditación bajo la norma ISO/IEC 17025. Brindamos asesoramiento especializado en cada etapa del proceso, fortaleciendo las competencias técnicas y de gestión necesarias para demostrar la confiabilidad de sus actividades y resultados.",
     pictogram: `${P}pictograma1.3_acreditacion.png`,
     foto: "/assets/mockup/m6.jpg",
     bloques: [
@@ -69,11 +72,11 @@ const DATOS: Servicio[] = sinViudas(pegarTodo([
     cta: { label: "Solicitar este servicio", href: "/contacto" },
   },
   {
-    id: "implementacion-normativa",
-    nombre: "Implementación normativa",
-    titulo: "Implementación de sistemas de gestión",
-    frase: "Acompañamos para implementar y mejorar los sistemas de gestión de los laboratorios basados en la norma ISO/IEC 17025 en su versión vigente.",
-    desc: "Asesoramos a laboratorios de ensayo y calibración en el diseño, la implementación y la mejora de sistemas de gestión basados en ISO/IEC 17025. Desarrollamos soluciones adaptadas a las actividades, la estructura y las necesidades de cada organización, buscando sistemas eficaces, prácticos y sostenibles.",
+    id: "implementacion-y-gestion",
+    nombre: "Implementación y gestión de sistemas de calidad",
+    titulo: "Implementación y gestión de sistemas de calidad",
+    frase: "Acompañamos a las organizaciones en el diseño, implementación, mantenimiento y mejora de sus sistemas de gestión, de acuerdo con los requisitos normativos aplicables.",
+    desc: "Acompañamos a las organizaciones en el diseño, implementación, mantenimiento y mejora de sus sistemas de gestión, de acuerdo con los requisitos normativos aplicables. Brindamos soluciones personalizadas y servicios de gestión de calidad externa, integrándonos a los equipos de trabajo para optimizar recursos, fortalecer procesos y promover sistemas de gestión funcionales, dinámicos y sostenibles.",
     pictogram: `${P}pictograma1.4_implementacion.png`,
     foto: "/assets/mockup/m4.jpg",
     bloques: [
@@ -83,6 +86,7 @@ const DATOS: Servicio[] = sinViudas(pegarTodo([
           "Contamos con respaldo normativo y una trayectoria mayor a 20 años en empresas privadas y organismos públicos de la República Argentina y América Latina.",
           "Cuando trabajamos en un laboratorio, necesitamos tener una guía o respaldo documental que permita organizar las actividades y cumplir con parámetros que aseguren los resultados ofrecidos. Para ello, una de las mejores formas es implementar un sistema de gestión de calidad a partir de una normativa de referencia.",
           "Desde ELEVAR acompañamos para implementar y mejorar los sistemas de gestión de los laboratorios basados en la norma internacionalmente reconocida ISO/IEC 17025 en su versión vigente.",
+          "Los laboratorios necesitan asegurar que su sistema de gestión de calidad represente las actividades de la rutina, se fortalezca en el tiempo y permita la mejora continua.",
         ],
       },
       {
@@ -96,15 +100,30 @@ const DATOS: Servicio[] = sinViudas(pegarTodo([
           { t: "Reuniones globales", d: "Donde se involucra a todo el personal necesario del laboratorio, generando compromiso interno para cada actividad planteada en la implementación.", img: `${P}pictograma5.5_reuniones.png` },
         ],
       },
+      {
+        kind: "lista",
+        titulo: "Ofrecemos acompañamiento en",
+        items: [
+          "Transición de la norma ISO/IEC 17025 desde su versión 2005 a 2017. Asesoramiento y acompañamiento en el proceso de acreditación.",
+          "Identificación de riesgos y oportunidades.",
+          "Redacción y resolución de no conformidades.",
+          "Revisión y adecuación de documentos del sistema de gestión de calidad.",
+          "Elaboración de informes de revisión por la dirección.",
+          "Establecimiento y seguimiento de objetivos e indicadores de desempeño.",
+          "Consultoría integral en la adecuación de los numerales de la norma en las actividades del laboratorio.",
+          "Evaluación de proveedores de calibración, ensayo o subcontratistas.",
+          "Seguimiento de programas de calibraciones y auditorías.",
+        ],
+      },
     ],
     cta: { label: "Solicitar este servicio", href: "/contacto" },
   },
   {
     id: "auditorias-internas",
-    nombre: "Auditorías internas",
-    titulo: "Auditorías internas",
-    frase: "Para sistemas de calidad basados en ISO/IEC 17025, o combinados de ISO/IEC 17025 e ISO 9001.",
-    desc: "Realizamos auditorías internas de sistemas de gestión basados en ISO/IEC 17025 y auditorías combinadas con ISO 9001. Evaluamos el cumplimiento de los requisitos aplicables, identificamos oportunidades de mejora y proporcionamos información objetiva para fortalecer el desempeño del laboratorio.",
+    nombre: "Auditorías",
+    titulo: "Auditorías",
+    frase: "Realizamos auditorías con un enfoque objetivo, técnico y orientado a la mejora continua.",
+    desc: "Realizamos auditorías con un enfoque objetivo, técnico y orientado a la mejora continua. Evaluamos el cumplimiento normativo, la eficacia de los sistemas de gestión y la competencia técnica, identificando fortalezas y oportunidades de mejora que aporten valor a la organización. Ofrecemos modalidades presenciales, totalmente remotas e híbridas, de acuerdo con las características y necesidades de cada proyecto.",
     pictogram: `${P}pictograma1.5_auditorias.png`,
     foto: "/assets/mockup/m8.jpg",
     bloques: [
@@ -131,9 +150,9 @@ const DATOS: Servicio[] = sinViudas(pegarTodo([
   {
     id: "asistencia-tecnica",
     nombre: "Asistencia técnica",
-    titulo: "Asistencia técnica especializada",
-    frase: "Respaldo normativo y una trayectoria de más de 20 años en empresas privadas y organismos públicos de toda América Latina.",
-    desc: "Brindamos asesoramiento técnico a laboratorios de ensayo y calibración, acompañándolos en la resolución de problemas, la interpretación de requisitos normativos y la mejora de sus procesos. Contamos con profesionales con más de 20 años de experiencia en organizaciones públicas y privadas.",
+    titulo: "Asistencia técnica",
+    frase: "Ofrecemos soluciones especializadas para abordar los desafíos técnicos de los laboratorios.",
+    desc: "Ofrecemos soluciones especializadas para abordar los desafíos técnicos de los laboratorios. Contamos con un equipo interdisciplinario de profesionales que aportan conocimientos y experiencia en metodologías analíticas, validación y verificación de métodos, metrología, herramientas estadísticas y aseguramiento de la validez de los resultados.",
     pictogram: `${P}pictograma1.2_asistencia.png`,
     foto: "/assets/mockup/m1.jpg",
     bloques: [
@@ -162,70 +181,28 @@ const DATOS: Servicio[] = sinViudas(pegarTodo([
     cta: { label: "Solicitar este servicio", href: "/contacto" },
   },
   {
-    id: "gestion",
-    nombre: "Gestión",
-    titulo: "Mantenimiento y mejora del sistema de gestión",
-    frase: "Que el sistema de gestión de calidad represente la rutina del laboratorio, se fortalezca en el tiempo y permita la mejora continua.",
-    desc: "Acompañamos a los laboratorios en el mantenimiento y la mejora continua de sus sistemas de gestión. Brindamos asistencia periódica para asegurar que los requisitos se integren a las actividades cotidianas, se mantenga la eficacia del sistema y se facilite la preparación para las evaluaciones externas.",
-    pictogram: `${P}pictograma1.6_gestion.png`,
-    foto: "/assets/mockup/m5.jpg",
-    bloques: [
-      {
-        kind: "texto",
-        parrafos: [
-          "Los laboratorios necesitan asegurar que su sistema de gestión de calidad represente las actividades de la rutina, se fortalezca en el tiempo y permita la mejora continua.",
-        ],
-      },
-      {
-        kind: "lista",
-        titulo: "Ofrecemos acompañamiento en",
-        items: [
-          "Transición de la norma ISO/IEC 17025 desde su versión 2005 a 2017. Asesoramiento y acompañamiento en el proceso de acreditación.",
-          "Identificación de riesgos y oportunidades.",
-          "Redacción y resolución de no conformidades.",
-          "Revisión y adecuación de documentos del sistema de gestión de calidad.",
-          "Elaboración de informes de revisión por la dirección.",
-          "Establecimiento y seguimiento de objetivos e indicadores de desempeño.",
-          "Consultoría integral en la adecuación de los numerales de la norma en las actividades del laboratorio.",
-          "Evaluación de proveedores de calibración, ensayo o subcontratistas.",
-          "Seguimiento de programas de calibraciones y auditorías.",
-        ],
-      },
-    ],
+    id: "metrologia-legal",
+    nombre: "Metrología legal",
+    titulo: "Metrología legal",
+    frase: "Brindamos asesoramiento técnico y normativo a organizaciones que desarrollan actividades en el ámbito de la metrología legal.",
+    desc: "Brindamos asesoramiento técnico y normativo a organizaciones que desarrollan actividades en el ámbito de la metrología legal. Acompañamos la implementación de requisitos reglamentarios, el desarrollo de procedimientos técnicos y los procesos de acreditación de laboratorios dedicados a la verificación de instrumentos de medición sujetos a control metrológico legal.",
+    // Pictograma y foto de muestra hasta que Laura mande los suyos {{CONFIRMAR}}.
+    pictogram: `${P}pictograma4.8_calibraciones.png`,
+    foto: "/assets/mockup/m3.jpg",
+    bloques: [],
     cta: { label: "Solicitar este servicio", href: "/contacto" },
-  },
-  {
-    id: "formacion-profesional",
-    nombre: "Formación profesional",
-    titulo: "Formación profesional",
-    frase: "Formación en temas de gestión, laboratorio, auditoría y metrología, en diferentes modalidades.",
-    desc: "Ofrecemos cursos y webinars especializados en gestión de calidad, actividades de laboratorio, auditorías y metrología. Nuestras capacitaciones combinan conocimientos técnicos con herramientas prácticas para fortalecer las competencias de los profesionales y facilitar su aplicación en el trabajo diario.",
-    pictogram: `${P}pictograma1.1_formacion.png`,
-    foto: "/assets/mockup/m2.jpg",
-    bloques: [
-      {
-        kind: "texto",
-        parrafos: [
-          "Los profesionales de ELEVAR brindan la posibilidad de formación en temas de gestión, laboratorio, auditoría y metrología en diferentes modalidades.",
-        ],
-      },
-      {
-        kind: "lista",
-        titulo: "Formación",
-        items: ["Cursos online en vivo", "Cursos asincrónicos", "Webinars gratuitos"],
-      },
-    ],
-    cta: { label: "Ver la oferta de formación", href: "/formacion" },
   },
 ]));
 
-const ORDEN = ["formacion-profesional", "acreditacion-iso-17025", "auditorias-internas", "asistencia-tecnica", "implementacion-normativa", "gestion"];
+/** En el orden de Laura (Excel «Revision 2.0», fila 20). */
+const ORDEN = ["implementacion-y-gestion", "acreditacion-iso-17025", "asistencia-tecnica", "metrologia-legal", "auditorias-internas"];
 export const SERVICIOS = ORDEN.map((id) => DATOS.find((s) => s.id === id)!);
 
-/** Frase de cabecera del listado (texto real del inicio de elevar.com.ar). */
+/** Cabecera del listado: la presentación de Laura (Revision 2.0); la primera oración es el título. */
 export const INTRO = pegarTodo({
   titulo: "Servicios",
-  bajada: "ELEVAR es una consultora de la gestión de calidad aplicada a los laboratorios de primera, segunda y tercera parte.",
+  bajada: "En ELEVAR brindamos soluciones integrales de consultoría, asistencia técnica y gestión para laboratorios y organizaciones.",
+  texto: sinViuda("Combinamos experiencia, conocimiento especializado y herramientas de trabajo para responder a las necesidades de cada cliente, contribuyendo a su desarrollo, fortalecimiento y mejora continua."),
 });
 
 /** Lema del inicio de elevar.com.ar ("RESPALDO Y CONFIANZA / Especialistas en Gestión de Calidad"), en líneas. */
@@ -250,19 +227,21 @@ export function servicio(id: string) {
 
 export const hrefServicio = (id: string) => `/servicios/${id}`;
 
-/** Alias para el menú (`lib/nav.ts`): id, pictograma y bajada de cada servicio. */
-export const SERVICIOS_DATA = SERVICIOS;
-export const getServicioById = servicio;
-
 export type Punto = { t: string; d?: string; img?: string };
 
-/** El bloque de "qué incluye" de un servicio (el primero que no es texto), como puntos. */
-export function incluye(s: Servicio): { titulo: string; puntos: Punto[]; nota?: string[]; sectores: boolean } | null {
-  const b = s.bloques.find((x): x is Exclude<Bloque, { kind: "texto" }> => x.kind !== "texto");
-  if (!b) return null;
-  if (b.kind === "lista") return { titulo: b.titulo, puntos: b.items.map((t) => ({ t })), sectores: false };
-  if (b.kind === "items") return { titulo: b.titulo, puntos: b.items, sectores: false };
-  return { titulo: b.titulo, puntos: b.items, nota: b.nota, sectores: true };
+export type Incluye = { titulo: string; puntos: Punto[]; nota?: string[]; sectores: boolean };
+
+/** Los bloques de "qué incluye" de un servicio (todos los que no son texto), como puntos. */
+export function incluye(s: Servicio): Incluye[] {
+  return s.bloques.flatMap((b): Incluye[] => {
+    if (b.kind === "texto") return [];
+    if (b.kind === "lista") return [{ titulo: b.titulo, puntos: b.items.map((t) => ({ t })), sectores: false }];
+    if (b.kind === "items") return [{ titulo: b.titulo, puntos: b.items, sectores: false }];
+    return [{ titulo: b.titulo, puntos: b.items, nota: b.nota, sectores: true }];
+  });
 }
+
+/** El párrafo de Laura sin su primera oración (esa va en la portada del servicio). */
+export const restoDesc = (s: Servicio) => s.desc.slice(s.frase.length).trim();
 
 export const parrafos = (s: Servicio) => s.bloques.flatMap((b) => (b.kind === "texto" ? b.parrafos : []));

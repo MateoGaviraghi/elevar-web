@@ -4,7 +4,7 @@ import { ServiciosListado } from "@/components/servicios/servicios";
 export const metadata: Metadata = {
   title: "Servicios — Elevar",
   description:
-    "Formación, acreditación ISO/IEC 17025, auditorías internas, asistencia técnica, implementación normativa y servicios de gestión para laboratorios.",
+    "Implementación y gestión de sistemas de calidad, acreditación de laboratorios ISO/IEC 17025, asistencia técnica, metrología legal y auditorías.",
 };
 
 export default function ServiciosPage() {

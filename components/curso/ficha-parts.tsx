@@ -784,7 +784,7 @@ export function BuyCard({ data }: { data: FichaData }) {
   if (s) facts.push({ icon: "calendar", text: s.past ? `Se realizó ${cuandoEnOracion(s)}` : `${cap(s.short)}, ${s.time}` });
   else if (course.duration_hours) facts.push({ icon: "clock", text: horasDe(course) });
   if (tpl.certificate) facts.push({ icon: "award", text: certificadoEnCorto(tpl.certificate) });
-  if (tpl.promos.length) facts.push({ icon: "users", text: "10 % menos inscribiendo 2 o más" });
+  // Los descuentos (10 % / 20 %) se muestran una sola vez, en «Costo y pago» (revisión 2.0).
   if (usd) facts.push({ icon: "globe", text: `${usd} desde otros países` });
 
   const t = "transition-colors duration-500";

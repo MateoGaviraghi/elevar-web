@@ -35,14 +35,14 @@ const SLIDES: Slide[] = pegarTodo([
     eyebrow: "Trayectoria y experiencia",
     title: "Implementación ISO/IEC 17025",
     desc: "Nos unimos a los laboratorios que deseen, de forma voluntaria, desarrollar un sistema de gestión basado en la competencia técnica.",
-    href: "/servicios/implementacion-normativa",
+    href: "/servicios/implementacion-y-gestion",
   },
   {
     img: "/assets/hero/slide-gestion.webp",
     eyebrow: "Respaldo y confianza",
     title: "Especialistas en gestión de calidad",
     desc: "Elevar es una consultora de gestión de calidad aplicada a laboratorios de primera, segunda y tercera parte.",
-    href: "/servicios/gestion",
+    href: "/servicios/implementacion-y-gestion",
   },
 ]);
 

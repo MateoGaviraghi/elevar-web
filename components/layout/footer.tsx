@@ -5,6 +5,7 @@ import { ChannelGroup, ChannelIcon, ChannelRow } from "@/components/common/chann
 import { CONTACT_CHANNELS, SOCIAL_CHANNELS } from "@/lib/contact";
 import { Logo } from "@/components/brand/logo";
 import { pegar } from "@/lib/texto";
+import { SERVICIOS } from "@/lib/nav";
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -17,15 +18,6 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
     </Link>
   );
 }
-
-const SERVICIOS_LINKS = [
-  { label: "Formación profesional", href: "/formacion" },
-  { label: "Asistencia técnica", href: "/servicios/asistencia-tecnica" },
-  { label: "Implementación normativa", href: "/servicios/implementacion-normativa" },
-  { label: "Auditorías internas", href: "/servicios/auditorias-internas" },
-  { label: "Acreditación ISO/IEC 17025", href: "/servicios/acreditacion-iso-17025" },
-  { label: "Servicios de gestión", href: "/servicios/gestion" },
-];
 
 export function Footer() {
   return (
@@ -71,7 +63,7 @@ export function Footer() {
               Servicios
             </h3>
             <ul className="space-y-2.5">
-              {SERVICIOS_LINKS.map((item) => (
+              {SERVICIOS.map((item) => (
                 <li key={item.href}>
                   <FooterLink href={item.href}>{item.label}</FooterLink>
                 </li>

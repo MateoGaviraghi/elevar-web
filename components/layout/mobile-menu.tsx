@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { FORMACION, NAV_FORMACION_CARDS, NAV_SERVICIOS_CARDS, PLATAFORMA_URL, type NavCard } from "@/lib/nav";
+import { FORMACION, NAV_FORMACION_CARDS, PLATAFORMA_URL, type NavCard } from "@/lib/nav";
 import { CommunityButton } from "@/components/common/whatsapp";
 import { setScrollLocked } from "@/components/anim/smooth-scroll";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
@@ -11,12 +11,12 @@ import { gsap, prefersReducedMotion } from "@/lib/gsap";
  * Referencia: Olivier Larose · Navigation Menu (elegida por Mateo, 2026-10-19), hecha en GSAP.
  * Una cortina en tinta baja desde el borde del header (1,0 s power3.inOut); desde
  * 0,45 s las seis palabras suben letra por letra, una fila cada 0,07 s; el pie
- * (comunidad y plataforma) entra a 0,85 s. "Formación" y "Servicios" se abren
- * debajo de su palabra (0,5 s). Al cerrar, el contenido se apaga en 0,3 s y la
+ * (comunidad y plataforma) entra a 0,85 s. "Formación" se abre debajo de su
+ * palabra (0,5 s); "Servicios" es un link directo (Laura, revisión 2.0). Al cerrar, el contenido se apaga en 0,3 s y la
  * cortina sube en 0,7 s. Movimiento reducido: aparece y desaparece, sin desplazar.
  */
 
-type SubId = "formacion" | "servicios";
+type SubId = "formacion";
 
 interface Row {
   label: string;
@@ -27,7 +27,7 @@ interface Row {
 const ROWS: Row[] = [
   { label: "Inicio", href: "/" },
   { label: "Formación", href: "/formacion", sub: "formacion" },
-  { label: "Servicios", href: "/servicios", sub: "servicios" },
+  { label: "Servicios", href: "/servicios" },
   { label: "Nosotros", href: "/nosotros" },
   { label: "Blog", href: "/blog" },
   { label: "Contacto", href: "/contacto" },
@@ -38,7 +38,6 @@ const SUBS: Record<SubId, { cards: NavCard[]; links: { label: string; href: stri
     cards: NAV_FORMACION_CARDS,
     links: FORMACION.filter((f) => f.href === "/formacion" || f.href === "/promociones"),
   },
-  servicios: { cards: NAV_SERVICIOS_CARDS, links: [{ label: "Todos los servicios", href: "/servicios" }] },
 };
 
 export function MobileMenu({
@@ -56,7 +55,7 @@ export function MobileMenu({
   const root = useRef<HTMLDivElement>(null);
   const curtain = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const subRefs = useRef<Record<SubId, HTMLDivElement | null>>({ formacion: null, servicios: null });
+  const subRefs = useRef<Record<SubId, HTMLDivElement | null>>({ formacion: null });
   const [sub, setSub] = useState<SubId | null>(null);
   // Los pictogramas de las sublistas se piden recién la primera vez que se abre el menú (antes
   // bajaban en cada página con el menú cerrado y le sacaban la conexión a la foto principal).

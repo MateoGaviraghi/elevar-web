@@ -38,7 +38,13 @@ const nextConfig = {
     ];
   },
   async redirects() {
-    return [{ source: "/formacion/talleres", destination: "/formacion/e-books", permanent: true }];
+    return [
+      { source: "/formacion/talleres", destination: "/formacion/e-books", permanent: true },
+      // Revisión 2.0: «Implementación normativa» y «Gestión» se juntaron; «Formación profesional» dejó Servicios.
+      { source: "/servicios/implementacion-normativa", destination: "/servicios/implementacion-y-gestion", permanent: true },
+      { source: "/servicios/gestion", destination: "/servicios/implementacion-y-gestion", permanent: true },
+      { source: "/servicios/formacion-profesional", destination: "/formacion", permanent: true },
+    ];
   },
 };
 export default nextConfig;

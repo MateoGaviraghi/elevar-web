@@ -10,7 +10,7 @@ import { LOGO_ARCS, LOGO_BARS, LOGO_ORANGE } from "@/components/brand/logo-geome
 import { CONTACT } from "@/lib/contact";
 import { sinViuda } from "@/lib/texto";
 import { usePegarEnVivo } from "@/lib/pegar-en-vivo";
-import { CIERRE, CONTACTO, INTRO, SERVICIOS, hrefServicio, incluye, parrafos, servicio, type Servicio } from "@/lib/servicios";
+import { CIERRE, CONTACTO, INTRO, SERVICIOS, hrefServicio, incluye, parrafos, restoDesc, servicio, type Incluye as BloqueInc, type Servicio } from "@/lib/servicios";
 
 // /servicios y /servicios/[slug]: versión "Bandas" (elegida por Mateo, 2026-11-03).
 // Un servicio por banda, tinta y blanco alternados, con el lenguaje de /nosotros:
@@ -192,7 +192,7 @@ function useBanda<T extends HTMLElement>() {
 
 function Banda({ s, i }: { s: Servicio; i: number }) {
   const oscura = i % 2 === 1;
-  const inc = incluye(s);
+  const inc = incluye(s)[0];
   const ref = useBanda<HTMLElement>();
   return (
     <section ref={ref} id={s.id} data-tone={oscura ? "dark" : "light"} className={`scroll-mt-16 py-20 md:py-28 ${oscura ? "bg-ink-900 text-neutral-0" : "bg-neutral-0 text-ink-900"}`}>
@@ -298,6 +298,7 @@ export function ServiciosListado() {
             <h1 className="titulo-entra mt-5 font-display text-[clamp(2.2rem,4.4vw,3.25rem)] font-semibold leading-[1.04] tracking-tight [text-wrap:pretty]">
               {INTRO.bajada}
             </h1>
+            <p className="bh-in mt-6 text-lg leading-relaxed text-neutral-300">{INTRO.texto}</p>
             <ol className="bh-in mt-10 grid gap-x-8 border-t border-neutral-0/15 sm:grid-cols-2">
               {SERVICIOS.map((s, i) => (
                 <li key={s.id} className="border-b border-neutral-0/15">
@@ -341,29 +342,31 @@ function Enfoque({ s }: { s: Servicio }) {
   const textos = parrafos(s);
   return (
     <section ref={ref} data-tone="light" className="bg-neutral-0 py-24 md:py-32">
-      <Container className="grid gap-14 lg:grid-cols-[1.5fr_1fr] lg:items-start lg:gap-20">
+      <Container className={textos.length ? "grid gap-14 lg:grid-cols-[1.5fr_1fr] lg:items-start lg:gap-20" : undefined}>
         <p className="be-lead font-display text-[clamp(1.5rem,2.6vw,2.25rem)] font-semibold leading-[1.25] tracking-tight text-ink-900">
-          {s.desc.split(" ").map((w, i) => (
+          {restoDesc(s).split(" ").map((w, i) => (
             <span key={i} className="be-w">
               {w}{" "}
             </span>
           ))}
         </p>
-        <div className="be-cols space-y-6 border-t border-neutral-200 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-          {textos.map((p, i) => (
-            <p key={i} className="be-p leading-relaxed text-neutral-700">
-              {p}
-            </p>
-          ))}
-        </div>
+        {textos.length > 0 && (
+          <div className="be-cols space-y-6 border-t border-neutral-200 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            {textos.map((p, i) => (
+              <p key={i} className="be-p leading-relaxed text-neutral-700">
+                {p}
+              </p>
+            ))}
+          </div>
+        )}
       </Container>
     </section>
   );
 }
 
-/** "Qué incluye" como las filas de Valores, sobre tinta. */
+/** "Qué incluye" como las filas de Valores, sobre tinta: un bloque debajo del otro. */
 function Incluye({ s }: { s: Servicio }) {
-  const inc = incluye(s);
+  const bloques = incluye(s);
   const ref = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -375,12 +378,26 @@ function Incluye({ s }: { s: Servicio }) {
     },
     { scope: ref }
   );
-  if (!inc) return null;
+  if (!bloques.length) return null;
   return (
     <section id="incluye" data-tone="dark" className="scroll-mt-16 bg-ink-900 py-20 text-neutral-0 md:py-28">
       <Container>
-        <SplitLines className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-semibold leading-[1.06] tracking-tight [text-wrap:balance]">{inc.titulo}</SplitLines>
-        <div ref={ref}>
+        <div ref={ref} className="space-y-20 md:space-y-28">
+          {bloques.map((inc) => (
+            <div key={inc.titulo}>
+              <SplitLines className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-semibold leading-[1.06] tracking-tight [text-wrap:balance]">{inc.titulo}</SplitLines>
+              <Bloque inc={inc} />
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function Bloque({ inc }: { inc: BloqueInc }) {
+  return (
+        <>
           {inc.sectores ? (
             <>
               <ul className="mt-12 grid grid-cols-2 border-l border-t border-neutral-0/15 md:grid-cols-4">
@@ -435,9 +452,7 @@ function Incluye({ s }: { s: Servicio }) {
               ))}
             </ul>
           )}
-        </div>
-      </Container>
-    </section>
+        </>
   );
 }
 
@@ -461,7 +476,7 @@ function Otros({ s }: { s: Servicio }) {
             Todos los servicios
           </LinkTexto>
         </div>
-        <ul ref={ref} className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-12 lg:grid-cols-5">
+        <ul ref={ref} className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-12 lg:grid-cols-4">
           {otros.map((o) => (
             <li key={o.id}>
               <Link href={hrefServicio(o.id)} className="group/lk block">
@@ -509,9 +524,11 @@ export function ServicioDetalle({ id }: { id: string }) {
               <Link href={s.cta.href} className={BOTON.naranja}>
                 {s.cta.label} <Flecha />
               </Link>
-              <LinkTexto href="#incluye" abajo>
-                Qué incluye
-              </LinkTexto>
+              {incluye(s).length > 0 && (
+                <LinkTexto href="#incluye" abajo>
+                  Qué incluye
+                </LinkTexto>
+              )}
             </div>
           </div>
           <div className="lg:col-span-5">

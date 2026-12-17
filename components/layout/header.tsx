@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   FORMACION,
   NAV_FORMACION_CARDS,
-  NAV_SERVICIOS_CARDS,
   PLATAFORMA_URL,
   WHATSAPP_URL,
   type NavCard,
@@ -160,22 +159,22 @@ function NavLink({
 
 /* ─────────────────────────── Menú de escritorio ───────────────────────────
  * Referencia: Aceternity · Navbar Menu (elegida por Mateo, 2026-10-19), hecha en GSAP.
- * Un solo panel para "Formación" y "Servicios": al pasar de uno al otro no se
- * cierra, se desliza y cambia de tamaño (0,45 s expo.out) mientras el contenido
- * se cruza en la dirección del movimiento. Abre bajando 8 px (0,5 s) con las
+ * Un solo panel, para "Formación" ("Servicios" es un link directo desde la revisión 2.0
+ * de Laura). Si vuelve a haber dos, al pasar de uno al otro no se cierra, se desliza y
+ * cambia de tamaño (0,45 s expo.out) mientras el contenido se cruza. Abre bajando 8 px (0,5 s) con las
  * tarjetas escalonadas cada 0,05 s; cierra 150 ms después de salir con el mouse.
  */
 
-type PanelId = "formacion" | "servicios";
-const PANEL_ORDER: PanelId[] = ["formacion", "servicios"];
+type PanelId = "formacion";
+const PANEL_ORDER: PanelId[] = ["formacion"];
 
 function DesktopNav({ isActive }: { isActive: (href: string) => boolean }) {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
-  const triggers = useRef<Record<PanelId, HTMLAnchorElement | null>>({ formacion: null, servicios: null });
-  const contents = useRef<Record<PanelId, HTMLDivElement | null>>({ formacion: null, servicios: null });
+  const triggers = useRef<Record<PanelId, HTMLAnchorElement | null>>({ formacion: null });
+  const contents = useRef<Record<PanelId, HTMLDivElement | null>>({ formacion: null });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prev = useRef<PanelId | null>(null);
   const [active, setActive] = useState<PanelId | null>(null);
@@ -319,7 +318,7 @@ function DesktopNav({ isActive }: { isActive: (href: string) => boolean }) {
     >
       <NavLink href="/" label="Inicio" active={isActive("/")} onEnter={closeNow} />
       {trigger("formacion", "/formacion", "Formación")}
-      {trigger("servicios", "/servicios", "Servicios")}
+      <NavLink href="/servicios" label="Servicios" active={isActive("/servicios")} onEnter={closeNow} />
       <NavLink href="/nosotros" label="Nosotros" active={isActive("/nosotros")} onEnter={closeNow} />
       <NavLink href="/blog" label="Blog" active={isActive("/blog")} onEnter={closeNow} />
       <NavLink href="/contacto" label="Contacto" active={isActive("/contacto")} onEnter={closeNow} />
@@ -336,15 +335,6 @@ function DesktopNav({ isActive }: { isActive: (href: string) => boolean }) {
             cards={NAV_FORMACION_CARDS}
             kicker="Formación"
             links={[todos, promos]}
-            onPick={closeNow}
-            cargar={cargar}
-          />
-          <PanelContent
-            id="servicios"
-            refCb={(el) => (contents.current.servicios = el)}
-            cards={NAV_SERVICIOS_CARDS}
-            kicker="Servicios"
-            links={[{ label: "Todos los servicios", href: "/servicios" }]}
             onPick={closeNow}
             cargar={cargar}
           />
