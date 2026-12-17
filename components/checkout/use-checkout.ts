@@ -16,7 +16,7 @@ import {
 } from "@/lib/cart";
 import { validateCart, checkout, simulatePayment, ApiError } from "@/lib/api";
 import { PAIS_INICIAL, telefonoCompleto, telefonoValido, type Pais } from "@/lib/paises";
-import { STRIPE_ENABLED } from "@/lib/pagos";
+import { MEDIOS_MANUALES, STRIPE_ENABLED, WESTERN_UNION_LABEL, WESTERN_UNION_PCT, enDolaresCon, esManual } from "@/lib/pagos";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -61,6 +61,7 @@ export function useCheckout() {
     const medio = new URLSearchParams(window.location.search).get("medio");
     if (medio === "STRIPE" && STRIPE_ENABLED) setMethod("STRIPE");
     else if (medio === "MERCADOPAGO") setMethod("MERCADOPAGO");
+    else if (medio && esManual(medio) && MEDIOS_MANUALES.includes(medio)) setMethod(medio);
     const cart = getCart();
     setItems(cart.items);
     setCoupon(cart.coupon);
@@ -114,6 +115,12 @@ export function useCheckout() {
   }, [validation]);
 
   const total = validation?.total ?? null;
+  // Western Union: 20 % sobre el subtotal en dólares, en lugar de la promoción de grupo (el servidor hace
+  // la misma cuenta). Los demás medios en dólares usan el total con la promoción.
+  const western = method === "WESTERNUNION" && validation?.subtotal_usd != null;
+  const subUsd = validation?.subtotal_usd != null ? parseFloat(validation.subtotal_usd) : NaN;
+  const descWu = Math.round(subUsd * WESTERN_UNION_PCT) / 100;
+  const totalUsdWu = Number.isFinite(subUsd) ? (Math.round(subUsd * 100) - Math.round(descWu * 100)) / 100 : null;
   const isFreeOrder = total != null && parseFloat(total) === 0;
   // Líneas donde hay que cargar participantes: las de más de una inscripción, o todas si quien
   // compra no participa. Con «Yo también participo», el participante 1 es quien compra.
@@ -197,7 +204,12 @@ export function useCheckout() {
         paymentMethod: isFreeOrder ? "MERCADOPAGO" : method,
       });
 
-      if (isFreeOrder) {
+      if (!isFreeOrder && esManual(method)) {
+        // Transferencia o Western Union (tanda 3): no hay pasarela. La orden ya está hecha y su
+        // página muestra los datos para pagar; el carrito se vacía acá.
+        clearCart();
+        router.push(`/orden/${order.order_public_id}`);
+      } else if (isFreeOrder) {
         // Las inscripciones sin costo no pasan por la pasarela.
         await simulatePayment({ order_public_id: order.order_public_id, outcome: "approved" });
         clearCart();
@@ -228,12 +240,18 @@ export function useCheckout() {
     validByKey,
     quitar,
     subtotal: validation?.subtotal ?? null,
-    discounts: validation?.discounts ?? [],
+    discounts: western
+      ? [{ promoId: "western-union", code: "WU", label: WESTERN_UNION_LABEL, amount: descWu }]
+      : validation?.discounts ?? [],
     total,
-    totalUsd: validation?.total_usd ?? null,
+    totalUsd: western ? totalUsdWu?.toFixed(2) ?? null : validation?.total_usd ?? null,
+    /** Total en dólares con la promoción de grupo (Stripe), para mostrarlo en las opciones. */
+    totalUsdGrupo: validation?.total_usd ?? null,
+    /** Total por Western Union, con el 20 %. */
+    totalUsdWu: totalUsdWu != null ? totalUsdWu.toFixed(2) : null,
     subtotalUsd: validation?.subtotal_usd ?? null,
-    // Con Stripe todo se muestra en dólares: el pase, el resumen y el total (KAN-42).
-    enDolares: method === "STRIPE" && validation?.total_usd != null,
+    // Con Stripe o Western Union todo se muestra en dólares: el pase, el resumen y el total.
+    enDolares: enDolaresCon(method) && validation?.total_usd != null,
     isFreeOrder,
     blocked: !validation || !validation.valid,
     units: items.reduce((acc, i) => acc + i.quantity, 0),

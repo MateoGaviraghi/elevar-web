@@ -27,14 +27,15 @@ import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib
 import { MODALIDAD } from "@/components/checkout/pase";
 import { MercadoPagoLogo } from "@/components/checkout/mercado-pago";
 import { StripeLogo } from "@/components/checkout/stripe";
-import { STRIPE_ENABLED } from "@/lib/pagos";
+import { STRIPE_ENABLED, esManual } from "@/lib/pagos";
 import { PaseImpreso, type DatosPase } from "./pase-impreso";
-import type { CartItem, Order, OrderItem, MedioDePago } from "@/types";
+import type { CartItem, InstruccionesDePago, Order, OrderItem, MedioDePago } from "@/types";
 
 const METODO: Record<MedioDePago, string> = {
   MERCADOPAGO: "Mercado Pago",
   STRIPE: "Stripe",
   TRANSFER: "Transferencia",
+  WESTERNUNION: "Western Union",
   // «con» pegado a ELEVAR (U+00A0): a 375 px la línea no termina en «con».
   MANUAL: "Pago coordinado con ELEVAR",
 };
@@ -101,7 +102,8 @@ export function OrderStatusClient({ publicId }: { publicId: string }) {
 
   // Pago en curso: el aviso de Mercado Pago puede llegar unos segundos después de la vuelta.
   // Se le vuelve a preguntar al servidor cada 5 segundos, hasta 2 minutos.
-  const pendiente = order?.status === "PENDING";
+  // Un pago manual (tanda 3) no se acredita solo: lo confirma ELEVAR, no hace falta preguntar.
+  const pendiente = order?.status === "PENDING" && !esManual(order.payment_method);
   useEffect(() => {
     if (!pendiente) return;
     let vueltas = 0;
@@ -176,6 +178,8 @@ function Confirmada({ order }: { order: Order }) {
   // Devuelta (2026-11-25, Mateo: «Sí, armalo»): cobrada y devuelta entera por Mercado Pago o Stripe.
   // El pase lleva el sello «Devuelto»; sin agenda ni pasos de acceso.
   const devuelta = pagada && !!order.refunded_at;
+  // Transferencia o Western Union sin pagar todavía (tanda 3): los datos para pagar.
+  const esperando = order.status === "PENDING" && esManual(order.payment_method);
   const medio = order.payment_method === "STRIPE" ? "Stripe" : "Mercado Pago";
   const [rearmando, setRearmando] = useState<MedioDePago | null>(null);
   const first = order.items[0];
@@ -227,7 +231,7 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
     orden,
     pago,
     total,
-    sello: devuelta ? "Devuelto" : pagada ? "Pagado" : fallida ? "Sin cobrar" : "Pendiente",
+    sello: devuelta ? "Devuelto" : pagada ? "Pagado" : fallida ? "Sin cobrar" : esperando ? "Por pagar" : "Pendiente",
     selloTono: devuelta ? "void" : pagada ? "ok" : fallida ? "void" : "wait",
   };
 
@@ -277,6 +281,8 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
     ? "La orden se canceló y no se cobró nada. Si fue un error, la podés pagar de nuevo."
     : fallida
       ? `${order.payment_method === "STRIPE" ? "Stripe" : "Mercado Pago"} no aprobó la tarjeta. Podés pagar de nuevo con otra tarjeta u otro medio.`
+      : esperando
+      ? `Para confirmar tu lugar, pagá ${total} por ${METODO[order.payment_method]} con estos datos y mandanos el comprobante.`
       : order.payment_method === "STRIPE"
       ? "Todavía no se completó el pago con Stripe. Si lo cancelaste, podés volver a intentarlo desde el carrito."
       : "Mercado Pago todavía no acreditó el pago. Si pagaste en efectivo, puede tardar hasta 48 h.";
@@ -336,7 +342,7 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
             <span className={`h-2 w-2 rounded-full ${devuelta ? "bg-neutral-400" : pagada ? "bg-emerald-400" : fallida ? "bg-red-400" : "bg-amber-400"}`} aria-hidden />
             <span>
               <span className="whitespace-nowrap">Orden #{orden} ·</span>{" "}
-              <span className="whitespace-nowrap">{devuelta ? "Pago devuelto" : pagada ? (gratis ? "Inscripción confirmada" : "Pago aprobado") : fallida ? "Pago no aprobado" : "Pago pendiente"}</span>
+              <span className="whitespace-nowrap">{devuelta ? "Pago devuelto" : pagada ? (gratis ? "Inscripción confirmada" : "Pago aprobado") : fallida ? "Pago no aprobado" : esperando ? "Esperando tu pago" : "Pago pendiente"}</span>
             </span>
           </p>
           <h1 className="mt-5 font-display font-semibold leading-[1.02] tracking-tight">
@@ -373,7 +379,13 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
             <PaseImpreso d={datos} />
           </div>
 
-          {fallida ? (
+          {esperando && order.instrucciones ? (
+            <DatosParaPagar ins={order.instrucciones} total={total} medio={METODO[order.payment_method]} />
+          ) : esperando ? (
+            <p className="im-paso mt-12 border-t border-neutral-0/15 pt-6 text-[15px] text-neutral-0/75 lg:mt-14">
+              {pegar("No pudimos cargar los datos para pagar. Te los mandamos por mail; si no te llegaron, escribinos por WhatsApp.")}
+            </p>
+          ) : fallida ? (
             <ul className="mt-12 border-t border-neutral-0/15 lg:mt-14">
               {reintentos.map((r) => (
                 <li key={r.id} className="im-paso border-b border-neutral-0/15">
@@ -490,6 +502,65 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
         </div>
       </Container>
     </section>
+  );
+}
+
+/** Datos de la cuenta de ELEVAR para un pago manual, cada uno con su botón de copiar, y los pasos. */
+function DatosParaPagar({ ins, total, medio }: { ins: InstruccionesDePago; total: string; medio: string }) {
+  const filas = [{ label: "Monto", value: total }, ...ins.datos, { label: "Referencia", value: ins.referencia }];
+  return (
+    <div className="mt-12 lg:mt-14">
+      <p className="im-paso text-[13px] font-semibold uppercase tracking-[0.18em] text-neutral-0/70">{pegar(`Datos para pagar por ${medio}`)}</p>
+      <dl className="im-paso mt-4 border-t border-neutral-0/15">
+        {filas.map((f) => (
+          <div key={f.label} className="grid grid-cols-[minmax(0,6.25rem)_minmax(0,1fr)_auto] items-center gap-3 border-b border-neutral-0/15 py-3.5 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
+            <dt className="text-sm text-neutral-0/65 [text-wrap:balance]">{pegar(f.label)}</dt>
+            {/* El valor se copia tal cual; en pantalla, las palabras cortas pegadas y las líneas parejas. */}
+            <dd className="min-w-0 break-words font-semibold tabular-nums [text-wrap:balance]">{pegar(f.value)}</dd>
+            <Copiar texto={f.label === "Monto" ? f.value.replace(/[^\d,.]/g, "") : f.value} nombre={f.label} />
+          </div>
+        ))}
+      </dl>
+      <ol className="mt-8 space-y-3 text-[15px] text-neutral-0/75">
+        <li className="im-paso flex gap-4">
+          <span aria-hidden className="font-display text-sm font-semibold tabular-nums text-brand-400">01</span>
+          <span>{pegar("Pagá con estos datos. Poné la referencia en el concepto o el mensaje.")}</span>
+        </li>
+        <li className="im-paso flex gap-4">
+          <span aria-hidden className="font-display text-sm font-semibold tabular-nums text-brand-400">02</span>
+          <span>
+            {pegar("Mandanos el comprobante a")}{" "}
+            <a href={`mailto:${ins.comprobante_a}?subject=${encodeURIComponent(`Comprobante ${ins.referencia}`)}`} className="whitespace-nowrap font-semibold text-neutral-0 underline underline-offset-4 transition-colors hover:text-brand-500">
+              {ins.comprobante_a}
+            </a>
+            .
+          </span>
+        </li>
+        <li className="im-paso flex gap-4">
+          <span aria-hidden className="font-display text-sm font-semibold tabular-nums text-brand-400">03</span>
+          <span>{pegar("Cuando lo acreditamos, te confirmamos por mail y te damos de alta en el aula virtual.")}</span>
+        </li>
+      </ol>
+    </div>
+  );
+}
+
+function Copiar({ texto, nombre }: { texto: string; nombre: string }) {
+  const [hecho, setHecho] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard?.writeText(texto).then(() => {
+          setHecho(true);
+          window.setTimeout(() => setHecho(false), 1600);
+        });
+      }}
+      aria-label={`Copiar ${nombre}`}
+      className="inline-flex h-10 min-w-[4.5rem] items-center justify-center border border-neutral-0/25 px-3 text-xs font-semibold text-neutral-0 transition-colors hover:border-neutral-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500"
+    >
+      <span aria-live="polite">{hecho ? "Copiado" : "Copiar"}</span>
+    </button>
   );
 }
 
