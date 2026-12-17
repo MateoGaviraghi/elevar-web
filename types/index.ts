@@ -12,7 +12,8 @@ export type OrderStatus =
 /** Medios de pago contemplados en el alcance (PayPal queda sujeto a definición). */
 /** Medios de pago del sitio: Mercado Pago (pesos) y Stripe (dólares, desde el exterior; KAN-42). */
 /** MANUAL: venta cobrada fuera del sitio y cargada desde el panel (2026-11-27); el sitio solo la muestra. */
-export type MedioDePago = "MERCADOPAGO" | "STRIPE" | "TRANSFER" | "MANUAL";
+/** TRANSFER y WESTERNUNION (tanda 3, 2026-12-17): pagos manuales, la orden espera el comprobante. */
+export type MedioDePago = "MERCADOPAGO" | "STRIPE" | "TRANSFER" | "WESTERNUNION" | "MANUAL";
 /** Nombre viejo, con PayPal: solo lo usa components/admin/order-status.ts (de Justo, sin uso en el
  *  sitio). Se borra cuando él actualice ese archivo; el sitio usa MedioDePago. */
 export type PaymentMethod = "MERCADOPAGO" | "PAYPAL" | "TRANSFER";
@@ -256,7 +257,18 @@ export interface Order {
   paid_at: string | null;
   /** Devolución total avisada por Mercado Pago o Stripe (2026-11-25); el estado sigue PAID. */
   refunded_at?: string | null;
+  /** Pago manual pendiente (tanda 3): los datos de la cuenta de ELEVAR. Solo los da el backend. */
+  instrucciones?: InstruccionesDePago | null;
   items: OrderItem[];
+}
+
+export interface InstruccionesDePago {
+  medio: MedioDePago;
+  datos: { label: string; value: string }[];
+  /** «Orden #XXXXXXXX»: lo que conviene poner como concepto o referencia del pago. */
+  referencia: string;
+  /** Adónde se manda el comprobante (info@). */
+  comprobante_a: string;
 }
 
 // ── Contactos / leads / webinars ──────────────────────────────────────────────

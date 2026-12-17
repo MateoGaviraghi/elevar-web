@@ -370,7 +370,7 @@ export async function checkout(payload: CheckoutPayload): Promise<CheckoutResult
         quantity: i.quantity,
         attendees: normalizeAttendees(i.attendees, i.quantity) ?? [],
       })),
-      payment_method: payload.paymentMethod === "STRIPE" ? "STRIPE" : "MERCADOPAGO",
+      payment_method: payload.paymentMethod,
     });
     // Copia en el navegador del comprador: guarda lo que la API pública no devuelve
     // (CUIT, empresa, participantes) para mostrarlo en el pase de su orden.
@@ -384,7 +384,8 @@ export async function checkout(payload: CheckoutPayload): Promise<CheckoutResult
       buyer_cuit: payload.buyer.needsInvoice ? payload.buyer.cuit || undefined : undefined,
       subtotal: data.subtotal,
       discount_total: data.discount_total,
-      discounts: pricing.discounts,
+      // En dólares el descuento del navegador está en pesos: la página de la orden usa el del servidor.
+      discounts: data.currency === "USD" ? undefined : pricing.discounts,
       coupon_code: null,
       total: data.total,
       currency: data.currency,
@@ -583,6 +584,7 @@ interface OrdenDelServidor {
   created_at: string;
   paid_at: string | null;
   refunded_at?: string | null;
+  instrucciones?: Order["instrucciones"];
   items: {
     course_id: number;
     code: string;
@@ -643,6 +645,7 @@ export async function getOrder(publicId: string): Promise<Order> {
         created_at: s.created_at,
         paid_at: s.paid_at,
         refunded_at: s.refunded_at ?? null,
+        instrucciones: s.instrucciones ?? null,
         items,
       };
       if (local) saveOrder(order);

@@ -22,6 +22,7 @@ const METODO: Record<Order["payment_method"], string> = {
   MERCADOPAGO: "Mercado Pago",
   STRIPE: "Stripe",
   TRANSFER: "Transferencia bancaria",
+  WESTERNUNION: "Western Union",
   MANUAL: "Pago coordinado con ELEVAR",
 };
 

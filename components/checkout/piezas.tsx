@@ -15,6 +15,7 @@ import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { MercadoPagoLogo, CardBrands, MP_BLUE, MP_BLUE_DARK } from "./mercado-pago";
 import { StripeLogo, STRIPE_ACCENT, STRIPE_ACCENT_DARK } from "./stripe";
 import { lineKey, STRIPE_ENABLED, type Checkout } from "./use-checkout";
+import { MEDIOS_MANUALES, esManual, type MedioManual } from "@/lib/pagos";
 import { Casilla } from "@/components/legal/casilla";
 import { fechaEnPantalla } from "@/lib/encuentros";
 
@@ -213,6 +214,22 @@ export function Participantes({ co, tono = "claro" }: { co: Checkout; tono?: Ton
 
 /* ───────────── pago ───────────── */
 
+/** Pagos manuales (tanda 3): sin logos de marca; el nombre a la vista y un ícono propio. */
+const MANUAL: Record<MedioManual, { titulo: string; texto: string; corto: string; dolares: boolean }> = {
+  TRANSFER: {
+    titulo: "Transferencia bancaria",
+    texto: "Desde Argentina, en pesos. Te damos el CBU y el alias al confirmar.",
+    corto: "En pesos. CBU y alias al confirmar.",
+    dolares: false,
+  },
+  WESTERNUNION: {
+    titulo: "Western Union",
+    texto: "Desde otro país, en dólares, con 20 % de descuento. Te damos los datos al confirmar.",
+    corto: "En dólares, 20 % menos.",
+    dolares: true,
+  },
+};
+
 /** Medios de pago, transferencia por WhatsApp, errores y el botón de pagar. */
 export function Pago({ co, tono = "claro", onPay, compacto = false }: { co: Checkout; tono?: Tono; onPay?: () => void; compacto?: boolean }) {
   const dark = tono === "oscuro";
@@ -221,7 +238,26 @@ export function Pago({ co, tono = "claro", onPay, compacto = false }: { co: Chec
   const linkLegal = `whitespace-nowrap font-semibold underline underline-offset-2 transition-colors ${dark ? "text-neutral-0 hover:text-brand-300" : "text-ink-900 hover:text-brand-600"}`;
   // Compacto: las dos opciones lado a lado, para que todo entre en una pantalla.
   // Stripe necesita el precio en dólares de todos los cursos del carrito (co.totalUsd).
-  const stripeSinPrecio = co.totalUsd == null;
+  const stripeSinPrecio = co.totalUsdGrupo == null;
+  const manuales = MEDIOS_MANUALES.filter((m) => !MANUAL[m].dolares || !stripeSinPrecio);
+  const opcionManual = (m: MedioManual) => (
+    <PaymentOption
+      key={m}
+      tono={tono}
+      compacto={compacto}
+      selected={co.method === m}
+      onSelect={() => co.setMethod(m)}
+      logo={<IconoManual medio={m} dark={dark} />}
+      title={MANUAL[m].titulo}
+      subtitle={compacto ? MANUAL[m].corto : MANUAL[m].texto}
+      amount={
+        m === "TRANSFER"
+          ? co.total != null ? formatARS(co.total) : "…"
+          : co.totalUsdWu != null ? formatUSD(co.totalUsdWu) : "…"
+      }
+      accent="#E94E1B"
+    />
+  );
   return (
     <div>
       {co.isFreeOrder ? (
@@ -245,6 +281,7 @@ export function Pago({ co, tono = "claro", onPay, compacto = false }: { co: Chec
             >
               {!compacto && <CardBrands className="mt-2.5" />}
             </PaymentOption>
+            {manuales.includes("TRANSFER") && opcionManual("TRANSFER")}
             {STRIPE_ENABLED && !stripeSinPrecio && (
               <PaymentOption
                 tono={tono}
@@ -255,13 +292,20 @@ export function Pago({ co, tono = "claro", onPay, compacto = false }: { co: Chec
                 title="Stripe"
                 ocultarTitulo
                 subtitle={compacto ? "Desde otro país, con tarjeta, en dólares." : "Desde otro país, con tarjeta de crédito o débito, en dólares."}
-                amount={co.totalUsd != null ? formatUSD(co.totalUsd) : "…"}
+                amount={co.totalUsdGrupo != null ? formatUSD(co.totalUsdGrupo) : "…"}
                 accent={STRIPE_ACCENT}
               >
                 {!compacto && <CardBrands className="mt-2.5" brands={["VISA", "Mastercard", "Amex"]} />}
               </PaymentOption>
             )}
+            {manuales.filter((m) => m !== "TRANSFER").map(opcionManual)}
           </div>
+          {esManual(co.method) && (
+            <p className={`${compacto ? "mt-3" : "mt-4"} text-sm leading-relaxed ${dark ? "text-neutral-0/70" : "text-neutral-700"}`}>
+              {pegar("Al confirmar, la orden queda hecha y te mostramos los datos para pagar. Mandás el comprobante a info@elevar.com.ar y tu lugar queda confirmado cuando acreditamos el pago.")}
+            </p>
+          )}
+          {!manuales.includes("TRANSFER") && (
           <p className={`${compacto ? "mt-3" : "mt-4"} text-sm ${dark ? "text-neutral-0/65" : "text-neutral-700"}`}>
             ¿Transferencia o factura a empresa?{" "}
             <a
@@ -275,6 +319,7 @@ export function Pago({ co, tono = "claro", onPay, compacto = false }: { co: Chec
               Coordinalo por WhatsApp
             </a>
           </p>
+          )}
         </>
       )}
 
@@ -403,6 +448,13 @@ function PayButton({
     return (
       <button type="button" onClick={onClick} disabled={disabled} className={`${base} bg-brand-600 text-neutral-0 hover:bg-brand-700`}>
         {processing ? <><Spinner /> Procesando…</> : "Confirmar inscripción"}
+      </button>
+    );
+  }
+  if (esManual(method)) {
+    return (
+      <button type="button" onClick={onClick} disabled={disabled} className={`${base} bg-brand-600 text-neutral-0 hover:bg-brand-700`}>
+        {processing ? <><Spinner /> Generando la orden…</> : "Confirmar y ver los datos para pagar"}
       </button>
     );
   }
@@ -693,3 +745,20 @@ export const Anillos = ({ className = "" }: { className?: string }) => (
     <circle cx="50" cy="50" r="18" stroke="currentColor" strokeWidth="1" />
   </svg>
 );
+
+/** Íconos propios de los pagos manuales: banco (transferencia) y globo (Western Union). */
+function IconoManual({ medio, dark }: { medio: MedioManual; dark: boolean }) {
+  const cls = `h-6 w-6 ${dark ? "text-neutral-0/80" : "text-ink-900"}`;
+  if (medio === "TRANSFER")
+    return (
+      <svg viewBox="0 0 24 24" className={cls} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+        <path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 24 24" className={cls} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5Z" />
+    </svg>
+  );
+}

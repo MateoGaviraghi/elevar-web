@@ -10,7 +10,11 @@
 // Lo que falta se le pidió a Laura en su doc de Drive («Preguntas para Laura»).
 
 import { CONTACT } from "@/lib/contact";
-import { STRIPE_ENABLED } from "@/lib/pagos";
+import { MEDIOS_MANUALES, STRIPE_ENABLED } from "@/lib/pagos";
+
+// Tanda 3 (2026-12-17): el día que se activen los pagos manuales en producción, actualizar la fecha de
+// vigencia de estos textos.
+const MANUALES = MEDIOS_MANUALES.length > 0;
 
 /** Quién es el responsable de los datos y quién vende (Ley 25.326 art. 6; Res. AAIP 14/2018 art. 2). */
 export const RESPONSABLE = {
@@ -197,8 +201,13 @@ export const TERMINOS: Seccion[] = [
       {
         lista: [
           "Desde Argentina: Mercado Pago (tarjeta de crédito o débito, efectivo o dinero en cuenta, con las cuotas que ofrezca Mercado Pago) o transferencia bancaria.",
-          "Desde otros países: transferencia bancaria o Western Union.",
-          "La transferencia, el pago por Western Union y la factura a nombre de una empresa se coordinan por WhatsApp.",
+          // Con los pagos manuales apagados el texto queda como estaba publicado (no cambia la vigencia).
+          MANUALES
+            ? `Desde otros países: ${STRIPE_ENABLED ? "tarjeta en dólares con Stripe, " : ""}transferencia bancaria o Western Union.`
+            : "Desde otros países: transferencia bancaria o Western Union.",
+          MANUALES
+            ? "Con transferencia o Western Union, la orden queda hecha y te mostramos los datos para pagar. Tu lugar se confirma cuando nos mandás el comprobante a info@elevar.com.ar y acreditamos el pago."
+            : "La transferencia, el pago por Western Union y la factura a nombre de una empresa se coordinan por WhatsApp.",
         ],
       },
     ],
