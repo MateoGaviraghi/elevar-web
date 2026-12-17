@@ -33,8 +33,10 @@ export interface Servicio {
 const P = "/assets/servicios/";
 
 /** Ninguna palabra sola en la última línea: sinViuda() en cada texto, salvo el nombre
- * corto (filas grandes que tienen que poder partir en el celular) y las rutas. */
-const NO_TOCAR = new Set(["id", "nombre", "pictogram", "foto", "img", "href", "kind"]);
+ * corto (filas grandes que tienen que poder partir en el celular), los títulos de los puntos
+ * (`t`: van en columnas angostas, y «Implementaciones dinámicas» o «Ensayos farmacéuticos»
+ * pegados no entraban y se salían de la celda; los cuida text-wrap: pretty) y las rutas. */
+const NO_TOCAR = new Set(["id", "nombre", "t", "pictogram", "foto", "img", "href", "kind"]);
 function sinViudas<T>(d: T): T {
   if (typeof d === "string") return sinViuda(d) as T;
   if (Array.isArray(d)) return d.map(sinViudas) as T;

@@ -60,7 +60,7 @@ export function revisar([enlace, solo]) {
         rg.setEnd(n, m.index + m[0].length);
         const rects = rg.getClientRects();
         if (!rects.length) continue;
-        palabras.push({ w: m[0], top: Math.round(rects[0].top), right: rects[rects.length - 1].right, sep: n.data[m.index + m[0].length] });
+        palabras.push({ w: m[0], top: Math.round(rects[0].top), left: rects[0].left, right: rects[rects.length - 1].right, sep: n.data[m.index + m[0].length] });
       }
     }
     if (palabras.length < 2) continue;
@@ -82,7 +82,19 @@ export function revisar([enlace, solo]) {
     // 2. palabra sola abajo (si no es un renglón armado a propósito)
     // Solo en textos de 3 palabras o más (la misma regla que scripts/saltos-de-linea.mjs del repo):
     // un título de dos palabras que no entra en el renglón no tiene otra forma de cortar.
-    if (!bloques && palabras.length > 2 && lineas[lineas.length - 1].w.length === 1) out.push(`palabra sola: ${id}`);
+    // Solo si se puede arreglar: el último grupo del renglón de arriba (palabras pegadas con espacio
+    // duro) baja y entra junto con la palabra sola. Si no entra («Calibraciones / en diferentes /
+    // magnitudes» en una celda angosta), cada renglón ya tiene un solo grupo y no hay otro corte (2026-12-17).
+    if (!bloques && palabras.length > 2 && lineas[lineas.length - 1].w.length === 1) {
+      const sola = lineas[lineas.length - 1].w[0];
+      const arriba = lineas[lineas.length - 2].w;
+      let i = arriba.length - 1;
+      while (i > 0 && arriba[i - 1].sep === "\u00a0") i--;
+      const ancho = el.getBoundingClientRect().width - parseFloat(getComputedStyle(el).paddingLeft) - parseFloat(getComputedStyle(el).paddingRight);
+      const espacio = parseFloat(getComputedStyle(el).fontSize) * 0.3;
+      const juntos = arriba[arriba.length - 1].right - arriba[i].left + espacio + (sola.right - sola.left);
+      if (i > 0 && juntos <= ancho + 1) out.push(`palabra sola: ${id}`);
+    }
     // 3. línea que termina en palabra de enlace (pegada con espacio duro no cuenta)
     for (const l of lineas.slice(0, -1)) {
       const fin = l.w[l.w.length - 1].w.toLowerCase().replace(/[«“¿¡(]/g, "");
@@ -95,9 +107,16 @@ export function revisar([enlace, solo]) {
     el.parentElement.appendChild(clon);
     const ancho = clon.getBoundingClientRect().width;
     clon.remove();
-    const cont = el.parentElement.getBoundingClientRect().width;
-    const ps = getComputedStyle(el.parentElement);
+    // En una grilla, el lugar es la columna del elemento, no la grilla entera (antes marcaba
+    // «corta con lugar» títulos que llenaban su columna, 2026-12-17).
+    // La columna se mide con el elemento sin su tope de ancho (un max-width que corta sigue contando).
+    const enGrilla = getComputedStyle(el.parentElement).display.includes("grid");
+    const tope = el.style.maxWidth;
+    if (enGrilla) el.style.maxWidth = "none";
+    const cont = (enGrilla ? el : el.parentElement).getBoundingClientRect().width;
+    const ps = getComputedStyle(enGrilla ? el : el.parentElement);
     const libre = cont - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight) - parseFloat(ps.borderLeftWidth) - parseFloat(ps.borderRightWidth); // el borde también ocupa
+    if (enGrilla) el.style.maxWidth = tope;
     if (ancho <= libre - 1 && getComputedStyle(el.parentElement).display !== "flex") out.push(`corta con lugar (${Math.round(ancho)} de ${Math.round(libre)} px): ${id}`);
   }
   return out;

@@ -221,7 +221,7 @@ function Banda({ s, i }: { s: Servicio; i: number }) {
                           <Check className="h-4 w-4" />
                         </span>
                       )}
-                      <span className={`flex-1 text-[15px] font-medium leading-snug transition-colors duration-500 group-hover:text-neutral-0 ${oscura ? "text-neutral-100" : "text-ink-900"}`}>{p.t}</span>
+                      <span className={`flex-1 text-[15px] font-medium leading-snug [text-wrap:balance] transition-colors duration-500 group-hover:text-neutral-0 ${oscura ? "text-neutral-100" : "text-ink-900"}`}>{p.t}</span>
                     </span>
                   </Link>
                 </li>
@@ -408,7 +408,7 @@ function Bloque({ inc }: { inc: BloqueInc }) {
                       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-neutral-0">
                         <img src={p.img} alt="" aria-hidden className="h-10 w-10 object-contain" />
                       </span>
-                      <span className="text-[15px] font-medium leading-snug text-neutral-100">{p.t}</span>
+                      <span className="text-[15px] font-medium leading-snug text-neutral-100 [text-wrap:balance]">{p.t}</span>
                     </div>
                   </li>
                 ))}
@@ -433,7 +433,7 @@ function Bloque({ inc }: { inc: BloqueInc }) {
                   <span aria-hidden className="bi-line absolute inset-x-0 top-0 z-10 h-px origin-left bg-neutral-0/15" />
                   <div tabIndex={0} className="group relative isolate overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-brand-500">
                     <span aria-hidden className={`absolute inset-0 -z-10 origin-bottom scale-y-0 bg-brand-500 transition-transform duration-[800ms] ${EXPO} group-hover:scale-y-100 group-focus-visible:scale-y-100`} />
-                    <div className={`bi-row grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-3 px-1 py-7 md:gap-x-8 md:px-4 md:py-9 ${p.d ? "md:grid-cols-[3rem_4.5rem_minmax(0,1fr)_minmax(0,1.3fr)]" : "md:grid-cols-[3rem_4.5rem_minmax(0,1fr)]"}`}>
+                    <div className={`bi-row grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-3 px-1 py-7 md:gap-x-8 md:px-4 md:py-9 ${p.d ? "md:grid-cols-[3rem_4.5rem_minmax(0,1fr)] lg:grid-cols-[3rem_4.5rem_minmax(0,1fr)_minmax(0,1.3fr)]" : "md:grid-cols-[3rem_4.5rem_minmax(0,1fr)]"}`}>
                       <span className="hidden font-display text-sm font-semibold tabular-nums text-brand-500 transition-colors duration-500 group-hover:text-ink-900 md:block">{num(i)}</span>
                       {p.img ? (
                         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-neutral-0 md:h-16 md:w-16">
@@ -444,8 +444,8 @@ function Bloque({ inc }: { inc: BloqueInc }) {
                           <Check className="h-5 w-5" />
                         </span>
                       )}
-                      <h3 className={`font-display font-semibold tracking-tight text-neutral-0 ${p.d ? "text-[19px] leading-snug md:text-2xl" : "text-[17px] leading-snug md:text-xl"}`}>{p.t}</h3>
-                      {p.d && <p className="col-span-2 leading-relaxed text-neutral-300 transition-colors duration-500 group-hover:text-ink-900 md:col-span-1">{p.d}</p>}
+                      <h3 className={`font-display font-semibold tracking-tight text-neutral-0 [text-wrap:balance] ${p.d ? "text-[19px] leading-snug md:text-2xl" : "text-[17px] leading-snug md:text-xl"}`}>{p.t}</h3>
+                      {p.d && <p className="col-span-2 leading-relaxed text-neutral-300 transition-colors duration-500 group-hover:text-ink-900 md:col-span-1 md:col-start-3 lg:col-start-auto">{p.d}</p>}
                     </div>
                   </div>
                 </li>

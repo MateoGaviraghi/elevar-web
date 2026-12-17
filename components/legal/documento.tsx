@@ -20,7 +20,8 @@ export function Rico({ texto }: { texto: string }) {
     if (i > ultimo) partes.push(pegar(texto.slice(ultimo, i)));
     if (m[1] !== undefined) {
       const href = m[2];
-      const clase = "font-semibold text-ink-900 underline decoration-brand-500 underline-offset-4 transition-colors hover:text-brand-600";
+      // Un link corto («Botón de arrepentimiento») no se parte al final del renglón: baja entero.
+      const clase = `${m[1].length <= 28 ? "whitespace-nowrap " : ""}font-semibold text-ink-900 underline decoration-brand-500 underline-offset-4 transition-colors hover:text-brand-600`;
       partes.push(
         href.startsWith("/") ? (
           <Link key={i} href={href} className={clase}>{pegar(m[1])}</Link>
