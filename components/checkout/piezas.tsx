@@ -110,7 +110,9 @@ export function BoxField({
   inputMode,
   placeholder,
   enterKeyHint,
+  hint,
 }: {
+  hint?: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -146,7 +148,11 @@ export function BoxField({
           </span>
         )}
       </span>
-      {error && <span className="mt-1 block text-xs font-medium text-red-600">{error}</span>}
+      {error ? (
+        <span className="mt-1 block text-xs font-medium text-red-600">{error}</span>
+      ) : (
+        hint && <span className="mt-1.5 block text-xs leading-snug text-neutral-700">{pegar(hint)}</span>
+      )}
     </label>
   );
 }
@@ -160,21 +166,30 @@ export function Participantes({ co, tono = "claro" }: { co: Checkout; tono?: Ton
       {co.multiLines.map((item) => {
         const key = lineKey(item.courseId, item.sessionId);
         const list = co.attendees[key] ?? [];
+        const yo = `${co.buyer.firstName} ${co.buyer.lastName}`.trim();
         return (
           <div key={key}>
             <p className={`text-sm font-semibold leading-snug ${dark ? "text-neutral-0" : "text-ink-900"}`}>{sinViuda(item.titleSnapshot)}</p>
             <p className={`mt-0.5 text-xs ${dark ? "text-neutral-0/55" : "text-neutral-700"}`}>
-              {item.quantity} inscripciones{item.sessionLabel ? ` · ${fechaEnPantalla(item.sessionLabel)}` : ""}
+              {item.quantity} {item.quantity === 1 ? "inscripción" : "inscripciones"}{item.sessionLabel ? ` · ${fechaEnPantalla(item.sessionLabel)}` : ""}
             </p>
             <div className="mt-2 space-y-4">
-              {list.map((a, i) => (
+              {list.map((a, i) =>
+                i < co.desde ? (
+                  // «Yo también participo»: el participante 1 es quien compra, con sus datos de arriba.
+                  <p key={i} className={`border-b pb-2 pt-1 text-[15px] ${dark ? "border-neutral-0/20 text-neutral-0/80" : "border-neutral-200 text-neutral-700"}`}>
+                    <span className={`font-semibold ${dark ? "text-neutral-0" : "text-ink-900"}`}>Participante {i + 1}: vos</span>
+                    {yo || co.buyer.email ? <span className="block text-sm">{[yo, co.buyer.email.trim()].filter(Boolean).join(" · ")}</span> : null}
+                  </p>
+                ) : (
                 <div key={i} className="grid gap-x-6 gap-y-4 sm:grid-cols-[1fr_1.2fr]">
                   <LineField
                     tono={tono}
                     value={a.name}
                     onChange={(v) => co.updateAttendee(key, i, { name: v })}
-                    placeholder={`Participante ${i + 1}: nombre`}
-                    ariaLabel={`Participante ${i + 1}: nombre`}
+                    placeholder={`Participante ${i + 1}: nombre y apellido`}
+                    ariaLabel={`Participante ${i + 1}: nombre y apellido`}
+                    error={co.errors[`attn-${key}-${i}`]}
                   />
                   <LineField
                     tono={tono}
@@ -186,7 +201,8 @@ export function Participantes({ co, tono = "claro" }: { co: Checkout; tono?: Ton
                     error={co.errors[`att-${key}-${i}`]}
                   />
                 </div>
-              ))}
+                )
+              )}
             </div>
           </div>
         );
@@ -397,7 +413,9 @@ function PayButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`${base} text-neutral-0`}
+      // Mercado Pago (opción A de Mateo, 2026-12-17): el celeste de la marca con texto en tinta,
+      // contraste 5,61 (hover 4,65); el blanco sobre #009ee3 daba 3,00.
+      className={`${base} ${stripe ? "text-neutral-0" : "text-ink-900"}`}
       style={{ background: bg }}
       onMouseEnter={(ev) => (ev.currentTarget.style.background = hover)}
       onMouseLeave={(ev) => (ev.currentTarget.style.background = bg)}

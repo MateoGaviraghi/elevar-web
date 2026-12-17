@@ -304,7 +304,9 @@ export interface CheckoutPayload {
     name: string;
     phone?: string;
     company?: string;
-    dni?: string;
+    /** «Necesito factura» (revisión 2.0); el CUIT es opcional. El DNI ya no se pide. */
+    needsInvoice?: boolean;
+    cuit?: string;
   };
   items: CartItem[];
   couponCode?: string | null;
@@ -358,8 +360,9 @@ export async function checkout(payload: CheckoutPayload): Promise<CheckoutResult
         email: payload.buyer.email,
         name: payload.buyer.name,
         phone: payload.buyer.phone ?? "",
-        dni: payload.buyer.dni ?? "",
         company: payload.buyer.company ?? "",
+        needs_invoice: Boolean(payload.buyer.needsInvoice),
+        cuit: payload.buyer.needsInvoice ? payload.buyer.cuit ?? "" : "",
       },
       items: payload.items.map((i) => ({
         course_id: i.courseId,
@@ -370,7 +373,7 @@ export async function checkout(payload: CheckoutPayload): Promise<CheckoutResult
       payment_method: payload.paymentMethod === "STRIPE" ? "STRIPE" : "MERCADOPAGO",
     });
     // Copia en el navegador del comprador: guarda lo que la API pública no devuelve
-    // (DNI, empresa, participantes) para mostrarlo en el pase de su orden.
+    // (CUIT, empresa, participantes) para mostrarlo en el pase de su orden.
     saveOrder({
       public_id: data.order_public_id,
       status: "PENDING",
@@ -378,7 +381,7 @@ export async function checkout(payload: CheckoutPayload): Promise<CheckoutResult
       buyer_name: payload.buyer.name,
       buyer_phone: payload.buyer.phone,
       buyer_company: payload.buyer.company,
-      buyer_dni: payload.buyer.dni,
+      buyer_cuit: payload.buyer.needsInvoice ? payload.buyer.cuit || undefined : undefined,
       subtotal: data.subtotal,
       discount_total: data.discount_total,
       discounts: pricing.discounts,
@@ -413,7 +416,7 @@ export async function checkout(payload: CheckoutPayload): Promise<CheckoutResult
     buyer_name: payload.buyer.name,
     buyer_phone: payload.buyer.phone,
     buyer_company: payload.buyer.company,
-    buyer_dni: payload.buyer.dni,
+    buyer_cuit: payload.buyer.needsInvoice ? payload.buyer.cuit || undefined : undefined,
     subtotal: money(pricing.subtotal),
     discount_total: money(pricing.discountTotal),
     discounts: pricing.discounts,

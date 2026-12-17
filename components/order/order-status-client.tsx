@@ -188,7 +188,8 @@ function Confirmada({ order }: { order: Order }) {
 
   const filas: DatosPase["filas"] = [
     { label: "Participante", value: order.buyer_name },
-    ...(order.buyer_dni ? [{ label: "DNI", value: order.buyer_dni }] : []),
+    // Órdenes nuevas: CUIT si pidió factura; las viejas siguen mostrando su DNI.
+    ...(order.buyer_cuit ? [{ label: "CUIT", value: order.buyer_cuit }] : order.buyer_dni ? [{ label: "DNI", value: order.buyer_dni }] : []),
     ...(order.buyer_company ? [{ label: "Empresa", value: order.buyer_company }] : []),
     { label: "Correo", value: order.buyer_email, ancho: true },
     ...(first.starts_at && first.ends_at && variosEncuentros({ starts_at: first.starts_at, ends_at: first.ends_at, meetings: first.meetings })

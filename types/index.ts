@@ -241,6 +241,8 @@ export interface Order {
   buyer_company?: string;
   /** DNI o documento del comprador (obligatorio desde 2026-11-11). */
   buyer_dni?: string;
+  /** CUIT para la factura (revisión 2.0): solo si pidió factura y lo cargó. Reemplaza al DNI. */
+  buyer_cuit?: string;
   subtotal: string;
   discount_total: string;
   discounts?: DiscountLine[];

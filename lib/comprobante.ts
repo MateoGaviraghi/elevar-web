@@ -138,7 +138,7 @@ export function armarComprobante(order: Order, origen: string): Comprobante {
     emitido: fechaCorta(order.paid_at ?? order.created_at),
     comprador: [
       { etiqueta: "Nombre", valor: order.buyer_name },
-      ...(order.buyer_dni ? [{ etiqueta: "DNI", valor: order.buyer_dni }] : []),
+      ...(order.buyer_cuit ? [{ etiqueta: "CUIT", valor: order.buyer_cuit }] : order.buyer_dni ? [{ etiqueta: "DNI", valor: order.buyer_dni }] : []),
       ...(order.buyer_company ? [{ etiqueta: "Empresa", valor: order.buyer_company }] : []),
       { etiqueta: "Correo", valor: order.buyer_email },
       ...(order.buyer_phone ? [{ etiqueta: "Teléfono", valor: order.buyer_phone }] : []),

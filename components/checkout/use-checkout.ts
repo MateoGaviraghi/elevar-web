@@ -27,11 +27,11 @@ export function lineKey(courseId: number, sessionId: number | null) {
   return `${courseId}:${sessionId ?? "x"}`;
 }
 
-export type Buyer = { email: string; firstName: string; lastName: string; phone: string; dni: string; company: string };
+export type Buyer = { email: string; firstName: string; lastName: string; phone: string; cuit: string; company: string };
 
-/** DNI o documento: sin puntos ni espacios, de 6 a 15 letras o números. */
-export const limpiarDoc = (v: string) => v.replace(/[\s.\-]/g, "").toUpperCase();
-const DOC_RE = /^[0-9A-Z]{6,15}$/;
+/** CUIT (revisión 2.0, en lugar del DNI): solo los números; son 11. */
+export const limpiarCuit = (v: string) => v.replace(/\D/g, "");
+const CUIT_RE = /^\d{11}$/;
 
 export function useCheckout() {
   const router = useRouter();
@@ -41,7 +41,11 @@ export function useCheckout() {
   const [validationError, setValidationError] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
-  const [buyer, setBuyer] = useState<Buyer>({ email: "", firstName: "", lastName: "", phone: "", dni: "", company: "" });
+  const [buyer, setBuyer] = useState<Buyer>({ email: "", firstName: "", lastName: "", phone: "", cuit: "", company: "" });
+  // Revisión 2.0: «Necesito factura» abre el CUIT (opcional); «Yo también participo» hace que quien
+  // compra sea el participante 1, así sus datos se cargan una sola vez.
+  const [factura, setFactura] = useState(false);
+  const [yoParticipo, setYoParticipo] = useState(true);
   const [pais, setPais] = useState<Pais>(PAIS_INICIAL);
   const [attendees, setAttendeesState] = useState<Record<string, Attendee[]>>({});
   const [method, setMethod] = useState<MedioDePago>("MERCADOPAGO");
@@ -63,9 +67,7 @@ export function useCheckout() {
     setHydrated(true);
     setAttendeesState(
       Object.fromEntries(
-        cart.items
-          .filter((i) => i.quantity > 1)
-          .map((i) => [lineKey(i.courseId, i.sessionId), fillAttendees(i.attendees, i.quantity)])
+        cart.items.map((i) => [lineKey(i.courseId, i.sessionId), fillAttendees(i.attendees, i.quantity)])
       )
     );
     if (cart.items.length > 0) revalidate(cart.items, cart.coupon);
@@ -113,7 +115,10 @@ export function useCheckout() {
 
   const total = validation?.total ?? null;
   const isFreeOrder = total != null && parseFloat(total) === 0;
-  const multiLines = items.filter((i) => i.quantity > 1);
+  // Líneas donde hay que cargar participantes: las de más de una inscripción, o todas si quien
+  // compra no participa. Con «Yo también participo», el participante 1 es quien compra.
+  const multiLines = yoParticipo ? items.filter((i) => i.quantity > 1) : items;
+  const desde = yoParticipo ? 1 : 0;
 
   function set<K extends keyof Buyer>(k: K, v: string) {
     setBuyer((b) => ({ ...b, [k]: v }));
@@ -125,7 +130,7 @@ export function useCheckout() {
       ...prev,
       [key]: (prev[key] ?? []).map((a, i) => (i === index ? { ...a, ...patch } : a)),
     }));
-    setErrors((e) => ({ ...e, [`att-${key}-${index}`]: "" }));
+    setErrors((e) => ({ ...e, [`att-${key}-${index}`]: "", [`attn-${key}-${index}`]: "" }));
   }
 
   /** Errores de un grupo de campos, sin tocar el estado (para avanzar de a una pregunta). */
@@ -137,11 +142,14 @@ export function useCheckout() {
     // El teléfono es obligatorio: es el canal de contacto para pagos por fuera
     // de los medios automáticos (transferencia, factura a empresa).
     if (campos.includes("phone") && !telefonoValido(buyer.phone)) e.phone = "Ingresá un teléfono de contacto con código de área.";
-    if (campos.includes("dni") && !DOC_RE.test(limpiarDoc(buyer.dni))) e.dni = "Ingresá tu DNI o documento, sin puntos.";
+    if (campos.includes("cuit") && factura && buyer.cuit.trim() && !CUIT_RE.test(limpiarCuit(buyer.cuit)))
+      e.cuit = "El CUIT tiene 11 números.";
     if (campos.includes("participantes")) {
       multiLines.forEach((item) => {
         const key = lineKey(item.courseId, item.sessionId);
         (attendees[key] ?? []).forEach((a, i) => {
+          if (i < desde) return;
+          if (!a.name.trim()) e[`attn-${key}-${i}`] = "Ingresá nombre y apellido.";
           if (!EMAIL_RE.test(a.email.trim())) e[`att-${key}-${i}`] = "Correo inválido.";
         });
       });
@@ -155,17 +163,19 @@ export function useCheckout() {
     return Object.keys(e).length === 0;
   }
 
-  const TODOS: (keyof Buyer | "participantes")[] = ["firstName", "lastName", "email", "phone", "dni", "participantes"];
+  const TODOS: (keyof Buyer | "participantes")[] = ["firstName", "lastName", "email", "phone", "cuit", "participantes"];
   const validarDatos = () => validar(TODOS);
 
   async function startPayment(): Promise<boolean> {
     if (!validarDatos()) return false;
 
     // Los participantes cargados acá también quedan en el carrito.
+    const yo = { name: `${buyer.firstName.trim()} ${buyer.lastName.trim()}`.trim(), email: buyer.email.trim() };
     const itemsWithAttendees = items.map((item) => {
       const key = lineKey(item.courseId, item.sessionId);
-      if (item.quantity <= 1) return item;
-      const list = attendees[key] ?? [];
+      if (yoParticipo && item.quantity <= 1) return { ...item, attendees: undefined };
+      const cargados = attendees[key] ?? [];
+      const list = yoParticipo ? [yo, ...cargados.slice(1)] : cargados;
       persistAttendees(item.courseId, item.sessionId, list);
       return { ...item, attendees: list };
     });
@@ -179,7 +189,8 @@ export function useCheckout() {
           name: `${buyer.firstName.trim()} ${buyer.lastName.trim()}`.trim(),
           phone: telefonoCompleto(pais, buyer.phone),
           company: buyer.company.trim() || undefined,
-          dni: limpiarDoc(buyer.dni),
+          needsInvoice: factura,
+          cuit: factura ? limpiarCuit(buyer.cuit) || undefined : undefined,
         },
         items: itemsWithAttendees,
         couponCode: coupon,
@@ -227,6 +238,11 @@ export function useCheckout() {
     blocked: !validation || !validation.valid,
     units: items.reduce((acc, i) => acc + i.quantity, 0),
     multiLines,
+    desde,
+    yoParticipo,
+    setYoParticipo,
+    factura,
+    setFactura,
     buyer,
     set,
     pais,

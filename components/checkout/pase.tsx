@@ -31,6 +31,10 @@ import {
   VolverCarrito,
 } from "./piezas";
 import { PhoneInput } from "@/components/ui/phone-input";
+import { Casilla } from "@/components/legal/casilla";
+
+/** Aclaración de Laura (revisión 2.0): el aula virtual (Moodle) da de alta correos de Google. */
+const CORREO_AULA = "Preferentemente de Gmail o asociado a Google; es el que vas a usar en el aula virtual.";
 import { fechaEnPantalla } from "@/lib/encuentros";
 
 export const MODALIDAD: Record<Modality, string> = { ASYNC: "Asincrónico", LIVE: "En vivo", WEBINAR: "Webinar", EBOOK: "E-Book" };
@@ -45,7 +49,7 @@ export function CheckoutPase({ co }: { co: Checkout }) {
   const scope = useRef<HTMLDivElement>(null);
   const datos = useRef<HTMLElement>(null);
   const pago = useRef<HTMLElement>(null);
-  const ok = (k: "firstName" | "lastName" | "email" | "phone" | "dni") => !co.erroresDe([k])[k];
+  const ok = (k: "firstName" | "lastName" | "email" | "phone" | "cuit") => !co.erroresDe([k])[k];
 
   // Entrada (corrección de Mateo 2026-11-06: "más fluido, no tan rápido"), encadenada:
   // 0,0 s el formulario sube y se enfoca, de a un bloque cada 0,12 s (1,2 s cada uno);
@@ -112,7 +116,7 @@ export function CheckoutPase({ co }: { co: Checkout }) {
                   <BoxField label="Apellido" placeholder="Tu apellido" autoComplete="family-name" enterKeyHint="next" value={co.buyer.lastName} onChange={(v) => co.set("lastName", v)} error={co.errors.lastName} ok={ok("lastName")} />
                 </div>
                 <div data-paso className="pase-in">
-                  <BoxField label="Correo electrónico" placeholder="nombre@laboratorio.com" type="email" inputMode="email" autoComplete="email" enterKeyHint="next" value={co.buyer.email} onChange={(v) => co.set("email", v)} error={co.errors.email} ok={ok("email")} />
+                  <BoxField label="Correo electrónico" placeholder="nombre@laboratorio.com" type="email" inputMode="email" autoComplete="email" enterKeyHint="next" value={co.buyer.email} onChange={(v) => co.set("email", v)} error={co.errors.email} ok={ok("email")} hint={CORREO_AULA} />
                 </div>
                 <div
                   data-paso
@@ -120,22 +124,31 @@ export function CheckoutPase({ co }: { co: Checkout }) {
                 >
                   <PhoneInput variant="box" label="Teléfono" pais={co.pais} onPais={co.setPais} local={co.buyer.phone} onLocal={(v) => co.set("phone", v)} error={co.errors.phone} />
                 </div>
-                <div data-paso className="pase-in">
-                  <BoxField label="DNI o documento" placeholder="Sin puntos" inputMode="numeric" autoComplete="off" enterKeyHint="next" value={co.buyer.dni} onChange={(v) => co.set("dni", v)} error={co.errors.dni} ok={ok("dni")} />
+                <div data-paso className="pase-in sm:col-span-2">
+                  <BoxField label="Laboratorio o empresa (opcional)" placeholder="Nombre del laboratorio" autoComplete="organization" enterKeyHint="next" value={co.buyer.company} onChange={(v) => co.set("company", v)} ok={co.buyer.company.trim().length > 0} />
                 </div>
-                <div data-paso className="pase-in">
-                  <BoxField label="Laboratorio o empresa (opcional)" placeholder="Nombre del laboratorio" autoComplete="organization" enterKeyHint="done" value={co.buyer.company} onChange={(v) => co.set("company", v)} ok={co.buyer.company.trim().length > 0} />
+                {/* Revisión 2.0: el DNI no le sirve a ELEVAR; para facturar necesita el CUIT, que es opcional. */}
+                <div data-paso className="pase-in sm:col-span-2">
+                  <Casilla checked={co.factura} onChange={co.setFactura}>Necesito factura</Casilla>
+                  {co.factura && (
+                    <div className="mt-2 sm:max-w-[calc(50%-0.625rem)]">
+                      <BoxField label="CUIT (opcional)" placeholder="Solo números" inputMode="numeric" autoComplete="off" enterKeyHint="done" value={co.buyer.cuit} onChange={(v) => co.set("cuit", v)} error={co.errors.cuit} ok={co.buyer.cuit.trim().length > 0 && ok("cuit")} />
+                    </div>
+                  )}
                 </div>
               </div>
               </form>
 
-              {co.multiLines.length > 0 && (
-                <div className="mt-8">
-                  <h2 className="font-display text-xl font-semibold tracking-tight text-ink-900">Participantes</h2>
-                  <p className="mb-4 mt-1 text-sm text-neutral-700">{pegar("A cada correo le llegan el acceso y el certificado.")}</p>
-                  <Participantes co={co} />
-                </div>
-              )}
+              <div className="mt-8">
+                <h2 className="font-display text-xl font-semibold tracking-tight text-ink-900">Participantes</h2>
+                <p className="mt-1 text-sm text-neutral-700">{pegar("A cada correo le llegan el acceso al aula virtual y el certificado. Preferentemente de Gmail o asociado a Google.")}</p>
+                <Casilla className="mt-3" checked={co.yoParticipo} onChange={co.setYoParticipo}>Yo también participo</Casilla>
+                {co.multiLines.length > 0 && (
+                  <div className="mt-4">
+                    <Participantes co={co} />
+                  </div>
+                )}
+              </div>
             </section>
 
             {/* En el teléfono el pase va acá, ya con tus datos, antes del pago. */}
@@ -205,7 +218,7 @@ function Pase({ co, grande = false }: { co: Checkout; grande?: boolean }) {
         <p className={`pase-dato mt-4 line-clamp-2 font-medium leading-snug ${grande ? "text-lg" : "text-[15px]"}`}>{sinViuda(first.titleSnapshot)}</p>
 
         <dl className={`pase-dato mt-6 grid grid-cols-[100px_minmax(0,1fr)] gap-x-4 border-t border-neutral-0/25 pt-5 ${grande ? "gap-y-3.5 text-[15px]" : "gap-y-3 text-sm"}`}>
-          <dt className="text-neutral-0">Participante</dt>
+          <dt className="text-neutral-0">{co.yoParticipo ? "Participante" : "Quién compra"}</dt>
           <dd className="font-semibold"><Vivo value={nombre} vacio="Tu nombre" /></dd>
           <dt className="text-neutral-0">Empresa</dt>
           <dd><Vivo value={co.buyer.company} vacio="Tu laboratorio" /></dd>
