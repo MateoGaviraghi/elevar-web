@@ -414,6 +414,10 @@ export interface OrdenDetalle {
   buyer_phone: string;
   buyer_company: string;
   dni_enmascarado: string;
+  /** Marcó «Necesito factura» en el checkout (revisión 2.0, tanda 2 del sitio). */
+  pidio_factura: boolean;
+  /** «**-*****678-6», o vacío si no dejó CUIT. Completo con `verCuit`, que queda en la auditoría. */
+  cuit_enmascarado: string;
   items: {
     title_snapshot: string;
     fecha: string | null;

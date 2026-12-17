@@ -181,10 +181,11 @@ function Cursos({ o }: { o: OrdenDetalle }) {
 
 function CompradorFicha({ o, avisar }: { o: OrdenDetalle; avisar: (t: string) => void }) {
   const [dni, setDni] = useState<string | null>(null);
+  const [cuit, setCuit] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
   const [viendo, setViendo] = useState(false);
   const errorDeAccion = useErrorDeAccion();
-  useEffect(() => setDni(null), [o.public_id]);
+  useEffect(() => { setDni(null); setCuit(null); }, [o.public_id]);
 
   const copiar = async () => {
     try {
@@ -207,6 +208,19 @@ function CompradorFicha({ o, avisar }: { o: OrdenDetalle; avisar: (t: string) =>
       setViendo(false);
     }
   };
+  const verCuit = async () => {
+    setViendo(true);
+    try {
+      setCuit((await panel.verCuit(o.public_id)).cuit);
+      avisar("Queda registrado que viste el CUIT.");
+    } catch (e) {
+      const m = errorDeAccion(e);
+      if (m) avisar(m);
+    } finally {
+      setViendo(false);
+    }
+  };
+  const conGuiones = (c: string) => (/^\d{11}$/.test(c) ? `${c.slice(0, 2)}-${c.slice(2, 10)}-${c.slice(10)}` : c);
   const boton = "min-h-[36px] rounded-[10px] border border-ink-100 px-3 text-xs font-semibold text-ink-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50 [@media(hover:hover)]:hover:border-ink-900";
 
   return (
@@ -223,6 +237,14 @@ function CompradorFicha({ o, avisar }: { o: OrdenDetalle; avisar: (t: string) =>
             accion={!dni ? <button type="button" disabled={viendo} onClick={() => void verDni()} className={boton}>{viendo ? "…" : "Mostrar"}</button> : undefined}>
             <span className="font-mono">{dni ?? o.dni_enmascarado}</span>
           </DatoFicha>
+        )}
+        {o.pidio_factura && (
+          <div className="sm:col-span-2">
+            <DatoFicha icono={<Ic nombre="ordenes" tam={24} />} etiqueta="Pidió factura"
+              accion={o.cuit_enmascarado && !cuit ? <button type="button" disabled={viendo} onClick={() => void verCuit()} className={boton}>{viendo ? "…" : "Mostrar"}</button> : undefined}>
+              {o.cuit_enmascarado ? <span className="whitespace-nowrap">CUIT <span className="font-mono">{cuit ? conGuiones(cuit) : o.cuit_enmascarado}</span></span> : "Sin CUIT"}
+            </DatoFicha>
+          </div>
         )}
       </div>
     </div>
@@ -447,6 +469,7 @@ const TEXTO_EVENTO: Record<string, string> = {
   "orden.devuelta": "Se devolvió el pago",
   "orden.nota": "Cambió la nota interna",
   "orden.ver_dni": "Vio el DNI",
+  "orden.ver_cuit": "Vio el CUIT",
   "orden.confirmacion_reenviada": "Reenvió el mail de compra confirmada",
   "aviso.resuelto": "Resolvió un aviso de cobro",
   "aviso.pospuesto": "Pospuso un aviso de cobro 7 días",
