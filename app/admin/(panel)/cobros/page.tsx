@@ -178,8 +178,9 @@ function Cobros() {
   if (v.q) pastillas.push(<Pastilla key="q" texto={`«${v.q}»`} onQuitar={() => ir({ q: "" })} />);
   const limpiar = () => ir({ estado: "COBRADOS", medio: "", moneda: "", curso: "", fecha: "mes", q: "" });
 
+  // Con poco alto la página se scrollea entera: 800 px dejan cuatro o cinco pagos en la lista (D-019).
   return (
-    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 xl:h-[calc(100dvh-4rem)]">
+    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 xl:h-[max(calc(100dvh-4rem),800px)]">
       <Banda sobre="Administración" titulo="Cobros"
         contador={cifras.estado.tipo === "listo" ? `${numero(cifras.estado.datos.cobrados)} ${cifras.estado.datos.cobrados === 1 ? "pago" : "pagos"} en ${MESES_LARGOS[Number(cifras.estado.datos.mes.slice(5, 7)) - 1]}` : undefined}
         derecha={

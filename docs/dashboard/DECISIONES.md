@@ -188,3 +188,10 @@ Elegido:
 - Sale «Actividad» de Mi cuenta (reunión con Laura): repetía Auditoría.
 - El cartel de una lista vacía (`Vacia`) pega las palabras de enlace solo.
 Archivos: `components/admin/lista/{Tabla,BarraFiltros,Banda}.tsx`, `components/admin/ordenes/FichaOrden.tsx` (nuevo), las seis `app/admin/(panel)/*/page.tsx` de listas, `components/admin/{cobros/FormularioVenta,cuenta/VistaCuenta,cursos/Fechas,inicio/Protagonista,inscripciones/ListaPdf}.tsx`, `lib/admin/{api,tipos}.ts`.
+
+## D-019 — 2026-12-17 — Cobros en pantallas bajas: la página corre entera y la lista no baja de cuatro pagos
+Pedido (Mateo): al cerrar la tanda 1, «en el retomar vamos con eso» (en Cobros, con filtros, quedaban 82 px de lista a 1366×650 y 152 px a 1280×720). Al plan: «GO-AHEAD, opción A».
+Elegido: desde 1280, la pantalla de Cobros mide `max(100dvh - 4rem, 800px)`. Con 864 px de alto o más queda igual que antes; más bajo, la página corre entera y la lista conserva unos 296 px (cuatro pagos con filtros puestos). Es una excepción a «cada vista entra sin scroll desde 1280» (D-018), solo en Cobros y solo con poco alto.
+Descartado: achicar «Cobrado en el mes» a una línea (opción B, cambia cómo se ve; no elegida) y esconder esas tarjetas en pantallas bajas (es lo que más se mira al entrar).
+Medido (local, `elevar_e2e`, con filtros): pagos enteros en la lista tras bajar la página, antes → después: 1280×720 2 → 4, 1366×650 0 → 4, 1366×768 2 → 4; 1440×900, 1536×864 y 1920×1080 sin cambios (4, 4, 8).
+Archivos: `app/admin/(panel)/cobros/page.tsx`.
