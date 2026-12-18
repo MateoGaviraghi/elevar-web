@@ -11,6 +11,7 @@ import { panel } from "@/lib/admin/api";
 import { FORMA_MANUAL, MEDIO_DE_PAGO, fechaHora, plata } from "@/lib/admin/formato";
 import type { EstadoOrden, EventoHistorial, OrdenDetalle, OrdenFila } from "@/lib/admin/tipos";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { pegar } from "@/lib/texto";
 
 /**
  * La tarjeta de una orden. La abren Órdenes y Cobros (D-018): en las dos crece desde la fila tocada y al cerrarla
@@ -27,6 +28,12 @@ export const ESTADO: Record<EstadoOrden, { texto: string; tono: "nuevo" | "ok" |
 
 const primerNombre = (n: string) => n.trim().split(/\s+/)[0] ?? "";
 export const espera = (o: { status: EstadoOrden; refunded_at: string | null }) => o.status === "PAID" && !o.refunded_at;
+/** Transferencia o Western Union que espera el comprobante (D-020): no es una compra abandonada. */
+export const MEDIOS_MANUALES: readonly string[] = ["TRANSFER", "WESTERNUNION"];
+export const esperaComprobante = (o: { status: EstadoOrden; payment_method: string }) =>
+  o.status === "PENDING" && MEDIOS_MANUALES.includes(o.payment_method);
+export const estadoDe = (o: { status: EstadoOrden; payment_method: string }) =>
+  esperaComprobante(o) ? { texto: "Esperando comprobante", tono: "nuevo" as const } : ESTADO[o.status];
 /** Una venta cargada a mano que se anuló queda marcada igual que una devuelta, con otro nombre (2026-11-27). */
 export const textoDevuelta = (o: { payment_method: string }) => (o.payment_method === "MANUAL" ? "Anulada" : "Devuelta");
 
@@ -79,7 +86,7 @@ export function FichaOrden({ id, abierta, fila, nombre, origen, onSalida, versio
         <>
           {cabeza.refunded_at
             ? <ChipOscuro punto="bg-status-error">{textoDevuelta(cabeza)}</ChipOscuro>
-            : <ChipOscuro punto={cabeza.status === "PAID" ? "bg-brand-500" : cabeza.status === "FULFILLED" ? "bg-status-success" : cabeza.status === "FAILED" ? "bg-status-error" : "bg-status-warning"}>{ESTADO[cabeza.status].texto}</ChipOscuro>}
+            : <ChipOscuro punto={cabeza.status === "PAID" ? "bg-brand-500" : cabeza.status === "FULFILLED" ? "bg-status-success" : cabeza.status === "FAILED" ? "bg-status-error" : "bg-status-warning"}>{estadoDe(cabeza).texto}</ChipOscuro>}
           <ChipOscuro>{plata(cabeza.total, cabeza.currency)}</ChipOscuro>
           <ChipOscuro>{MEDIO_DE_PAGO[cabeza.payment_method] ?? cabeza.payment_method}</ChipOscuro>
           <ChipOscuro>{cabeza.paid_at ? `Pagó ${hace(cabeza.paid_at)}` : `Creada ${hace(cabeza.created_at)}`}</ChipOscuro>
@@ -113,6 +120,9 @@ export function FichaOrden({ id, abierta, fila, nombre, origen, onSalida, versio
             </div>
             <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-0">
               {espera(o) && <DarAcceso key={o.public_id} o={o} enfocar={accion === "acceso"} onHecho={async (nueva) => { setEstado({ tipo: "listo", datos: nueva }); await onCumplida(nueva); }} />}
+              {esperaComprobante(o) && (
+                <PagoManual key={`p-${o.public_id}`} o={o} onHecho={(nueva, texto) => { setEstado({ tipo: "listo", datos: nueva }); onAvisos(); avisar(texto); }} />
+              )}
               {o.status === "FULFILLED" && !o.refunded_at && (
                 <p data-entra className="flex items-center gap-3 rounded-[16px] border border-status-success/35 bg-status-success/10 px-4 py-3 text-sm text-ink-900">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-status-success/20"><Ic nombre="tilde" /></span>
@@ -123,7 +133,8 @@ export function FichaOrden({ id, abierta, fila, nombre, origen, onSalida, versio
               {o.payment_method === "MANUAL" && !o.refunded_at && (o.status === "PAID" || o.status === "FULFILLED") && (
                 <AnularVenta key={`a-${o.public_id}`} o={o} onHecho={(nueva) => { setEstado({ tipo: "listo", datos: nueva }); onAnulada(nueva); }} />
               )}
-              <Notas key={`n-${o.public_id}`} o={o} onGuardada={(nueva) => { setEstado({ tipo: "listo", datos: nueva }); avisar("Nota guardada."); }} />
+              {/* Confirmar, cancelar o anular suman una línea a la nota en el servidor: con el estado cambia la clave y se vuelve a leer. */}
+              <Notas key={`n-${o.public_id}-${o.status}-${o.refunded_at ?? ""}`} o={o} onGuardada={(nueva) => { setEstado({ tipo: "listo", datos: nueva }); avisar("Nota guardada."); }} />
             </div>
           </div>
         )}
@@ -255,9 +266,10 @@ function Pago({ o }: { o: OrdenDetalle }) {
   const stripe = o.payment_method === "STRIPE";
   const mano = o.payment_method === "MANUAL";
   const id = stripe ? o.stripe_payment_intent_id : o.mp_payment_id;
+  const comprobante: [string, ReactNode] = ["Comprobante", o.comprobante ? <span className="font-mono [overflow-wrap:anywhere]">{o.comprobante}</span> : "—"];
   const deMano: [string, ReactNode][] = [
     ["Cómo pagó", FORMA_MANUAL[o.forma_manual] ?? "—"],
-    ["Comprobante", o.comprobante ? <span className="font-mono [overflow-wrap:anywhere]">{o.comprobante}</span> : "—"],
+    comprobante,
     ["Cargada por", o.cargada_por ?? "—"],
     ...(o.motivo_precio ? [["Por qué ese total", o.motivo_precio] as [string, ReactNode]] : []),
   ];
@@ -267,7 +279,7 @@ function Pago({ o }: { o: OrdenDetalle }) {
   ];
   const filas: [string, ReactNode][] = [
     ["Medio", MEDIO_DE_PAGO[o.payment_method] ?? o.payment_method],
-    ...(mano ? deMano : delSitio),
+    ...(mano ? deMano : MEDIOS_MANUALES.includes(o.payment_method) ? [comprobante] : delSitio),
     [mano ? "Cargada" : "Creada", fechaHora(o.created_at)],
     [mano ? "Cobrada" : "Pagada", o.paid_at ? fechaHora(o.paid_at) : "—"],
     ...(o.fulfilled_at ? [["Cumplida", fechaHora(o.fulfilled_at)] as [string, ReactNode]] : []),
@@ -340,6 +352,128 @@ function DarAcceso({ o, enfocar, onHecho }: { o: OrdenDetalle; enfocar: boolean;
       ) : (
         <BotonFicha onClick={() => setConfirmando(true)} icono="tilde">Ya le di el acceso</BotonFicha>
       )}
+    </section>
+  );
+}
+
+/** «1.234,50», «1234.50» o «90.000» → número; NaN si no se entiende. */
+function aMonto(t: string): number {
+  const s = t.replace(/[\s$]|US/g, "");
+  if (s.includes(",")) return Number(s.replace(/\./g, "").replace(",", "."));
+  if (/^\d+\.\d{1,2}$/.test(s)) return Number(s);
+  return Number(s.replace(/\./g, ""));
+}
+const montoInicial = (total: string) => (Number(total) % 1 === 0 ? String(Math.round(Number(total))) : Number(total).toFixed(2).replace(".", ","));
+const campo = "min-h-[44px] w-full rounded-[12px] border border-ink-100 bg-ink-50/60 px-3 text-base text-ink-900 outline-none focus:border-ink-900 focus:bg-neutral-0 sm:text-sm";
+
+/** Transferencia o Western Union que espera el comprobante (D-020). Confirmar ocupa los lugares, la pasa a pagada y le
+ *  manda al comprador el mail de compra; si el monto no coincide pide una nota y deja el aviso «Pagó otro monto».
+ *  Cancelar es para la que nunca se pagó: no le escribe a nadie (Mateo, 2026-12-18). Ninguna de las dos se deshace. */
+function PagoManual({ o, onHecho }: { o: OrdenDetalle; onHecho: (o: OrdenDetalle, texto: string) => void }) {
+  const [monto, setMonto] = useState(() => montoInicial(o.total));
+  const [referencia, setReferencia] = useState("");
+  const [nota, setNota] = useState("");
+  const [confirmando, setConfirmando] = useState<"pago" | "cancelar" | null>(null);
+  const [cancelando, setCancelando] = useState(false);
+  const [notaCancelar, setNotaCancelar] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const errorDeAccion = useErrorDeAccion();
+  const lugares = o.items.reduce((a, i) => a + i.quantity, 0);
+  const valor = aMonto(monto);
+  const valido = Number.isFinite(valor) && valor > 0;
+  const distinto = valido && Math.abs(valor - Number(o.total)) >= 0.005;
+  const listo = valido && (!distinto || nota.trim().length >= 3);
+  const medio = MEDIO_DE_PAGO[o.payment_method] ?? o.payment_method;
+
+  const hacer = async (que: "pago" | "cancelar") => {
+    setOcupado(true);
+    setError(null);
+    try {
+      if (que === "pago") {
+        const nueva = await panel.confirmarPago(o.public_id, { monto: valor.toFixed(2), referencia: referencia.trim(), nota: distinto ? nota.trim() : "" });
+        onHecho(nueva, `#${nueva.numero} de ${nueva.buyer_name}: pago confirmado. Ya le llegó el mail de compra.`);
+      } else {
+        const nueva = await panel.cancelarOrden(o.public_id, notaCancelar.trim());
+        onHecho(nueva, `#${nueva.numero} de ${nueva.buyer_name}: orden cancelada.`);
+      }
+    } catch (e) {
+      setError(errorDeAccion(e));
+      setConfirmando(null);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  return (
+    <section data-entra data-escribe aria-labelledby="comprobante-titulo" className="flex flex-col gap-3 rounded-[18px] border-2 border-ink-900 bg-neutral-0 p-4">
+      <header className="flex items-center gap-3">
+        <CuadroIcono nombre="espera" tono="marca" />
+        <div className="min-w-0">
+          <h3 id="comprobante-titulo" className="font-display text-lg font-semibold leading-tight text-ink-900">Esperando el comprobante</h3>
+          <p className="text-xs text-neutral-700">{medio} · {plata(o.total, o.currency)} · creada {hace(o.created_at)}</p>
+        </div>
+      </header>
+      <p className="text-sm text-ink-900">{pegar(`Cuando llegue el comprobante a info@, fijate el monto y confirmá el pago: se ocupan ${lugares === 1 ? "el lugar" : `los ${lugares}\u00A0lugares`} y le llega el mail de compra.`)}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="flex flex-col gap-1">
+          <span className="font-sub text-xs font-semibold text-ink-900">Monto recibido ({o.currency === "USD" ? "dólares" : "pesos"})</span>
+          <input value={monto} onChange={(e) => { setMonto(e.target.value); setConfirmando(null); }} inputMode="decimal" autoComplete="off" className={campo} />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="font-sub text-xs font-semibold text-ink-900">Referencia (opcional)</span>
+          <input value={referencia} onChange={(e) => setReferencia(e.target.value)} maxLength={100} autoComplete="off" className={campo} />
+        </label>
+      </div>
+      {!valido && monto.trim() !== "" && <p className="text-sm text-status-error">Escribí el monto con números, por ejemplo {montoInicial(o.total)}.</p>}
+      {distinto && (
+        <div className="flex flex-col gap-1 rounded-[12px] bg-status-warning/15 p-3">
+          <p className="text-sm text-ink-900"><b>No coincide con el total de {plata(o.total, o.currency)}.</b> Se puede confirmar igual, con una nota, y queda el aviso «Pagó otro monto».</p>
+          <label htmlFor={`nota-pago-${o.public_id}`} className="font-sub text-xs font-semibold text-ink-900">Por qué se confirma con otro monto</label>
+          <textarea id={`nota-pago-${o.public_id}`} value={nota} onChange={(e) => { setNota(e.target.value); setConfirmando(null); }} maxLength={500} rows={2}
+            className="min-h-[64px] resize-y rounded-[12px] border border-ink-100 bg-neutral-0 p-3 text-base leading-relaxed text-ink-900 outline-none focus:border-ink-900 sm:text-sm" />
+        </div>
+      )}
+      {error && <p role="alert" className="rounded-[10px] bg-status-error/10 px-3 py-2 text-sm text-status-error">{error}</p>}
+      {confirmando === "pago" ? (
+        <div className="flex flex-col gap-2 rounded-[14px] bg-ink-900 p-3 text-neutral-0" role="alertdialog" aria-label="Confirmar el pago">
+          <p className="text-sm">¿Confirmás {valido ? plata(valor.toFixed(2), o.currency) : ""} por {medio.toLowerCase()}? La orden pasa a pagada y le llega el mail de compra. No se puede deshacer desde el panel.</p>
+          <div className="flex flex-wrap gap-2">
+            <BotonFicha onClick={() => void hacer("pago")} deshabilitado={ocupado}>{ocupado ? "Confirmando…" : "Sí, confirmar el pago"}</BotonFicha>
+            <BotonFicha variante="claro" onClick={() => setConfirmando(null)} deshabilitado={ocupado}>Volver</BotonFicha>
+          </div>
+        </div>
+      ) : (
+        <BotonFicha onClick={() => setConfirmando("pago")} icono="tilde" deshabilitado={!listo}>Confirmar el pago</BotonFicha>
+      )}
+      <div className="border-t border-ink-100 pt-3">
+        {!cancelando ? (
+          <button type="button" onClick={() => setCancelando(true)}
+            className="min-h-[36px] rounded-[8px] text-sm font-semibold text-status-error underline decoration-status-error/40 underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [@media(hover:hover)]:hover:decoration-status-error">
+            No pagó: cancelar la orden
+          </button>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <label htmlFor={`cancelar-${o.public_id}`} className="font-sub text-xs font-semibold text-ink-900">Por qué se cancela</label>
+            <textarea id={`cancelar-${o.public_id}`} value={notaCancelar} onChange={(e) => { setNotaCancelar(e.target.value); setConfirmando(null); }} maxLength={500} rows={2}
+              className="min-h-[64px] resize-y rounded-[12px] border border-ink-100 bg-ink-50/60 p-3 text-base leading-relaxed text-ink-900 outline-none focus:border-ink-900 focus:bg-neutral-0 sm:text-sm" />
+            {confirmando === "cancelar" ? (
+              <div className="flex flex-col gap-2 rounded-[14px] bg-ink-900 p-3 text-neutral-0" role="alertdialog" aria-label="Confirmar la cancelación">
+                <p className="text-sm">La orden queda cancelada. No se le escribe al comprador: si hace falta, desde «Escribirle». No se puede deshacer desde el panel.</p>
+                <div className="flex flex-wrap gap-2">
+                  <BotonFicha variante="peligro" onClick={() => void hacer("cancelar")} deshabilitado={ocupado}>{ocupado ? "Cancelando…" : "Sí, cancelarla"}</BotonFicha>
+                  <BotonFicha variante="claro" onClick={() => setConfirmando(null)} deshabilitado={ocupado}>Volver</BotonFicha>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap justify-end gap-2">
+                <BotonFicha variante="contorno" onClick={() => { setCancelando(false); setNotaCancelar(""); }}>No cancelar</BotonFicha>
+                <BotonFicha variante="peligro" onClick={() => setConfirmando("cancelar")} deshabilitado={notaCancelar.trim().length < 3}>Cancelar la orden</BotonFicha>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -470,6 +604,8 @@ const TEXTO_EVENTO: Record<string, string> = {
   "orden.nota": "Cambió la nota interna",
   "orden.ver_dni": "Vio el DNI",
   "orden.ver_cuit": "Vio el CUIT",
+  "orden.pago_confirmado": "Confirmó el pago: llegó el comprobante",
+  "orden.cancelada": "Canceló la orden: no pagó",
   "orden.confirmacion_reenviada": "Reenvió el mail de compra confirmada",
   "aviso.resuelto": "Resolvió un aviso de cobro",
   "aviso.pospuesto": "Pospuso un aviso de cobro 7 días",
@@ -485,7 +621,7 @@ function HistorialOrden({ eventos }: { eventos: EventoHistorial[] }) {
       <ol className="mt-2 flex flex-col gap-2.5">
         {eventos.map((e, k) => (
           <li key={k} className="flex gap-3 text-sm">
-            <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${e.accion === "orden.cumplida" ? "bg-status-success" : e.accion === "orden.devuelta" || e.accion === "venta.anulada" ? "bg-status-error" : "bg-ink-200"}`} />
+            <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${e.accion === "orden.cumplida" || e.accion === "orden.pago_confirmado" ? "bg-status-success" : e.accion === "orden.devuelta" || e.accion === "venta.anulada" || e.accion === "orden.cancelada" ? "bg-status-error" : "bg-ink-200"}`} />
             <div className="min-w-0 flex-1">
               <p className="text-ink-900">{TEXTO_EVENTO[e.accion] ?? e.accion}</p>
               <p className="text-xs text-neutral-700">{e.persona} · {fechaHora(e.fecha)}</p>

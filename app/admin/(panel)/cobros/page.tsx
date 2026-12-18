@@ -33,7 +33,7 @@ const VISTAS: readonly { id: Vista; texto: string }[] = [{ id: "lista", texto: "
 const ESTADOS: Opcion<EstadoCobro>[] = [
   { valor: "COBRADOS", texto: "Cobrados" }, { valor: "DEVUELTOS", texto: "Devueltos" }, { valor: "A_MANO", texto: "Fuera del sistema" }, { valor: "TODOS", texto: "Todos" },
 ];
-const MEDIOS: Opcion<string>[] = [{ valor: "", texto: "Todos" }, { valor: "MERCADOPAGO", texto: "Mercado Pago" }, { valor: "STRIPE", texto: "Stripe" }, { valor: "MANUAL", texto: "Fuera del sistema" }];
+const MEDIOS: Opcion<string>[] = [{ valor: "", texto: "Todos" }, { valor: "MERCADOPAGO", texto: "Mercado Pago" }, { valor: "STRIPE", texto: "Stripe" }, { valor: "MANUAL", texto: "Fuera del sistema" }, { valor: "TRANSFER", texto: "Transferencia" }, { valor: "WESTERNUNION", texto: "Western Union" }];
 const MONEDAS: Opcion<string>[] = [{ valor: "", texto: "Las dos" }, { valor: "ARS", texto: "Pesos" }, { valor: "USD", texto: "Dólares" }];
 const FECHAS: Opcion<string>[] = [
   { valor: "mes", texto: "Este mes" }, { valor: "anterior", texto: "El mes pasado" }, { valor: "90", texto: "Últimos 90 días" },

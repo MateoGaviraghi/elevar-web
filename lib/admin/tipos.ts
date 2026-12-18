@@ -122,6 +122,8 @@ export interface AvisoCobro {
   pospuesto_hasta: string | null;
   se_resuelve: boolean;
   se_reenvia: boolean;
+  /** Falso en una transferencia o un Western Union sin confirmar: el mail que falló era el de los datos para pagar. */
+  orden_pagada: boolean;
 }
 
 // --- Consultas (etapa 3) -------------------------------------------------------------------
@@ -358,7 +360,8 @@ export interface Categoria {
 
 export type EstadoOrden = "PENDING" | "PAID" | "FAILED" | "CANCELLED" | "FULFILLED";
 
-export type MedioDePago = "MERCADOPAGO" | "STRIPE" | "MANUAL";
+/** TRANSFER y WESTERNUNION: los cobra ELEVAR a mano desde el sitio y se confirman en la tarjeta (D-020). */
+export type MedioDePago = "MERCADOPAGO" | "STRIPE" | "MANUAL" | "TRANSFER" | "WESTERNUNION";
 export type FormaManual = "TRANSFERENCIA" | "FACTURA" | "EFECTIVO" | "OTRO";
 
 export interface OrdenFila {
@@ -382,6 +385,8 @@ export interface OrdenCifras {
   /** De las que esperan el acceso, las pagadas hace más de 24 h. */
   demoradas: number;
   sin_completar: number;
+  /** Transferencias o Western Union que esperan el comprobante (D-020). */
+  esperan_comprobante: number;
   cumplidas: number;
   devueltas: number;
   /** Órdenes con algún aviso de cobro para mirar, y pagos que no son de ninguna orden. */

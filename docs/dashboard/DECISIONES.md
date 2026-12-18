@@ -195,3 +195,14 @@ Elegido: desde 1280, la pantalla de Cobros mide `max(100dvh - 4rem, 800px)`. Con
 Descartado: achicar «Cobrado en el mes» a una línea (opción B, cambia cómo se ve; no elegida) y esconder esas tarjetas en pantallas bajas (es lo que más se mira al entrar).
 Medido (local, `elevar_e2e`, con filtros): pagos enteros en la lista tras bajar la página, antes → después: 1280×720 2 → 4, 1366×650 0 → 4, 1366×768 2 → 4; 1440×900, 1536×864 y 1920×1080 sin cambios (4, 4, 8).
 Archivos: `app/admin/(panel)/cobros/page.tsx`.
+
+## D-020 — 2026-12-18 — Transferencia y Western Union se confirman o cancelan en la tarjeta de la orden (revisión 2.0, tanda 2 del panel)
+Pedido (Mateo): «GO-AHEAD, A; 1 2 3» (monto distinto: avisa y deja confirmar con nota; backend del panel) y «GO-AHEAD, no, sumar» (no se le escribe al comprador al cancelar; el número del menú suma las que esperan comprobante).
+Elegido:
+- Una orden `TRANSFER` o `WESTERNUNION` pendiente dice «Esperando comprobante» (no «Pendiente de pago») y no cuenta como compra sin completar.
+- En la tarjeta, bloque «Esperando el comprobante»: monto recibido (viene con el total), referencia opcional y «Confirmar el pago» con confirmación. Usa `orders.services.confirmar_pago_manual` del chat del sitio (ocupa lugares, pagada, mails de compra). Si el monto no coincide: nota obligatoria, confirma igual, aviso «Pagó otro monto» con `confirmado_a_mano` y la nota en las notas internas.
+- «No pagó: cancelar la orden», con nota y confirmación. No toca lugares y no le escribe al comprador.
+- Filtro «Esperan comprobante» en Órdenes; la cifra va como línea debajo de «Falta dar acceso» (no una sexta tarjeta, para no cambiar la banda). Medios nuevos en los filtros de Órdenes y Cobros. El número del menú de Órdenes suma «Falta dar acceso» y «Esperan comprobante».
+- Si falla el mail de los datos para pagar, el aviso dice «No le llegaron los datos para pagar» y no ofrece reenviar la confirmación.
+- Las notas internas se vuelven a leer al cambiar el estado de la orden (antes, después de anular una venta la nota nueva no se veía hasta reabrir la tarjeta).
+Archivos: backend `panel/services/{ordenes,inicio,avisos}.py`, `panel/{views,urls,serializers,permisos,auditoria}.py`, `tests/panel/test_pago_manual.py` (nuevo), `tests/panel/test_permisos.py`; frontend `components/admin/ordenes/FichaOrden.tsx`, `components/admin/avisos.tsx`, `app/admin/(panel)/{ordenes,cobros}/page.tsx`, `lib/admin/{tipos,api,formato}.ts`.
