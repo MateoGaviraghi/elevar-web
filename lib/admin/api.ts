@@ -256,6 +256,10 @@ export const panel = {
   verDni: (publicId: string) => escribir<{ dni: string }>(`ordenes/${publicId}/dni`, "POST"),
   verCuit: (publicId: string) => escribir<{ cuit: string }>(`ordenes/${publicId}/cuit`, "POST"),
   marcarCumplida: (publicId: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/cumplida`, "POST"),
+  /** Transferencia o Western Union: llegó el comprobante (D-020). Con otro monto, la nota es obligatoria. */
+  confirmarPago: (publicId: string, datos: { monto: string; referencia: string; nota: string }) =>
+    escribir<OrdenDetalle>(`ordenes/${publicId}/confirmar-pago`, "POST", datos),
+  cancelarOrden: (publicId: string, nota: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/cancelar`, "POST", { nota }),
   guardarNota: (publicId: string, nota: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/nota`, "POST", { nota }),
   /** Le vuelve a mandar al comprador el mail de compra confirmada (una vez cada 10 minutos). */
   reenviarConfirmacion: (publicId: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/reenviar-confirmacion`, "POST"),

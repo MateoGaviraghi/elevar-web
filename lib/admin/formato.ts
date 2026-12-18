@@ -62,7 +62,9 @@ export const ESTADO_ORDEN: Record<string, { texto: string; tono: Tono }> = {
   FULFILLED: { texto: "Cumplida", tono: "ok" },
 };
 
-export const MEDIO_DE_PAGO: Record<string, string> = { MERCADOPAGO: "Mercado Pago", STRIPE: "Stripe", MANUAL: "Fuera del sistema" };
+export const MEDIO_DE_PAGO: Record<string, string> = {
+  MERCADOPAGO: "Mercado Pago", STRIPE: "Stripe", MANUAL: "Fuera del sistema", TRANSFER: "Transferencia", WESTERNUNION: "Western Union",
+};
 
 /** Cómo se cobró una venta cargada a mano (2026-11-27). */
 export const FORMA_MANUAL: Record<string, string> = {
@@ -109,6 +111,8 @@ export const ACCION: Record<string, string> = {
   "orden.nota": "Escribió una nota en una orden",
   "orden.ver_dni": "Vio el DNI de un comprador",
   "orden.ver_cuit": "Vio el CUIT de un comprador",
+  "orden.pago_confirmado": "Confirmó el pago de una transferencia o un Western Union",
+  "orden.cancelada": "Canceló una orden que no se pagó",
   "orden.confirmacion_reenviada": "Reenvió el mail de compra confirmada",
   "aviso.resuelto": "Resolvió un aviso de cobro",
   "aviso.pospuesto": "Pospuso un aviso de cobro",

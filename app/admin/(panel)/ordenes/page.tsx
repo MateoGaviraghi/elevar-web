@@ -13,7 +13,7 @@ import { BotonAccion, Rotulo } from "@/components/admin/lista/Botones";
 import { useAviso } from "@/components/admin/lista/Ficha";
 import { Paginacion, TAMANOS } from "@/components/admin/lista/Paginacion";
 import { ChipPunto, Tabla, Vacia, type Columna } from "@/components/admin/lista/Tabla";
-import { ESTADO, FichaOrden, espera, textoDevuelta } from "@/components/admin/ordenes/FichaOrden";
+import { FichaOrden, espera, estadoDe, textoDevuelta } from "@/components/admin/ordenes/FichaOrden";
 import { avisarContadores } from "@/components/admin/shell";
 import { panel } from "@/lib/admin/api";
 import { MEDIO_DE_PAGO, fechaHora, plata } from "@/lib/admin/formato";
@@ -35,6 +35,7 @@ type Clave = keyof typeof POR_DEFECTO;
 const ESTADOS: Opcion<string>[] = [
   { valor: "PAID", texto: "Falta dar acceso" },
   { valor: "FULFILLED", texto: "Cumplidas" },
+  { valor: "ESPERAN_COMPROBANTE", texto: "Esperan comprobante" },
   { valor: "SIN_COMPLETAR", texto: "Sin completar" },
   { valor: "PENDING", texto: "Pendientes de pago" },
   { valor: "FAILED", texto: "Pago rechazado" },
@@ -48,6 +49,8 @@ const MEDIOS: Opcion<string>[] = [
   { valor: "MERCADOPAGO", texto: "Mercado Pago" },
   { valor: "STRIPE", texto: "Stripe" },
   { valor: "MANUAL", texto: "Fuera del sistema" },
+  { valor: "TRANSFER", texto: "Transferencia" },
+  { valor: "WESTERNUNION", texto: "Western Union" },
 ];
 const FECHAS: Opcion<string>[] = [
   { valor: "", texto: "Siempre" },
@@ -257,7 +260,11 @@ function Cifras({ estado, v, enlace }: { estado: EstadoDatos<OrdenCifras>; v: ty
   return (
     <>
       <CifraFiltro href={enlace({ ...base, estado: "PAID" })} icono="candado" nombre="Falta dar acceso" detalle="Pagaron y esperan el aula" valor={d.falta_acceso} elegida={elegida("PAID")}
-        aviso={d.demoradas ? `${numero(d.demoradas)} hace más de 24 h` : undefined} />
+        aviso={[
+          d.demoradas ? `${numero(d.demoradas)} hace más de 24 h` : "",
+          // Transferencias o Western Union sin confirmar (D-020): van aparte, en el filtro «Esperan comprobante».
+          d.esperan_comprobante ? `${numero(d.esperan_comprobante)} ${d.esperan_comprobante === 1 ? "espera" : "esperan"} comprobante` : "",
+        ].filter(Boolean).join(" · ") || undefined} />
       <CifraFiltro href={enlace({ ...base, estado: "SIN_COMPLETAR" })} icono="reloj" nombre="Sin completar" detalle="No terminaron de pagar" valor={d.sin_completar} elegida={elegida("SIN_COMPLETAR")} />
       <CifraFiltro href={enlace({ ...base, estado: "FULFILLED" })} icono="inscripciones" nombre="Cumplidas" detalle="Con el aula" valor={d.cumplidas} elegida={elegida("FULFILLED")} />
       <CifraFiltro href={enlace({ ...base, estado: "DEVUELTAS" })} icono="moneda" nombre="Devueltas" detalle="Plata devuelta" valor={d.devueltas} elegida={elegida("DEVUELTAS")} />
@@ -303,7 +310,7 @@ function EstadoFila({ o }: { o: OrdenFila }) {
   if (o.refunded_at) return <ChipPunto texto={textoDevuelta(o)} tono="peligro" />;
   return (
     <span className="inline-flex flex-col items-center gap-1">
-      <ChipPunto texto={ESTADO[o.status].texto} tono={ESTADO[o.status].tono} />
+      <ChipPunto texto={estadoDe(o).texto} tono={estadoDe(o).tono} />
       {espera(o) && o.paid_at && <span className={`whitespace-nowrap font-sub text-xs font-semibold ${demorada(o) ? "text-status-error" : "text-brand-600"}`}>Pagó {hace(o.paid_at)}</span>}
     </span>
   );
@@ -314,7 +321,7 @@ function FilaMovil({ o }: { o: OrdenFila }) {
     <span className="flex flex-col gap-1.5">
       <Comprador o={o} />
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-12 text-xs text-neutral-700">
-        {o.refunded_at ? <ChipPunto texto={textoDevuelta(o)} tono="peligro" /> : <ChipPunto texto={ESTADO[o.status].texto} tono={ESTADO[o.status].tono} />}
+        {o.refunded_at ? <ChipPunto texto={textoDevuelta(o)} tono="peligro" /> : <ChipPunto texto={estadoDe(o).texto} tono={estadoDe(o).tono} />}
         <span className="font-sub text-sm font-semibold text-ink-900">{plata(o.total, o.currency)}</span>
       </span>
       <span className="pl-12 text-xs text-neutral-700">

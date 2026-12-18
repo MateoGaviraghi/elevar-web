@@ -26,6 +26,10 @@ export const TIPO_AVISO: Record<TipoAviso, { nombre: string; icono: string }> = 
 };
 
 const texto = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+
+/** En una transferencia o un Western Union sin confirmar, el mail que falló era el de los datos para pagar (D-020). */
+export const nombreAviso = (a: AvisoCobro) =>
+  a.tipo === "CONFIRMACION_FALLIDA" && !a.orden_pagada ? "No le llegaron los datos para pagar" : TIPO_AVISO[a.tipo].nombre;
 const medio = (a: AvisoCobro) => (a.medio ? MEDIO_DE_PAGO[a.medio] ?? a.medio : "El medio de pago");
 
 /** Qué pasó, en una oración. */
@@ -33,15 +37,20 @@ export function fraseAviso(a: AvisoCobro): string {
   const d = a.detalle;
   switch (a.tipo) {
     case "MONTO_DISTINTO":
+      if (d.confirmado_a_mano) return `Se confirmó a mano con ${plata(texto(d.cobrado), texto(d.moneda_cobrada) || "ARS")} recibidos y la orden es de ${plata(texto(d.total), texto(d.moneda) || "ARS")}. El motivo está en las notas internas.`;
       return `${medio(a)} aprobó ${d.cobrado ? plata(texto(d.cobrado), texto(d.moneda_cobrada) || "ARS") : "un monto distinto"} y la orden es de ${plata(texto(d.total), texto(d.moneda) || "ARS")}. No se marcó pagada.`;
     case "SIN_LUGAR":
       // El tope total del curso (D-012) o el cupo de la fecha.
       if (d.tope !== undefined) return `Pagó ${d.lugares === 1 ? "1 lugar" : `${texto(d.lugares)} lugares`} de ${texto(d.curso)} y el curso ya había llegado a su tope de ${texto(d.tope)} lugares. Hay que reubicarlo o devolverle la plata.`;
       return `Pagó ${d.lugares === 1 ? "1 lugar" : `${texto(d.lugares)} lugares`} de ${texto(d.curso)} (${fechaHora(texto(d.inicio))}) y la fecha ya estaba llena. Hay que reubicarlo o devolverle la plata.`;
     case "CONFIRMACION_FALLIDA":
-      return "El mail de compra confirmada no salió. La orden está pagada.";
+      return a.orden_pagada
+        ? "El mail de compra confirmada no salió. La orden está pagada."
+        : "El mail con los datos para pagar no salió. Mandáselos desde «Escribirle».";
     case "ALERTA_FALLIDA":
-      return "El mail de venta a ELEVAR no salió. La orden está pagada: solo faltó el aviso.";
+      return a.orden_pagada
+        ? "El mail de venta a ELEVAR no salió. La orden está pagada: solo faltó el aviso."
+        : "El mail a ELEVAR de la orden que espera el comprobante no salió. Solo faltó el aviso.";
     case "PAGO_SIN_ORDEN":
       return d.estado === "approved" || d.estado === "paid"
         ? `${medio(a)} avisó de un pago aprobado que no es de ninguna orden.`
@@ -148,7 +157,7 @@ export function FilaAviso({ a, avisar, onCambio, conOrden = false }: AccionesPro
         <CuadroIcono nombre={TIPO_AVISO[a.tipo].icono} tono={grave ? "marca" : "suave"} />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="font-display text-base font-semibold text-ink-900">{TIPO_AVISO[a.tipo].nombre}</span>
+            <span className="font-display text-base font-semibold text-ink-900">{nombreAviso(a)}</span>
             <span className={`font-sub text-[11px] font-semibold uppercase tracking-wider ${grave ? "text-status-error" : "text-ink-500"}`}>{grave ? "Urgente" : "Para mirar"}</span>
           </p>
           <p className="mt-0.5 text-sm text-ink-900">{fraseAviso(a)}</p>
