@@ -215,3 +215,14 @@ Elegido:
 - Cuando el sitio pase la ficha al formato de las fichas de Laura (su tanda 6), la vista del panel cambia sola.
 Pendiente: los textos de la modalidad E-Book en `lib/formacion-templates.ts` (`EBOOK_TEMPLATE`, del sitio) son `{{CONFIRMAR}}`; un e-book sin «Qué incluye» propio los muestra en el sitio y en la ficha. Hasta que Laura los mande, un e-book no se publica sin cargar su «Qué incluye».
 Archivos: backend `catalog/models.py`, `catalog/migrations/0007_modalidad_ebook.py`, `tests/panel/test_cursos.py`, `tests/test_checkout.py`; frontend `components/admin/cursos/{FormularioCurso,VistaFicha}.tsx`, `components/curso/ficha-imprimible.tsx` (nuevo, del sitio), `app/(site)/cursos/[slug]/imprimir/page.tsx` (del sitio), `app/admin/(panel)/cursos/page.tsx`, `lib/admin/{tipos,formato}.ts`.
+
+## D-022 — 2026-12-21 — Las notas del blog pasan a la base; el sitio las lee de ahí (revisión 2.0, tanda 4 del panel, parte A)
+Pedido (Mateo): «GO-AHEAD, A; 1 2 3» (A: en dos partes, primero la base sin cambios a la vista y después la pantalla del panel; 1: la foto se elige de una galería con las fotos que ya tiene el sitio; 2: «fijar» pone esa nota arriba de todo en /blog en lugar de la más nueva; 3: la pantalla Blog usa el mismo armado que Cursos, sin ronda de referencias).
+Elegido:
+- Aplicación `blog` en el backend, tabla `Nota`: dirección, título, gancho, bajada, categoría, texto, foto, fecha, publicada, fijada (una sola a la vez, restricción en la base). La migración `blog.0002` carga las 9 notas que estaban en el código, palabra por palabra (exportadas de `lib/blog.ts` y `lib/blog-content.ts`, sin los espacios duros de `pegar()`); no repite las que ya están. `importar_notas` hace lo mismo a mano.
+- El texto lleva marcas mínimas, una por renglón: «## » subtítulo, «- » viñeta, el resto párrafo. Se muestra siempre como texto, nunca como HTML.
+- `GET /api/v1/blog/` (solo publicadas, de la más nueva, hasta 200, con el texto) y `/api/v1/blog/<slug>/` (404 si no está publicada).
+- El sitio pide las notas con caché de 5 minutos (`revalidate = 300` en `/blog` y `/blog/<slug>`, como los cursos); una nota nueva se arma la primera vez que alguien la abre. Arriba va la fijada, si hay, y si no la más nueva. Sin `NEXT_PUBLIC_API_URL` (desarrollo sin backend) sigue leyendo las del código.
+- La foto es el nombre de una de `public/assets/blog/fotos/` (producción no guarda archivos subidos).
+Pendiente: borrar `lib/blog-content.ts` y la lista `BLOG_POSTS` cuando se confirme en producción (commit aparte). Parte B: la pantalla Blog del panel.
+Archivos: backend `blog/` (nuevo: `models.py`, `migrations/0001`, `0002`, `data/notas.json`, `services.py`, `serializers.py`, `views.py`, `urls.py`, `management/commands/importar_notas.py`), `config/settings/base.py`, `config/urls.py`, `tests/test_blog.py`; frontend `lib/blog.ts`, `components/blog/{datos,nota-datos}.ts`, `components/blog/lista.tsx`, `app/(site)/blog/{page,[slug]/page}.tsx` (del sitio).
