@@ -1,8 +1,7 @@
 // Datos de la página de una nota del blog (/blog/<slug>): la nota partida en introducción y
 // partes, una foto por parte y las notas vecinas. Sin "use client": lo usa la página del servidor.
 import type { BlogBlock } from "@/lib/blog";
-import { getBlogContent } from "@/lib/blog-content";
-import { CAPSULAS, getCapsula, type Capsula } from "./datos";
+import { getCapsulas, type Capsula } from "./datos";
 
 export interface Parte {
   titulo: string;
@@ -48,10 +47,11 @@ export function partirTitulo(t: string): { rotulo: string | null; nombre: string
   return m.length > 1 ? { rotulo: m[0], nombre: m.slice(1).join(" – ") } : { rotulo: null, nombre: t };
 }
 
-export function datosNota(slug: string): DatosNota | null {
-  const c = getCapsula(slug);
+export async function datosNota(slug: string): Promise<DatosNota | null> {
+  const CAPSULAS = await getCapsulas();
+  const c = CAPSULAS.find((x) => x.slug === slug);
   if (!c) return null;
-  const { intro, partes } = partir(getBlogContent(c.slug));
+  const { intro, partes } = partir(c.bloques);
   const fotos = [c.foto, ...CAPSULAS.filter((x) => x.slug !== c.slug).map((x) => x.foto)];
   const i = CAPSULAS.findIndex((x) => x.slug === c.slug);
   const n = CAPSULAS.length;

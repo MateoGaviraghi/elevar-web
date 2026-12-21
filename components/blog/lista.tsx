@@ -17,7 +17,7 @@ import { SplitLines } from "@/components/anim/split-lines";
 import { CommunityButton } from "@/components/common/whatsapp";
 import { BTN } from "@/components/curso/ficha-parts";
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { CAPSULAS, type Capsula } from "./datos";
+import type { Capsula } from "./datos";
 import { BAJADA, Flecha, Link, Meta, pegar } from "./piezas";
 
 if (typeof window !== "undefined") gsap.registerPlugin(Flip);
@@ -31,13 +31,13 @@ function bajarALaLista() {
 }
 
 // ── 1. Encabezado ──────────────────────────────────────────────────────────────
-function Encabezado() {
+function Encabezado({ capsulas }: { capsulas: Capsula[] }) {
   const root = useRef<HTMLDivElement>(null);
   const lane = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLSpanElement>(null);
   const num = useRef<HTMLSpanElement>(null);
-  const total = CAPSULAS.length;
-  const minutos = CAPSULAS[0]?.minutos ?? 2;
+  const total = capsulas.length;
+  const minutos = capsulas[0]?.minutos ?? 2;
 
   // La palabra ocupa todo el ancho: se mide a 100 px y se escala (tope 15 rem).
   useLayoutEffect(() => {
@@ -387,11 +387,13 @@ export function Cierre() {
   );
 }
 
-export function BlogLista() {
-  const [nueva, ...resto] = CAPSULAS;
+/** La de arriba es la fijada desde el panel; si no hay, la más nueva (D-022). Las demás, por fecha. */
+export function BlogLista({ capsulas }: { capsulas: Capsula[] }) {
+  const nueva = capsulas.find((c) => c.fijada) ?? capsulas[0]!;
+  const resto = capsulas.filter((c) => c !== nueva);
   return (
     <>
-      <Encabezado />
+      <Encabezado capsulas={capsulas} />
       <Destacada c={nueva} />
       <Todas notas={resto} />
       <Cierre />
