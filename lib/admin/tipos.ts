@@ -209,7 +209,7 @@ export interface SesionAbierta {
 
 // --- Inscripciones (etapa 5) ---------------------------------------------------------------
 
-export type Modalidad = "ASYNC" | "LIVE" | "WEBINAR" | "WORKSHOP";
+export type Modalidad = "ASYNC" | "LIVE" | "WEBINAR" | "EBOOK" | "WORKSHOP";
 export type EstadoFecha = "SCHEDULED" | "CANCELLED" | "FINISHED";
 
 export interface FechaInscripciones {

@@ -39,7 +39,7 @@ const ESTADOS: Opcion<string>[] = [
 ];
 // Sin «Taller»: el sitio sacó los talleres (KAN-30). Un taller viejo igual aparece con «Todas».
 const MODALIDADES: Opcion<string>[] = [{ valor: "", texto: "Todas" }, ...Object.entries(MODALIDAD).filter(([valor]) => valor !== "WORKSHOP").map(([valor, texto]) => ({ valor, texto }))];
-const SIGLA: Record<Modalidad, string> = { LIVE: "VIVO", WEBINAR: "WEB", ASYNC: "ASIN", WORKSHOP: "TALL" };
+const SIGLA: Record<Modalidad, string> = { LIVE: "VIVO", WEBINAR: "WEB", ASYNC: "ASIN", EBOOK: "EBOOK", WORKSHOP: "TALL" };
 const ZONA = "America/Argentina/Cordoba";
 const conFechas = (m: Modalidad) => m === "LIVE" || m === "WEBINAR";
 

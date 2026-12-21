@@ -6,9 +6,12 @@ import { BotonFicha, ChipOscuro, Rotulo } from "@/components/admin/lista/Botones
 import { Ficha } from "@/components/admin/lista/Ficha";
 import { ApiError, panel } from "@/lib/admin/api";
 import { MODALIDAD, plata } from "@/lib/admin/formato";
-import type { Categoria, CursoDatos, CursoDetalle, Modalidad } from "@/lib/admin/tipos";
+import type { Categoria, CursoDatos, CursoDetalle, Fecha, Modalidad } from "@/lib/admin/tipos";
+import type { DatosFicha } from "@/components/curso/ficha-imprimible";
+import { pegar } from "@/lib/texto";
 import { IndicadorPasos, PanelesPasos } from "./Pasos";
 import { PasoIncluye, contenidoAEnviar, contenidoDe, erroresDeContenido, resumenDeContenido, type Contenido } from "./PasoIncluye";
+import { VistaFicha } from "./VistaFicha";
 
 /**
  * El alta y la edición de un curso en una tarjeta con pasos, como el formulario del portal CESS (D-003: «el
@@ -37,7 +40,7 @@ const PASO_DE: Record<string, number> = {
 };
 /** Sin «Taller»: el sitio sacó los talleres (15-MEMORY 2026-11-04, KAN-30) y la página pública de uno da error.
  *  Un curso que ya es taller la sigue mostrando, para no cambiarle la modalidad sin querer. */
-const MODALIDADES: Modalidad[] = ["ASYNC", "LIVE", "WEBINAR"];
+const MODALIDADES: Modalidad[] = ["ASYNC", "LIVE", "WEBINAR", "EBOOK"];
 const ETIQUETAS: { valor: CursoDatos["badge"]; texto: string }[] = [
   { valor: "", texto: "Ninguna" },
   { valor: "NUEVO", texto: "Nuevo" },
@@ -287,7 +290,7 @@ export function FormularioCurso({ abierta, cursoId, categorias, origen, onCerrar
                 <PasoFicha b={b!} errores={errores} poner={poner} />
                 <PasoTemario b={b!} errores={errores} poner={poner} ponerTexto={ponerTexto} />
                 <PasoIncluye c={b!.contenido} modalidad={b!.datos.modality} errores={errores} poner={ponerContenido} />
-                <PasoRevisar b={b!} categorias={categorias} nuevo={nuevo} alIr={irA} />
+                <PasoRevisar b={b!} categorias={categorias} nuevo={nuevo} alIr={irA} fechas={detalle.estado.tipo === "listo" ? detalle.estado.datos?.fechas ?? [] : []} />
               </PanelesPasos>
               {/* Enter en un campo avanza o guarda, como el botón principal. */}
               <button type="submit" hidden aria-hidden tabIndex={-1} />
@@ -479,8 +482,37 @@ function PasoTemario({ b, errores, poner, ponerTexto }: PasoProps & { ponerTexto
   );
 }
 
-/** Todo lo cargado, por paso, con «Cambiar» para volver a cada uno. */
-function PasoRevisar({ b, categorias, nuevo, alIr }: { b: Borrador; categorias: Categoria[]; nuevo: boolean; alIr: (n: number) => void }) {
+/**
+ * Lo escrito en el formulario como lo lee la ficha para imprimir del sitio (D-021), con los mismos arreglos de
+ * texto que le hace el sitio al curso (`paraMostrar` en `lib/api.ts`). La fecha es la próxima programada, como la
+ * primera de la lista pública.
+ */
+function fichaDe(b: Borrador, fechas: Fecha[]): DatosFicha {
+  const d = b.datos;
+  const ahora = Date.now();
+  const proxima = fechas.filter((f) => f.status === "SCHEDULED" && new Date(f.starts_at).getTime() >= ahora)
+    .sort((x, y) => x.starts_at.localeCompare(y.starts_at))[0];
+  const usd = b.precioUsd.trim() ? plataTexto(b.precioUsd) : null;
+  return {
+    code: d.code.trim() || "—",
+    code_suffix: d.modality === "LIVE" && d.code_suffix.trim() ? d.code_suffix.trim() : null,
+    title: pegar(d.title.trim() || "Curso sin título"),
+    modality: d.modality as DatosFicha["modality"],
+    price: plataTexto(b.precio) ?? "0.00",
+    price_usd: usd,
+    duration_hours: d.duration_hours,
+    instructor: d.instructor_names.trim() ? { name: d.instructor_names.trim(), role: pegar(d.instructor_role.trim()) } : null,
+    objectives: pegar(d.objectives.trim()),
+    syllabus: b.temario.split("\n").map((l) => l.trim()).filter(Boolean).map(pegar),
+    ...contenidoAEnviar(b.contenido),
+    sessions: proxima && (d.modality === "LIVE" || d.modality === "WEBINAR")
+      ? [{ id: proxima.id, starts_at: proxima.starts_at, ends_at: proxima.ends_at, timezone: proxima.timezone, capacity: proxima.capacity, seats_available: null, status: proxima.status, meetings: proxima.encuentros }]
+      : [],
+  };
+}
+
+/** Todo lo cargado, por paso, con «Cambiar» para volver a cada uno, y la ficha como sale en el sitio. */
+function PasoRevisar({ b, categorias, nuevo, alIr, fechas }: { b: Borrador; categorias: Categoria[]; nuevo: boolean; alIr: (n: number) => void; fechas: Fecha[] }) {
   const d = b.datos;
   const p = plataTexto(b.precio);
   const u = b.precioUsd.trim() ? plataTexto(b.precioUsd) : null;
@@ -529,6 +561,7 @@ function PasoRevisar({ b, categorias, nuevo, alIr }: { b: Borrador; categorias: 
           </section>
         ))}
       </div>
+      <VistaFicha datos={fichaDe(b, fechas)} pdfUrl={d.pdf_url} />
     </div>
   );
 }

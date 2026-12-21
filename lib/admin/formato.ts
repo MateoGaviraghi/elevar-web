@@ -78,6 +78,7 @@ export const MODALIDAD: Record<string, string> = {
   ASYNC: "Asincrónico",
   LIVE: "En vivo",
   WEBINAR: "Webinar",
+  EBOOK: "E-Book",
   WORKSHOP: "Taller",
 };
 
