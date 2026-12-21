@@ -152,8 +152,8 @@ export function Direccion() {
               <Seal className="absolute -bottom-10 right-4 h-28 w-28 md:h-36 md:w-36 lg:-right-10" />
             </div>
             <div data-reveal="" className="dr-intro lg:pt-6">
-              <p className="dr-in font-medium text-brand-400">{LAURA.role}</p>
-              <p className="dr-in mt-4 font-display text-2xl font-medium leading-snug tracking-tight text-neutral-0 md:text-3xl">{LAURA.lead}</p>
+              <p className="dr-in font-semibold text-brand-400">{LAURA.role}</p>
+              <p className="dr-in mt-4 font-display text-2xl font-normal leading-snug tracking-tight text-neutral-0 md:text-3xl">{LAURA.lead}</p>
               <p className="dr-in mt-6 leading-relaxed text-neutral-300">{pegar(`Experta técnica y evaluadora coordinadora en el ${LAURA.seal.detail} (OAA).`)}</p>
               <div className="dr-in mt-8">
                 <a href={LAURA.cv} download={LAURA.cvFileName} className={CV_BUTTON}>

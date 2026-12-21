@@ -76,7 +76,7 @@ export function AvisoEnviado({ email, onClose }: { email: string; onClose: () =>
   }, [onClose]);
 
   return createPortal(
-    <div ref={root} className="fixed inset-0 z-[70] flex items-center justify-center p-4 [perspective:1400px]">
+    <div ref={root} className="letra-elevar fixed inset-0 z-[70] flex items-center justify-center p-4 [perspective:1400px]">
       <div aria-hidden onClick={onClose} className="av-veil absolute inset-0 bg-ink-900/55 backdrop-blur-[2px]" />
       <div
         ref={card}

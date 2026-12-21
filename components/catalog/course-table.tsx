@@ -144,7 +144,7 @@ function Row({ c, muted, onEnter }: { c: Course; muted?: boolean; onEnter: (c: C
       <M className="font-mono text-sm font-semibold tabular-nums text-brand-600">{c.code}</M>
       {/* Título: dos líneas como máximo, sin cortar en el celular. */}
       <span className="ct-title mt-1 block overflow-hidden md:mt-0">
-        <span className="ct-in block text-[17px] font-medium leading-snug [text-wrap:balance] transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] md:text-lg md:group-hover:translate-x-2">
+        <span className="ct-in block text-[17px] font-semibold leading-snug [text-wrap:balance] transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] md:text-lg md:group-hover:translate-x-2">
           {c.title}
         </span>
       </span>
@@ -182,7 +182,7 @@ function GroupBlock({ g, modality, onEnter }: { g: Group; modality: Modality; on
         </div>
       )}
       {/* Encabezado de columnas (escritorio) solo en el primer grupo o sin título. */}
-      <div className={`ct-head relative hidden grid-cols-[5.5rem_minmax(0,1fr)_11.5rem_8.5rem_7rem_1.5rem] gap-6 pb-3 pt-6 text-xs font-medium text-neutral-700 md:grid ${g.title ? "" : "pt-0"}`}>
+      <div className={`ct-head relative hidden grid-cols-[5.5rem_minmax(0,1fr)_11.5rem_8.5rem_7rem_1.5rem] gap-6 pb-3 pt-6 text-xs font-semibold text-neutral-700 md:grid ${g.title ? "" : "pt-0"}`}>
         <M>Código</M>
         <M>{modality === "WEBINAR" ? "Webinar" : "Curso"}</M>
         <M>{COLS[modality]}</M>
@@ -367,7 +367,7 @@ function Pills({ active, counts, onPick }: { active: string; counts: Record<stri
                   aria-selected={on}
                   data-pill={m.slug}
                   onClick={() => onPick(m.slug)}
-                  className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ${t} ${
+                  className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${t} ${
                     on ? (ink ? "text-ink-900" : "text-neutral-0") : ink ? "text-neutral-300 hover:text-neutral-0" : "text-ink-700 hover:text-ink-900"
                   }`}
                 >
@@ -493,7 +493,7 @@ function Hero({ info, items, onSeeList }: { info: ModalityInfo; items: Course[];
               </h1>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-3 pt-3 md:gap-6 md:pt-6">
-              <span className="font-display text-2xl font-medium tabular-nums md:text-5xl">
+              <span className="font-display text-2xl font-semibold tabular-nums md:text-5xl">
                 <span ref={num}>{count}</span>
               </span>
               <button
@@ -726,7 +726,7 @@ export function CourseCatalog({ courses, initial }: { courses: Course[]; initial
             ) : (
               <div className="ct-head relative max-w-2xl pb-10">
                 <p className="overflow-hidden font-display text-3xl font-semibold tracking-tight text-ink-900 md:text-4xl">
-                  <span className="ct-in block">{isEbook ? "Estamos preparando los primeros e‑books." : "Pronto hay cursos nuevos en esta modalidad."}</span>
+                  <span className="ct-in block [text-wrap:balance]">{pegar(isEbook ? "Estamos preparando los primeros e‑books." : "Pronto hay cursos nuevos en esta modalidad.")}</span>
                 </p>
                 <p className="mt-4 overflow-hidden text-lg text-neutral-600">
                   <span className="ct-in block">Escribinos y te avisamos apenas estén disponibles.</span>

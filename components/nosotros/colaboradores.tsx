@@ -43,7 +43,7 @@ export function Colaboradores() {
           <SplitLines className="font-display text-[clamp(2.2rem,4.6vw,4rem)] font-semibold leading-[1.04] tracking-tight text-ink-900 [text-wrap:balance]">
             {COLABORADORES.title}
           </SplitLines>
-          <p className="cb-lead font-display text-[clamp(1.4rem,2.2vw,2rem)] font-medium leading-[1.3] tracking-tight text-ink-900">
+          <p className="cb-lead font-display text-[clamp(1.4rem,2.2vw,2rem)] font-normal leading-[1.3] tracking-tight text-ink-900">
             {COLABORADORES.lead.map(([t, hl], i) =>
               hl ? (
                 <span

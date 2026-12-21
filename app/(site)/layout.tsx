@@ -8,7 +8,8 @@ import { VolverArriba } from "@/components/anim/volver-arriba";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    // `contents`: el envoltorio no arma caja propia; solo da la letra de ELEVAR (tanda 5).
+    <div className="letra-elevar contents">
       <SmoothScroll />
       <ScrollManager />
       <Header />
@@ -17,6 +18,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <VolverArriba />
       <WhatsAppFab />
       <CartDrawer />
-    </>
+    </div>
   );
 }

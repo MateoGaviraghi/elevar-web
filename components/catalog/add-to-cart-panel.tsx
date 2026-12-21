@@ -134,7 +134,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
             <span className="font-display text-3xl font-semibold text-ink-900">
               {formatARS(course.price)}
             </span>
-            <span className="text-xs font-medium uppercase tracking-wider text-neutral-700">
+            <span className="text-xs font-semibold uppercase tracking-wider text-neutral-700">
               {course.currency} · por participante
             </span>
           </div>
@@ -179,7 +179,7 @@ export function AddToCartPanel({ course }: { course: Course }) {
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium text-ink-900">
+                      <span className="block text-sm font-semibold text-ink-900">
                         {fechaEnPantalla(etiquetaDeFecha(s))}
                       </span>
                       <span

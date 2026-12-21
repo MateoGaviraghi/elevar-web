@@ -203,7 +203,7 @@ function PaisList({
       ref={panel}
       data-lenis-prevent
       style={{ position: "fixed", left: pos.left, width: pos.width, ...(pos.up ? { bottom: window.innerHeight - pos.top } : { top: pos.top }) }}
-      className="z-[80] border opacity-0 border-neutral-200 bg-neutral-0 shadow-[0_8px_8px_-4px_rgba(10,22,40,0.12)]"
+      className="letra-elevar z-[80] border opacity-0 border-neutral-200 bg-neutral-0 shadow-[0_8px_8px_-4px_rgba(10,22,40,0.12)]"
     >
       <div className="border-b border-neutral-200 px-3 py-2.5">
         <input

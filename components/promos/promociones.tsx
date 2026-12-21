@@ -20,7 +20,7 @@ import { addItem, openCartDrawer } from "@/lib/cart";
 import { onCollectionChange } from "@/lib/local-db";
 import { CONTACT } from "@/lib/contact";
 import { formatARS, formatDate } from "@/lib/formatters";
-import { etiquetaDeFecha, variosEncuentros } from "@/lib/encuentros";
+import { etiquetaDeFecha, fechaEnPantalla, variosEncuentros } from "@/lib/encuentros";
 import { MODALITIES } from "@/lib/formacion-modalities";
 import { MODALITY_TEMPLATES } from "@/lib/formacion-templates";
 import { PROMOS_SEED, computePricing } from "@/lib/promos";
@@ -245,7 +245,7 @@ function CoursePicker({ courses, value, onChange }: { courses: Course[]; value: 
                     <span className="block text-xs text-neutral-700">
                       {c.code} · {modalityShort(c)}
                     </span>
-                    <span className="block truncate text-sm font-medium text-ink-900">{c.title}</span>
+                    <span className="block truncate text-sm font-semibold text-ink-900">{c.title}</span>
                   </span>
                   <span className="text-sm tabular-nums text-ink-700">{formatARS(c.price)}</span>
                 </button>
@@ -430,7 +430,7 @@ function Calculator({ courses, promos, group }: { courses: Course[]; promos: Pro
               <li>
                 {qty} × {formatARS(course.price)} por participante
               </li>
-              {session && <li>{variosEncuentros(session) ? etiquetaDeFecha(session) : `Comienza el ${formatDate(session.starts_at)}`}</li>}
+              {session && <li>{variosEncuentros(session) ? fechaEnPantalla(etiquetaDeFecha(session)) : `Comienza el ${formatDate(session.starts_at)}`}</li>}
               <li>El descuento se aplica solo en el carrito.</li>
             </ul>
             <button ref={cta} type="button" onClick={add} className={`${BTN.primary} mt-5 w-full before:bg-neutral-0 hover:text-ink-900`}>
@@ -460,7 +460,7 @@ function Abroad() {
     <section ref={ref} data-tone="dark" className="bg-ink-900 py-16 text-neutral-0 md:py-24">
       <Container>
         <div className="pa-rule h-px origin-left bg-neutral-0/20" />
-        <div className="grid gap-8 pt-10 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-end md:gap-14 md:pt-14">
+        <div className="grid gap-8 pt-10 md:pt-14 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-end lg:gap-14">
           <p className="overflow-hidden font-display text-[clamp(4rem,10vw,8rem)] font-semibold leading-[0.9] tracking-[-0.02em] text-brand-500">
             <span className="pa-big block">−{PAYMENT_PCT} %</span>
           </p>

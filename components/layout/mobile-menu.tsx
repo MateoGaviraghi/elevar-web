@@ -293,7 +293,7 @@ function SubList({ id, onPick, cargar }: { id: SubId; onPick: () => void; cargar
             key={l.href}
             href={l.href}
             onClick={onPick}
-            className="mm-sub-item group/l inline-flex min-h-[44px] items-center gap-3 text-sm font-medium text-neutral-0"
+            className="mm-sub-item group/l inline-flex min-h-[44px] items-center gap-3 text-sm font-semibold text-neutral-0"
           >
             <span className="h-px w-4 bg-brand-500 transition-all duration-500 group-hover/l:w-7" />
             {l.label}

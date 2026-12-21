@@ -450,7 +450,7 @@ export function CommunityModal({
             >
               <WhatsAppIcon className="h-5 w-5" /> Entrar al grupo
             </a>
-            <button type="button" onClick={onClose} className="cm-ok mt-3 text-xs font-medium text-neutral-400 underline-offset-4 hover:text-neutral-600 hover:underline">
+            <button type="button" onClick={onClose} className="cm-ok mt-3 text-xs font-semibold text-neutral-400 underline-offset-4 hover:text-neutral-600 hover:underline">
               Cerrar
             </button>
           </div>
@@ -472,7 +472,7 @@ export function CommunityModal({
               <a href="/privacidad" target="_blank" rel="noopener" className="font-semibold text-ink-900 underline underline-offset-2 hover:text-brand-600">política de privacidad</a>, incluido que mis datos se guarden en Estados Unidos.
             </Casilla>
             {sendError && (
-              <p role="alert" className="border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-700">
+              <p role="alert" className="border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-700">
                 {sendError}
               </p>
             )}

@@ -65,10 +65,10 @@ export function MisionVision() {
               <SplitLines as="h2" className="font-display text-5xl font-semibold tracking-tight md:text-6xl">
                 {b.title}
               </SplitLines>
-              <p className="mv-text mt-7 text-lg leading-[1.85] text-neutral-300">
+              <p className="mv-text mt-7 pr-1 text-lg leading-[1.85] text-neutral-300">
                 {b.text.map(([t, hl], k) =>
                   hl ? (
-                    <mark key={k} className={`${MARKER} font-medium text-neutral-0`}>
+                    <mark key={k} className={`${MARKER} font-semibold text-neutral-0`}>
                       {t}
                     </mark>
                   ) : (

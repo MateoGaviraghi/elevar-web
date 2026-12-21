@@ -56,7 +56,7 @@ export function Header() {
               <CommunityButton
                 tone="bare"
                 label="Comunidad WhatsApp"
-                className="text-[11px] font-medium uppercase tracking-wider text-neutral-400 hover:text-[#25D366]"
+                className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 hover:text-[#25D366]"
               />
               <a
                 href={PLATAFORMA_URL}
@@ -145,7 +145,7 @@ function NavLink({
       href={href}
       onMouseEnter={onEnter}
       onFocus={onEnter}
-      className="group relative py-1 text-sm font-medium text-ink-800 transition-colors hover:text-ink-900"
+      className="group relative py-1 text-sm font-semibold text-ink-800 transition-colors hover:text-ink-900"
     >
       {label}
       <span
@@ -267,7 +267,7 @@ function DesktopNav({ isActive }: { isActive: (href: string) => boolean }) {
       aria-expanded={active === id}
       aria-haspopup="true"
       aria-controls={`panel-${id}`}
-      className="group relative inline-flex items-center gap-1 py-1 text-sm font-medium text-ink-800 outline-none transition-colors hover:text-ink-900"
+      className="group relative inline-flex items-center gap-1 py-1 text-sm font-semibold text-ink-800 outline-none transition-colors hover:text-ink-900"
     >
       {label}
       <svg
@@ -382,7 +382,7 @@ function PanelContent({
               </svg>
             </span>
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 text-sm font-medium text-ink-900">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-ink-900">
                 {c.label}
                 <span className="-translate-x-1 text-brand-500 opacity-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
                   →
@@ -401,7 +401,7 @@ function PanelContent({
               key={l.href}
               href={l.href}
               onClick={onPick}
-              className="nav-item group/l flex items-center gap-3 py-2 text-sm font-medium text-ink-900 outline-none"
+              className="nav-item group/l flex items-center gap-3 py-2 text-sm font-semibold text-ink-900 outline-none"
             >
               <span className="h-px w-4 bg-neutral-300 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/l:w-7 group-hover/l:bg-brand-500 group-focus-visible/l:w-7 group-focus-visible/l:bg-brand-500" />
               {l.label}

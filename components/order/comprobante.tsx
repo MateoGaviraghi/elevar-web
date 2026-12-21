@@ -151,7 +151,7 @@ function Documento({ d }: { d: Datos }) {
             {d.comprador.map((f) => (
               <div key={f.etiqueta} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
                 <dt className="text-neutral-500">{f.etiqueta}</dt>
-                <dd className="break-words font-medium text-ink-900">{f.valor}</dd>
+                <dd className="break-words font-semibold text-ink-900">{f.valor}</dd>
               </div>
             ))}
           </dl>
@@ -242,7 +242,7 @@ function Documento({ d }: { d: Datos }) {
         {d.pago.map((p) => (
           <div key={p.etiqueta}>
             <p className={ETIQUETA}>{p.etiqueta}</p>
-            <p className="mt-1 text-sm font-medium text-ink-900">{p.valor}</p>
+            <p className="mt-1 text-sm font-semibold text-ink-900">{p.valor}</p>
           </div>
         ))}
       </div>

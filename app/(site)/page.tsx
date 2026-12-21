@@ -27,7 +27,7 @@ export default function HomePage() {
       <HeroCarousel />
       <ServicesSection />
       <ParallaxBand image="/assets/mockup/m4.jpg">
-        <p className="max-w-3xl font-display text-2xl font-medium leading-snug tracking-tight md:text-[2.4rem]">
+        <p className="max-w-3xl font-display text-2xl font-normal leading-snug tracking-tight md:text-[2.4rem]">
           {pegar("Trabajamos junto a laboratorios de alimentos, ambiente, minería y salud en toda América Latina.")}
         </p>
       </ParallaxBand>

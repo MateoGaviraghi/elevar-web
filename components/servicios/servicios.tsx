@@ -221,7 +221,7 @@ function Banda({ s, i }: { s: Servicio; i: number }) {
                           <Check className="h-4 w-4" />
                         </span>
                       )}
-                      <span className={`flex-1 text-[15px] font-medium leading-snug [text-wrap:balance] transition-colors duration-500 group-hover:text-neutral-0 ${oscura ? "text-neutral-100" : "text-ink-900"}`}>{p.t}</span>
+                      <span className={`flex-1 text-[15px] font-semibold leading-snug [text-wrap:balance] transition-colors duration-500 group-hover:text-neutral-0 ${oscura ? "text-neutral-100" : "text-ink-900"}`}>{p.t}</span>
                     </span>
                   </Link>
                 </li>
@@ -408,7 +408,7 @@ function Bloque({ inc }: { inc: BloqueInc }) {
                       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-neutral-0">
                         <img src={p.img} alt="" aria-hidden className="h-10 w-10 object-contain" />
                       </span>
-                      <span className="text-[15px] font-medium leading-snug text-neutral-100 [text-wrap:balance]">{p.t}</span>
+                      <span className="text-[15px] font-semibold leading-snug text-neutral-100 [text-wrap:balance]">{p.t}</span>
                     </div>
                   </li>
                 ))}

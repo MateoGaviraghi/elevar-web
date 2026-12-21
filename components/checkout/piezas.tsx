@@ -58,7 +58,7 @@ export function LineField({
     <label className="group block">
       {label && (
         <span
-          className={`block text-[13px] font-medium transition-colors ${
+          className={`block text-[13px] font-semibold transition-colors ${
             dark ? "text-neutral-0/60 group-focus-within:text-brand-300" : "text-neutral-700 group-focus-within:text-brand-600"
           }`}
         >
@@ -82,7 +82,7 @@ export function LineField({
             }
           }}
           className={`w-full bg-transparent outline-none ${
-            big ? "pb-3 pt-2 font-display text-[28px] font-medium tracking-tight sm:text-[40px]" : "pb-2.5 pt-2 text-[17px]"
+            big ? "pb-3 pt-2 font-display text-[28px] font-normal tracking-tight sm:text-[40px]" : "pb-2.5 pt-2 text-[17px]"
           } ${dark ? "text-neutral-0 placeholder:text-neutral-0/25" : "text-ink-900 placeholder:text-neutral-500"}`}
         />
         <span
@@ -150,7 +150,7 @@ export function BoxField({
         )}
       </span>
       {error ? (
-        <span className="mt-1 block text-xs font-medium text-red-600">{error}</span>
+        <span className="mt-1 block text-xs font-semibold text-red-600">{error}</span>
       ) : (
         hint && <span className="mt-1.5 block text-xs leading-snug text-neutral-700">{pegar(hint)}</span>
       )}
@@ -504,7 +504,7 @@ export function Cupon({ co, tono = "oscuro" }: { co: Checkout; tono?: Tono }) {
   return (
     <details ref={ref} open={!!co.couponError} className="group/cupon">
       <summary
-        className={`cursor-pointer list-none text-sm font-medium underline underline-offset-4 transition-colors [&::-webkit-details-marker]:hidden ${
+        className={`cursor-pointer list-none text-sm font-semibold underline underline-offset-4 transition-colors [&::-webkit-details-marker]:hidden ${
           dark ? "text-neutral-0 hover:text-brand-300" : "text-ink-900 hover:text-brand-600"
         }`}
       >
@@ -552,7 +552,7 @@ export function LineasOrden({ co, tono = "oscuro" }: { co: Checkout; tono?: Tono
                 {sinViuda(item.titleSnapshot)}
               </p>
               {gone && (
-                <p className={`mt-1 flex flex-wrap items-center gap-x-3 text-xs font-medium ${dark ? "text-brand-300" : "text-brand-600"}`}>
+                <p className={`mt-1 flex flex-wrap items-center gap-x-3 text-xs font-semibold ${dark ? "text-brand-300" : "text-brand-600"}`}>
                   {v.unavailable_reason ?? "Ya no está disponible."}
                   <button type="button" onClick={() => co.quitar(item)} className="font-semibold underline underline-offset-2">
                     Quitar
@@ -634,7 +634,7 @@ export function AvisosOrden({ co, tono = "claro" }: { co: Checkout; tono?: Tono 
 function Aviso({ tono, children }: { tono: Tono; children: React.ReactNode }) {
   return (
     <p
-      className={`mt-6 border px-4 py-3 text-sm font-medium ${
+      className={`mt-6 border px-4 py-3 text-sm font-semibold ${
         tono === "oscuro" ? "border-brand-500/50 bg-brand-500/10 text-brand-200" : "border-red-200 bg-red-50 text-red-700"
       }`}
     >
@@ -678,7 +678,7 @@ export function CheckoutShell({ children, tono = "claro" }: { children: React.Re
           <Link href="/" className="font-display text-lg font-bold tracking-tight text-neutral-0">
             ELEVAR
           </Link>
-          <span className="flex items-center gap-2 text-xs font-medium text-neutral-0/60">
+          <span className="flex items-center gap-2 text-xs font-semibold text-neutral-0/60">
             <Lock /> Compra segura
           </span>
         </div>

@@ -74,7 +74,7 @@ export function FichaImprimible({ course, id = "ficha-pdf", className = "" }: { 
         {facts.map(([k, v]) => (
           <div key={k} className="border-t border-neutral-200 pt-2">
             <dt className="text-[10px] font-semibold uppercase tracking-widest text-neutral-700">{k}</dt>
-            <dd className="text-[13px] font-medium text-ink-900">{v}</dd>
+            <dd className="text-[13px] font-semibold text-ink-900">{v}</dd>
           </div>
         ))}
       </dl>

@@ -141,7 +141,7 @@ export function CourseFicha({ data }: { data: FichaData }) {
                 <SyllabusRows course={course} />
                 <div className="mt-10 flex flex-col gap-5 border-t border-neutral-0/15 pt-8 md:flex-row md:items-center md:justify-between">
                   <p className="font-display text-xl font-semibold text-neutral-0">
-                    {isFree(course) ? "La inscripción es gratuita." : `¿Te sirve este temario? Inscribite por ${priceARS(course)}.`}
+                    {isFree(course) ? "La inscripción es gratuita." : `¿Te sirve este temario? Inscribite por\u00A0${priceARS(course)}.`}
                   </p>
                   <Ctas course={course} className="shrink-0" />
                 </div>

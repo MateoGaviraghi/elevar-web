@@ -79,13 +79,13 @@ export function CardPreview({
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="text-[9px] uppercase tracking-widest text-neutral-0/50">Titular</p>
-              <p className="truncate font-medium uppercase tracking-wide text-neutral-0">
+              <p className="truncate font-semibold uppercase tracking-wide text-neutral-0">
                 {name || "NOMBRE APELLIDO"}
               </p>
             </div>
             <div className="text-right">
               <p className="text-[9px] uppercase tracking-widest text-neutral-0/50">Vence</p>
-              <p className="font-medium tabular-nums text-neutral-0">{expiry || "MM/AA"}</p>
+              <p className="font-semibold tabular-nums text-neutral-0">{expiry || "MM/AA"}</p>
             </div>
           </div>
         </div>

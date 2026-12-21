@@ -10,6 +10,14 @@ html {
 /* Saltos de línea (regla de Mateo, 2026-10-26): nunca una palabra sola en la última línea.
  * En la capa base, así las clases text-balance de cada título siguen mandando. Las frases
  * partidas en una palabra de enlace las evita pegar() (lib/texto.ts). */
+/* Sitio público en Titillium Web (tanda 5, 2026-12-21). Las clases font-display y font-sans siguen igual:
+   dentro de este bloque sus variables apuntan a Titillium, así el panel conserva DM Sans e Inter. */
+.letra-elevar {
+  --font-dm-sans: var(--font-titillium);
+  --font-inter: var(--font-titillium);
+  font-family: var(--font-titillium), ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   p, li, dd, dt, figcaption, blockquote, label {
     text-wrap: pretty;

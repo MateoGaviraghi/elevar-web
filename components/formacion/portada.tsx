@@ -266,7 +266,7 @@ function Upcoming({ courses }: { courses: Course[] }) {
               {first.code} · {first.modality === "WEBINAR" ? "Webinar" : "Curso en vivo"}
             </p>
             <h3 className="mt-3 font-display text-2xl font-semibold leading-snug tracking-tight md:text-4xl">{first.title}</h3>
-            {s && <p className="mt-4 text-neutral-300">{s.short} · {s.time}{first.instructor?.name ? ` · ${first.instructor.name}` : ""}</p>}
+            {s && <p className="mt-4 text-neutral-300">{pegar(`${s.short} ·\u00A0${s.time}`)}{first.instructor?.name ? ` · ${first.instructor.name}` : ""}</p>}
           </div>
           <div className="pu-in flex flex-col items-start gap-3 md:items-end">
             <span className="text-2xl font-semibold tabular-nums">{priceARS(first)}</span>
@@ -286,12 +286,12 @@ function Upcoming({ courses }: { courses: Course[] }) {
               // de cursos): con pegar() «en el Laboratorio Microbiológico» quedaba entero y se salía a 360.
               return (
                 <li key={c.id} className="pu-row relative">
-                  <Link href={`/cursos/${c.slug}`} className="group grid grid-cols-[4rem_minmax(0,1fr)_1.5rem] items-baseline gap-3 py-5 md:grid-cols-[6rem_5rem_minmax(0,1fr)_10rem_7rem_1.5rem] md:gap-6">
-                    <span className="block overflow-hidden"><span className="pu-txt block whitespace-nowrap font-display text-base font-semibold tabular-nums md:text-lg">{d ? `${d.day} ${d.month}` : ""}</span></span>
-                    <span className="hidden overflow-hidden md:block"><span className="pu-txt block font-mono text-sm font-semibold text-brand-400">{c.code}</span></span>
-                    <span className="block overflow-hidden"><span className="pu-txt block text-balance text-sm leading-snug text-neutral-200 transition-colors duration-500 group-hover:text-neutral-0 md:text-base">{c.title.replace(/\s+(\S+)$/u, "\u00A0$1")}</span></span>
-                    <span className="hidden overflow-hidden md:block"><span className="pu-txt block text-sm text-neutral-400">{si?.time}</span></span>
-                    <span className="hidden overflow-hidden text-right md:block"><span className={`pu-txt block text-sm font-semibold ${isFree(c) ? "text-brand-400" : ""}`}>{priceARS(c)}</span></span>
+                  <Link href={`/cursos/${c.slug}`} className="group grid grid-cols-[4rem_minmax(0,1fr)_1.5rem] items-baseline gap-3 py-5 lg:grid-cols-[6rem_5rem_minmax(0,1fr)_10rem_7rem_1.5rem] lg:gap-6">
+                    <span className="block overflow-hidden"><span className="pu-txt block whitespace-nowrap font-display text-base font-semibold tabular-nums lg:text-lg">{d ? `${d.day} ${d.month}` : ""}</span></span>
+                    <span className="hidden overflow-hidden lg:block"><span className="pu-txt block font-mono text-sm font-semibold text-brand-400">{c.code}</span></span>
+                    <span className="block overflow-hidden"><span className="pu-txt block text-balance text-sm leading-snug text-neutral-200 transition-colors duration-500 group-hover:text-neutral-0 lg:text-base">{c.title.replace(/\s+(\S+)$/u, "\u00A0$1")}</span></span>
+                    <span className="hidden overflow-hidden lg:block"><span className="pu-txt block text-sm text-neutral-400">{si?.time}</span></span>
+                    <span className="hidden overflow-hidden text-right lg:block"><span className={`pu-txt block text-sm font-semibold ${isFree(c) ? "text-brand-400" : ""}`}>{priceARS(c)}</span></span>
                     <Arrow className="justify-self-end text-brand-400 opacity-0 transition-all duration-500 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100" />
                   </Link>
                   <span aria-hidden className="pu-rule absolute inset-x-0 bottom-0 h-px origin-left bg-neutral-0/15" />
@@ -326,7 +326,7 @@ function Teach() {
               <span className="block overflow-hidden"><span className="pt-title block">Antes de inscribirte,</span></span>
               <span className="block overflow-hidden"><span className="pt-title block">mirá lo que recibís</span></span>
             </h2>
-            <p className="pt-in mt-5 max-w-md text-lg leading-relaxed text-ink-700">
+            <p className="pt-in mt-5 text-lg leading-relaxed text-ink-700 lg:max-w-md">
               {pegar("La ficha con el temario, el comprobante de tu inscripción y el certificado cuando terminás.")}
             </p>
             <ul className="mt-8">

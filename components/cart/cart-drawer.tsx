@@ -325,7 +325,7 @@ export function CartDrawer() {
             {hint && (
               <div className="cd-row shrink-0 border-b border-neutral-200 px-6 py-4">
                 <p
-                  className={`text-sm font-medium ${
+                  className={`text-sm font-semibold ${
                     hint.missing === 0 ? "text-emerald-700" : "text-ink-900"
                   }`}
                   aria-live="polite"
@@ -351,7 +351,7 @@ export function CartDrawer() {
                   <li key={lineKey(item)} className="cd-row flex items-start gap-4 px-6 py-5">
                     <ModalityThumb modality={item.modality} code={item.code} className="h-16 w-16 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium leading-snug text-ink-900">{item.titleSnapshot}</p>
+                      <p className="text-sm font-semibold leading-snug text-ink-900">{item.titleSnapshot}</p>
                       {item.sessionLabel && (
                         <p className="mt-1 text-xs text-neutral-500">{fechaEnPantalla(item.sessionLabel)}</p>
                       )}
@@ -364,7 +364,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => removeItem(item.courseId, item.sessionId)}
-                          className="text-xs font-medium text-neutral-500 underline-offset-4 transition-colors hover:text-red-600 hover:underline"
+                          className="text-xs font-semibold text-neutral-500 underline-offset-4 transition-colors hover:text-red-600 hover:underline"
                         >
                           Quitar
                         </button>
@@ -382,12 +382,12 @@ export function CartDrawer() {
             <div className="cd-total shrink-0 border-t border-neutral-200 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-neutral-500">Subtotal</span>
-                <span className="font-medium text-ink-900">{pricing ? formatARS(pricing.subtotal) : "…"}</span>
+                <span className="font-semibold text-ink-900">{pricing ? formatARS(pricing.subtotal) : "…"}</span>
               </div>
               {discountTotal > 0 && (
                 <div className="mt-2 flex items-center justify-between text-sm">
                   <span className="text-emerald-700">Descuentos</span>
-                  <span className="font-medium text-emerald-700">−{formatARS(discountTotal)}</span>
+                  <span className="font-semibold text-emerald-700">−{formatARS(discountTotal)}</span>
                 </div>
               )}
               <div className="mt-3 flex items-baseline justify-between border-t border-neutral-200 pt-3">
@@ -404,7 +404,7 @@ export function CartDrawer() {
               </Link>
               <Link
                 href="/carrito"
-                className="mt-3 block text-center text-xs font-medium text-neutral-500 underline-offset-4 transition-colors hover:text-brand-600 hover:underline"
+                className="mt-3 block text-center text-xs font-semibold text-neutral-500 underline-offset-4 transition-colors hover:text-brand-600 hover:underline"
               >
                 Ver carrito completo · cupón y participantes
               </Link>

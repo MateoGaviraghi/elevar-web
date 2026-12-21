@@ -36,7 +36,7 @@ export function PaseImpreso({ d }: { d: DatosPase }) {
         <div className="im-papel relative overflow-hidden bg-brand-600 text-neutral-0 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
           <Anillos className="pointer-events-none absolute -right-16 -top-16 h-80 w-80 text-neutral-0/20 lg:-right-20 lg:-top-20 lg:h-96 lg:w-96" />
           <div className="relative p-6 lg:p-8">
-            <div className="flex items-center justify-between text-[12px] font-medium">
+            <div className="flex items-center justify-between text-[12px] font-semibold">
               <span>ELEVAR · Pase de inscripción</span>
               <span className="tabular-nums">
                 {d.lugares} {d.lugares === 1 ? "lugar" : "lugares"}
@@ -55,7 +55,7 @@ export function PaseImpreso({ d }: { d: DatosPase }) {
               {d.resto > 0 && <span className="ml-2 align-top text-2xl font-semibold">+{d.resto}</span>}
             </p>
             {/* sinViuda: palabras chicas pegadas y las dos últimas juntas; line-clamp-3 para que el título se lea entero (2026-11-25). */}
-            <p className="mt-3 line-clamp-3 text-[15px] font-medium leading-snug lg:text-base">{sinViuda(d.titulo)}</p>
+            <p className="mt-3 line-clamp-3 text-[15px] font-semibold leading-snug lg:text-base">{sinViuda(d.titulo)}</p>
 
             <div className="relative">
               <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 border-t border-neutral-0/25 pt-4 text-sm">

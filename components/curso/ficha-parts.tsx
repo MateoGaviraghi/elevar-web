@@ -442,7 +442,7 @@ export function SectionTabs({ sections }: { sections: SectionLink[] }) {
                     data-tab={s.id}
                     onClick={() => scrollToSection(s.id)}
                     aria-current={on ? "true" : undefined}
-                    className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ${t} ${
+                    className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${t} ${
                       on ? (ink ? "text-ink-900" : "text-neutral-0") : ink ? "text-neutral-300 hover:text-neutral-0" : "text-ink-700 hover:text-ink-900"
                     }`}
                   >
@@ -832,7 +832,7 @@ export function BuyCard({ data }: { data: FichaData }) {
           <button
             type="button"
             onClick={() => openCartDrawer()}
-            className={`block w-full pt-1 text-center text-xs font-medium underline-offset-4 hover:underline ${ink ? "text-neutral-400 hover:text-neutral-0" : "text-neutral-700 hover:text-ink-900"}`}
+            className={`block w-full pt-1 text-center text-xs font-semibold underline-offset-4 hover:underline ${ink ? "text-neutral-400 hover:text-neutral-0" : "text-neutral-700 hover:text-ink-900"}`}
           >
             Ver carrito
           </button>
@@ -892,7 +892,7 @@ export function BuyBar({ course }: { course: Course }) {
           <p className="whitespace-nowrap font-display text-lg font-semibold text-ink-900">
             {priceARS(course)}
             {agotado(course) ? <span className="ml-2 text-xs font-semibold text-brand-600">Agotado</span>
-              : usd && <span className="ml-2 text-xs font-medium text-neutral-700">{usd}</span>}
+              : usd && <span className="ml-2 text-xs font-semibold text-neutral-700">{usd}</span>}
           </p>
         </div>
         {agotado(course) || realizado(course) ? (

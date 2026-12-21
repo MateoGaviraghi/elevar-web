@@ -171,7 +171,7 @@ export default function CartPage() {
                                 </span>
                               )}
                             </div>
-                            <p className="text-[15px] font-medium leading-snug text-ink-900">
+                            <p className="text-[15px] font-semibold leading-snug text-ink-900">
                               {sinViuda(item.titleSnapshot)}
                             </p>
                             {!isFree && (
@@ -197,7 +197,7 @@ export default function CartPage() {
                               <button
                                 type="button"
                                 onClick={() => handleRemove(item)}
-                                className="text-xs font-medium text-neutral-700 underline-offset-4 transition-colors hover:text-red-600 hover:underline"
+                                className="text-xs font-semibold text-neutral-700 underline-offset-4 transition-colors hover:text-red-600 hover:underline"
                               >
                                 Quitar
                               </button>
@@ -236,7 +236,7 @@ export default function CartPage() {
 
                 <Link
                   href="/formacion"
-                  className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-neutral-700 transition-colors hover:text-brand-600"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-neutral-700 transition-colors hover:text-brand-600"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <line x1="19" y1="12" x2="5" y2="12" />
@@ -269,7 +269,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={clearCoupon}
-                          className="text-xs font-medium text-emerald-700 underline-offset-4 hover:underline"
+                          className="text-xs font-semibold text-emerald-700 underline-offset-4 hover:underline"
                         >
                           Quitar
                         </button>
@@ -293,11 +293,11 @@ export default function CartPage() {
                       </div>
                     )}
                     {coupon && couponError && (
-                      <p className="mt-2 text-xs font-medium text-red-600">{couponError}</p>
+                      <p className="mt-2 text-xs font-semibold text-red-600">{couponError}</p>
                     )}
                     <Link
                       href="/promociones"
-                      className="mt-3 inline-block text-xs font-medium text-brand-600 underline-offset-4 hover:underline"
+                      className="mt-3 inline-block text-xs font-semibold text-brand-600 underline-offset-4 hover:underline"
                     >
                       Ver promociones vigentes
                     </Link>
@@ -306,7 +306,7 @@ export default function CartPage() {
                   <div className="p-6">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-neutral-700">Subtotal</span>
-                      <span className="font-medium text-ink-900">
+                      <span className="font-semibold text-ink-900">
                         {validating ? "…" : formatARS(subtotal)}
                       </span>
                     </div>
@@ -320,7 +320,7 @@ export default function CartPage() {
                           {d.label}
                           <span className="ml-1 font-mono text-xs text-emerald-600">({d.code})</span>
                         </span>
-                        <span className="shrink-0 font-medium text-emerald-700">
+                        <span className="shrink-0 font-semibold text-emerald-700">
                           −{formatARS(d.amount)}
                         </span>
                       </div>
@@ -329,7 +329,7 @@ export default function CartPage() {
                     {parseFloat(discountTotal) > 0 && (
                       <div className="mt-3 flex items-center justify-between border-t border-dashed border-neutral-200 pt-3 text-sm">
                         <span className="text-neutral-700">Descuentos</span>
-                        <span className="font-medium text-emerald-700">
+                        <span className="font-semibold text-emerald-700">
                           −{formatARS(discountTotal)}
                         </span>
                       </div>

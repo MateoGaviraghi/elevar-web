@@ -179,7 +179,7 @@ export function WebinarSignupModal({ course, open, onClose, sessionId }: Props) 
                               : "border-neutral-200 hover:border-ink-400"
                           }`}
                         >
-                          <span className="text-sm font-medium text-ink-900">
+                          <span className="text-sm font-semibold text-ink-900">
                             {formatDate(s.starts_at)}
                           </span>
                           <span className="text-xs text-neutral-500">

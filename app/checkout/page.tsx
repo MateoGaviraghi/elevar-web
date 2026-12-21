@@ -7,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default function CheckoutPage() {
-  return <CheckoutClient />;
+  return (
+    <div className="letra-elevar contents">
+      <CheckoutClient />
+    </div>
+  );
 }

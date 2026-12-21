@@ -34,7 +34,7 @@ export function Casilla({
         <span className={`text-sm leading-snug ${dark ? "text-neutral-0/80" : "text-neutral-700"}`}>{children}</span>
       </label>
       {error && (
-        <p role="alert" className={`mt-1 pl-8 text-xs font-medium ${dark ? "text-red-300" : "text-status-error"}`}>
+        <p role="alert" className={`mt-1 pl-8 text-xs font-semibold ${dark ? "text-red-300" : "text-status-error"}`}>
           {error}
         </p>
       )}

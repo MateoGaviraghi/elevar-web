@@ -217,7 +217,7 @@ function Carta({ p, i, total, foto, proxima, siguiente }: { p: DatosNota["partes
                   Parte {i + 1} de {total}
                 </span>
               )}
-              {rotulo && <span className="font-medium normal-case tracking-normal text-ink-500">{rotulo}</span>}
+              {rotulo && <span className="font-semibold normal-case tracking-normal text-ink-500">{rotulo}</span>}
             </p>
             <Isotipo clase="ci" className="ci-marca h-8 w-auto shrink-0 md:h-10" />
           </div>
@@ -240,7 +240,7 @@ function Carta({ p, i, total, foto, proxima, siguiente }: { p: DatosNota["partes
               >
                 <span className="min-w-0">
                   <span className="block text-[11px] font-semibold uppercase tracking-widest text-ink-500">Sigue</span>
-                  <span className={`mt-1 block truncate text-base font-medium text-ink-900 transition-colors duration-500 ${HOVER}:group-hover:text-brand-600`}>{proxima}</span>
+                  <span className={`mt-1 block truncate text-base font-semibold text-ink-900 transition-colors duration-500 ${HOVER}:group-hover:text-brand-600`}>{proxima}</span>
                 </span>
                 <span className={`grid h-11 w-11 shrink-0 place-items-center border border-ink-900/15 text-ink-900 transition-colors duration-500 ${HOVER}:group-hover:border-brand-500 ${HOVER}:group-hover:bg-brand-500 ${HOVER}:group-hover:text-neutral-0`}>
                   <Flecha className="h-5 w-5" />
@@ -250,7 +250,7 @@ function Carta({ p, i, total, foto, proxima, siguiente }: { p: DatosNota["partes
               <Link href={siguiente.href} className="group flex w-full items-center justify-between gap-4 border-t border-ink-900/10 pt-5">
                 <span className="min-w-0">
                   <span className="block text-[11px] font-semibold uppercase tracking-widest text-ink-500">Terminaste la cápsula · Seguí con</span>
-                  <span className={`mt-1 block truncate text-base font-medium text-ink-900 transition-colors duration-500 ${HOVER}:group-hover:text-brand-600`}>{siguiente.title}</span>
+                  <span className={`mt-1 block truncate text-base font-semibold text-ink-900 transition-colors duration-500 ${HOVER}:group-hover:text-brand-600`}>{siguiente.title}</span>
                 </span>
                 <span className={`grid h-11 w-11 shrink-0 place-items-center bg-brand-500 text-neutral-0 transition-transform duration-500 ${HOVER}:group-hover:translate-x-1`}>
                   <Flecha className="h-5 w-5 -rotate-45" />
@@ -425,7 +425,7 @@ export function NotaCapsula({ c, intro, partes, fotos, anterior, siguiente, sigu
                         <span className="font-display text-2xl font-semibold tabular-nums text-brand-600 transition-colors duration-500 group-hover:text-brand-400">{dos(i + 1)}</span>
                         <Flecha className={`h-5 w-5 text-ink-400 transition-[color,transform] duration-500 ${HOVER}:group-hover:translate-y-1 ${HOVER}:group-hover:text-neutral-0`} />
                       </span>
-                      <span className={`text-sm font-medium leading-snug text-ink-900 transition-colors duration-500 ${HOVER}:group-hover:text-neutral-0`}>
+                      <span className={`text-sm font-semibold leading-snug text-ink-900 transition-colors duration-500 ${HOVER}:group-hover:text-neutral-0`}>
                         {sinSola(partirTitulo(p.titulo).nombre)}
                       </span>
                     </button>

@@ -25,7 +25,7 @@ export function Breadcrumb({ items, className = "" }: BreadcrumbProps) {
                 </Link>
               ) : (
                 <span
-                  className={isLast ? "text-ink-800 font-medium" : ""}
+                  className={isLast ? "text-ink-800 font-semibold" : ""}
                   aria-current={isLast ? "page" : undefined}
                 >
                   {item.label}

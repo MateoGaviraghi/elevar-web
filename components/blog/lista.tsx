@@ -92,7 +92,7 @@ function Encabezado() {
               </h1>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-3 pt-3 md:gap-6 md:pt-6">
-              <span className="font-display text-2xl font-medium tabular-nums md:text-5xl">
+              <span className="font-display text-2xl font-semibold tabular-nums md:text-5xl">
                 <span ref={num} data-contador>{total}</span>
               </span>
               <button
@@ -339,7 +339,7 @@ function Todas({ notas }: { notas: Capsula[] }) {
                 aria-selected={vista === v}
                 data-v={v}
                 onClick={() => cambiar(v)}
-                className={`relative rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-500 ${vista === v ? "text-ink-900" : "text-neutral-300 hover:text-neutral-0"}`}
+                className={`relative rounded-full px-5 py-2.5 text-sm font-semibold transition-colors duration-500 ${vista === v ? "text-ink-900" : "text-neutral-300 hover:text-neutral-0"}`}
               >
                 {v === "grilla" ? "Grilla" : "Lista"}
                 <sup className="ml-0.5 text-[10px] tabular-nums opacity-70">{notas.length}</sup>
