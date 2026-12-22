@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { createPortal } from "react-dom";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { SCROLL_FINO, Trama } from "../inicio/piezas";
+import { sinViuda } from "@/lib/texto";
 
 /**
  * La ficha del portal CESS (su D-030 y su TarjetaModal): tocar una fila abre una tarjeta al centro, con la
@@ -232,11 +233,11 @@ export function useAviso() {
   const nodo = aviso ? (
     <div ref={caja} role="status" onPointerEnter={() => (quieto.current = true)} onPointerLeave={() => (quieto.current = false)}
       onFocus={() => (quieto.current = true)} onBlur={() => (quieto.current = false)}
-      className="fixed bottom-5 left-1/2 z-[90] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-[14px] bg-ink-900 py-2 pl-4 pr-2 text-sm text-neutral-0 shadow-[0_18px_40px_-12px_rgba(11,30,51,.6)]">
+      className="fixed bottom-5 left-1/2 z-[90] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-[14px] bg-ink-900 py-2 pl-4 pr-2 text-sm text-neutral-0 shadow-[0_18px_40px_-12px_rgba(11,30,51,.6)]">
       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden className="shrink-0 text-brand-400">
         <path d="m4.5 10.5 3.5 3.5 7.5-8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className="min-w-0">{aviso.texto}</span>
+      <span className="min-w-0">{sinViuda(aviso.texto)}</span>
       {aviso.deshacer && (
         <button type="button" onClick={() => { aviso.deshacer!(); setAviso(null); }}
           className="min-h-[36px] shrink-0 rounded-[10px] px-3 font-sub text-sm font-semibold text-brand-300 outline-none focus-visible:ring-2 focus-visible:ring-brand-400 [@media(hover:hover)]:hover:bg-neutral-0/10">
