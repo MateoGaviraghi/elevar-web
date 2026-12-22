@@ -163,7 +163,7 @@ function Blog() {
           onSalida={() => setFormulario(0)}
           onGuardado={(nota, nueva) => {
             refrescar();
-            avisar(nueva ? "Nota creada. Revisala y publicala cuando esté lista." : "Cambios guardados. En el sitio se ven en unos 5 minutos.");
+            avisar(nueva ? "Nota creada. Revisala y publicala cuando esté lista." : "Cambios guardados. En el sitio se ven en unos 10 minutos.");
             ir({ editar: "", ver: String(nota.id) });
           }} />
       )}
@@ -269,8 +269,8 @@ function FichaNota({ id, abierta, fila, origen, onSalida, posicion, onCerrar, on
       onCambio();
       if (!deshaciendo) {
         const texto = campo === "is_published"
-          ? valor ? "Publicada: en unos 5 minutos se ve en /blog." : "Sacada del sitio: en unos 5 minutos deja de verse."
-          : valor ? "Fijada: en unos 5 minutos va arriba de todo en /blog." : "Soltada: arriba vuelve a ir la más nueva.";
+          ? valor ? "Publicada: en unos 10 minutos se ve en /blog." : "Sacada del sitio: en unos 10 minutos deja de verse."
+          : valor ? "Fijada: en unos 10 minutos va arriba de todo en /blog." : "Soltada: arriba vuelve a ir la más nueva.";
         avisar(texto, () => void cambiar(campo, !valor, true));
       }
     } catch (e) {
