@@ -25,3 +25,9 @@ Rediseñada el 2026-11-25 con la forma del portal CESS, igual que Consultas (D-0
 - Tabla: `table[aria-label=Órdenes]`, filas `tr[data-fila=<public_id>]`, acciones `[data-accion]` («Dar acceso a …», «Escribirle a …»).
 - Tarjeta: `div[role=dialog]`; confirmación `[role=alertdialog]`; aviso `[role=status]`.
 - Script de la sesión que lo armó: `ordenes-flujo.mjs` (entra en pantalla, dar acceso, teclado, DNI, devueltas, búsqueda por número, celular); vive en el scratchpad.
+
+## Recordatorio y otras compras (D-023)
+
+- **Datos:** `pruebas/panel/sembrar_recordatorio.py` (solo `elevar_e2e`, correos `recordar.*@ejemplo.com`, `SALIDA=<recordar.json>`). **Flujo:** `pruebas/panel/recordatorio-flujo.mjs <visor.json> <salida> <recordar.json>` copiado a la carpeta `pw`; manda el mail por la consola del backend, así que se siembra de nuevo antes de cada corrida.
+- **Qué mirar:** sin completar de más de 72 h: botón, confirmación con el correo y «Volver» que no manda; de menos: «Se puede mandar desde el…»; ya mandado: «Ya le mandamos uno…», sin botón, también en otra compra de la misma persona. Una cumplida no muestra el bloque.
+- **La orden pública:** pendiente de más de 72 h dice «falta el pago» y «Pagar con Mercado Pago» abre la compra con el curso; una de hace 2 h sigue diciendo «¡Gracias!».

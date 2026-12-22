@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AvisosOrden } from "@/components/admin/avisos";
 import { EstadoNoListo, useErrorDeAccion } from "@/components/admin/datos";
@@ -116,6 +117,7 @@ export function FichaOrden({ id, abierta, fila, nombre, origen, onSalida, versio
               <Cursos o={o} />
               <CompradorFicha o={o} avisar={avisar} />
               <Pago o={o} />
+              <OtrasCompras o={o} />
               <HistorialOrden eventos={o.historial} />
             </div>
             <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-0">
@@ -128,6 +130,10 @@ export function FichaOrden({ id, abierta, fila, nombre, origen, onSalida, versio
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-status-success/20"><Ic nombre="tilde" /></span>
                   <span><b>Acceso dado</b> el {fechaHora(o.fulfilled_at)}.</span>
                 </p>
+              )}
+              {o.recordatorio && (
+                <Recordatorio key={`r-${o.public_id}`} o={o} r={o.recordatorio}
+                  onHecho={(nueva) => { setEstado({ tipo: "listo", datos: nueva }); avisar(`Le mandamos el recordatorio a ${nueva.buyer_name}.`); }} />
               )}
               <Escribirle key={`e-${o.public_id}`} o={o} enfocar={accion === "escribir"} />
               {o.payment_method === "MANUAL" && !o.refunded_at && (o.status === "PAID" || o.status === "FULFILLED") && (
@@ -536,6 +542,91 @@ function AnularVenta({ o, onHecho }: { o: OrdenDetalle; onHecho: (o: OrdenDetall
   );
 }
 
+/** Las otras órdenes de la misma persona, por su correo (D-023). Cada una lleva a su tarjeta. */
+function OtrasCompras({ o }: { o: OrdenDetalle }) {
+  const { cantidad, ordenes } = o.otras_compras;
+  if (cantidad === 0) return null;
+  return (
+    <section data-entra aria-label="Otras compras de esta persona" className="rounded-[16px] border border-ink-100 p-4">
+      <Rotulo>{cantidad === 1 ? "Otra compra de esta persona" : `Otras ${cantidad} compras de esta persona`}</Rotulo>
+      <ul className="mt-1 flex flex-col divide-y divide-ink-100">
+        {ordenes.map((c) => (
+          <li key={c.public_id}>
+            <Link href={`/admin/ordenes?estado=TODAS&ver=${c.public_id}`} scroll={false}
+              className="group -mx-2 flex min-h-[44px] items-center justify-between gap-3 rounded-[8px] px-2 py-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 active:bg-ink-100 [@media(hover:hover)]:hover:bg-ink-50">
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-ink-900 [@media(hover:hover)]:group-hover:underline">
+                  {c.cursos[0] ?? "Sin cursos"}{c.cursos.length > 1 ? ` y ${c.cursos.length - 1} más` : ""}
+                </span>
+                <span className="block text-xs text-neutral-700">{c.refunded_at ? textoDevuelta(c) : estadoDe(c).texto} · {hace(c.created_at)}</span>
+              </span>
+              <span className={`shrink-0 font-sub text-sm font-semibold tabular-nums text-ink-900 ${c.refunded_at ? "line-through" : ""}`}>{plata(c.total, c.currency)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {cantidad > ordenes.length && <p className="mt-2 text-xs text-neutral-700">Se ven las {ordenes.length} más nuevas.</p>}
+    </section>
+  );
+}
+
+/** El único recordatorio de una compra sin completar (D-023). Lo manda ELEVAR, nunca sale solo. */
+function Recordatorio({ o, r, onHecho }: { o: OrdenDetalle; r: NonNullable<OrdenDetalle["recordatorio"]>; onHecho: (o: OrdenDetalle) => void }) {
+  const [confirmando, setConfirmando] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const errorDeAccion = useErrorDeAccion();
+  const mandar = async () => {
+    setOcupado(true);
+    setError(null);
+    try {
+      onHecho(await panel.mandarRecordatorio(o.public_id));
+    } catch (e) {
+      setError(errorDeAccion(e));
+    } finally {
+      setConfirmando(false);
+      setOcupado(false);
+    }
+  };
+  // Una oración por renglón: juntas cortaban en «por», «es» o «la».
+  const uno = "Es uno solo por persona cada 30\u00A0días.";
+  const textos = r.motivo === "YA_ENVIADO"
+    ? [`Ya le mandamos uno el ${fechaHora(r.enviado_en)}.`, uno]
+    : r.motivo === "YA_NO_SE_VENDE"
+      ? ["Lo que quiso comprar ya no se vende.", "Por eso no se le manda."]
+      : r.motivo === "TEMPRANO"
+        ? [`Se puede mandar desde el ${fechaHora(r.desde)}.`, "Antes, el pago puede estar en camino."]
+        : ["Le llega un mail para terminar la compra.", uno];
+  return (
+    <section data-entra data-escribe aria-labelledby="recordatorio-titulo" className="flex flex-col gap-3 rounded-[16px] border border-ink-100 p-4">
+      <header className="flex items-center gap-3">
+        <CuadroIcono nombre="reloj" tono={r.puede ? "marca" : undefined} />
+        <div className="min-w-0">
+          <h3 id="recordatorio-titulo" className="font-display text-lg font-semibold leading-tight text-ink-900">Recordarle la compra</h3>
+          <p className="text-xs text-neutral-700">No terminó de pagar · {hace(o.created_at)}</p>
+        </div>
+      </header>
+      <div className="text-sm text-ink-900">{textos.map((t) => <p key={t} className="text-pretty">{pegar(t)}</p>)}</div>
+      {error && <p role="alert" className="rounded-[10px] bg-status-error/10 px-3 py-2 text-sm text-status-error">{error}</p>}
+      {r.puede && (confirmando ? (
+        <div className="flex flex-col gap-2 rounded-[14px] bg-ink-900 p-3 text-neutral-0" role="alertdialog" aria-label="Confirmar el recordatorio">
+          <div className="text-sm">
+            <p>¿Le mandamos el recordatorio?</p>
+            <p className="font-semibold [overflow-wrap:anywhere]">{o.buyer_email}</p>
+            <p>No se puede deshacer.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <BotonFicha onClick={() => void mandar()} deshabilitado={ocupado}>{ocupado ? "Mandando…" : "Sí, mandarlo"}</BotonFicha>
+            <BotonFicha variante="claro" onClick={() => setConfirmando(false)} deshabilitado={ocupado}>Volver</BotonFicha>
+          </div>
+        </div>
+      ) : (
+        <BotonFicha onClick={() => setConfirmando(true)} icono="sobre">Mandar el recordatorio</BotonFicha>
+      ))}
+    </section>
+  );
+}
+
 /** Escribirle al comprador desde el correo propio o por WhatsApp (Mateo: solo abrir, no enviar desde el panel). */
 function Escribirle({ o, enfocar }: { o: OrdenDetalle; enfocar: boolean }) {
   const caja = useRef<HTMLElement>(null);
@@ -607,6 +698,7 @@ const TEXTO_EVENTO: Record<string, string> = {
   "orden.pago_confirmado": "Confirmó el pago: llegó el comprobante",
   "orden.cancelada": "Canceló la orden: no pagó",
   "orden.confirmacion_reenviada": "Reenvió el mail de compra confirmada",
+  "orden.recordatorio": "Le mandó el recordatorio de la compra",
   "aviso.resuelto": "Resolvió un aviso de cobro",
   "aviso.pospuesto": "Pospuso un aviso de cobro 7 días",
   "venta.cargada": "Cargó la venta fuera del sistema",

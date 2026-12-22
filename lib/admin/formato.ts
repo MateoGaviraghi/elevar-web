@@ -115,6 +115,7 @@ export const ACCION: Record<string, string> = {
   "orden.pago_confirmado": "Confirmó el pago de una transferencia o un Western Union",
   "orden.cancelada": "Canceló una orden que no se pagó",
   "orden.confirmacion_reenviada": "Reenvió el mail de compra confirmada",
+  "orden.recordatorio": "Mandó el recordatorio de una compra sin completar",
   "aviso.resuelto": "Resolvió un aviso de cobro",
   "aviso.pospuesto": "Pospuso un aviso de cobro",
   "venta.cargada": "Cargó una venta fuera del sistema",

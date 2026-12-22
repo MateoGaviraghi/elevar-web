@@ -272,6 +272,8 @@ export const panel = {
   cancelarOrden: (publicId: string, nota: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/cancelar`, "POST", { nota }),
   guardarNota: (publicId: string, nota: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/nota`, "POST", { nota }),
   /** Le vuelve a mandar al comprador el mail de compra confirmada (una vez cada 10 minutos). */
+  /** El único recordatorio a quien no terminó de pagar (D-023): uno por persona cada 30 días. */
+  mandarRecordatorio: (publicId: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/recordatorio`, "POST"),
   reenviarConfirmacion: (publicId: string) => escribir<OrdenDetalle>(`ordenes/${publicId}/reenviar-confirmacion`, "POST"),
 
   avisos: () => pedir<AvisoCobro[]>("avisos"),

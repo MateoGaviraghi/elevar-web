@@ -62,7 +62,7 @@ export const PRIVACIDAD: Seccion[] = [
           "Formulario de contacto: nombre, correo, asunto y mensaje, y si querés empresa y teléfono. Los usamos para responderte. Al enviarlo se abre WhatsApp con tu consulta ya escrita, y también la guardamos en nuestro sistema.",
           "Comunidad de WhatsApp: nombre, correo y número de WhatsApp. Los usamos para sumarte al grupo y mandarte novedades de cursos, promociones y contenido técnico.",
           "Inscripción a un webinar: nombre y correo, y si querés teléfono y empresa. Los usamos para inscribirte y mandarte el enlace del encuentro.",
-          "Compra de un curso: nombre, apellido, correo y teléfono de quien compra, empresa si querés, CUIT si pedís factura, y nombre y correo de cada participante. Los usamos para la inscripción, el acceso al aula virtual, el comprobante, la factura y el certificado, que lleva el nombre de cada participante.",
+          "Compra de un curso: nombre, apellido, correo y teléfono de quien compra, empresa si querés, CUIT si pedís factura, y nombre y correo de cada participante. Los usamos para la inscripción, el acceso al aula virtual, el comprobante, la factura y el certificado, que lleva el nombre de cada participante. Si dejás una compra sin terminar, podemos mandarte un único correo para recordártela.",
           "Botón de arrepentimiento: nombre y correo, y si querés el número de orden y el motivo. Los usamos para tramitar tu pedido.",
         ],
       },
