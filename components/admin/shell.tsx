@@ -44,7 +44,13 @@ const MENU: GrupoMenu[] = [
       { href: "/admin/inscripciones", texto: "Inscripciones", icono: "inscripciones" },
     ],
   },
-  { titulo: "Catálogo", items: [{ href: "/admin/cursos", texto: "Cursos", icono: "cursos" }] },
+  {
+    titulo: "Catálogo",
+    items: [
+      { href: "/admin/cursos", texto: "Cursos", icono: "cursos" },
+      { href: "/admin/blog", texto: "Blog", icono: "nota" },
+    ],
+  },
   {
     titulo: "Administración",
     items: [

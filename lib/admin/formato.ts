@@ -124,6 +124,8 @@ export const ACCION: Record<string, string> = {
   "fecha.alta": "Agregó una fecha",
   "fecha.cambio": "Editó una fecha",
   "fecha.cancelada": "Canceló una fecha",
+  "nota.alta": "Creó una nota del blog",
+  "nota.cambio": "Editó una nota del blog",
   exportacion: "Exportó datos",
   "permiso.denegado": "Acceso denegado",
 };
@@ -157,6 +159,12 @@ export function detalleDeEvento(detalle: Record<string, unknown>): string {
 }
 
 /** Los campos de un curso o una fecha, en palabras (la auditoría guarda el nombre técnico). */
+/** Los campos de una nota del blog, para el historial y Auditoría (D-022). */
+export const CAMPO_NOTA: Record<string, string> = {
+  title: "título", slug: "dirección", hook: "gancho", teaser: "bajada", category: "categoría", body: "texto",
+  foto: "foto", fecha: "fecha", is_published: "publicación", is_pinned: "fijada",
+};
+
 export const CAMPO_CURSO: Record<string, string> = {
   title: "título", slug: "dirección", code: "código", code_suffix: "mes y año", category: "categoría", modality: "modalidad",
   price: "precio", price_usd: "precio en dólares", badge: "etiqueta", position: "posición", is_published: "publicación", is_featured: "destacado",
@@ -184,6 +192,7 @@ export function detalleEnPalabras(accion: string, detalle: Record<string, unknow
   const lineas: string[] = [];
   const campos = Array.isArray(d.campos) ? (d.campos as string[]) : [];
   if (accion === "curso.cambio" && campos.length === 1 && campos[0] === "is_published") lineas.push("Publicó o sacó del sitio el curso");
+  else if (accion === "nota.cambio" && campos.length) lineas.push(`Cambió ${campos.map((c) => CAMPO_NOTA[c] ?? c).join(", ")}`);
   else if (campos.length) lineas.push(`Cambió ${campos.map((c) => CAMPO_CURSO[c] ?? c).join(", ")}`);
   if (Array.isArray(d.status) && d.status.length === 2) {
     const [a, b] = d.status.map((v) => ESTADO_CONSULTA[String(v)]?.texto ?? ESTADO_ORDEN[String(v)]?.texto ?? String(v));
