@@ -234,7 +234,7 @@ export function FormularioVenta({ abierta, origen, onCerrar, onSalida, onCargada
         {conFecha ? ` y se reservan ${cantidad === 1 ? "1 lugar" : `${cantidad} lugares`}` : ""}.{b.confirmar ? " Al comprador le llega la confirmación." : ""}
       </p>
       <div className="flex shrink-0 gap-2">
-        <BotonFicha onClick={() => void guardar()} deshabilitado={guardando} icono="tilde">{guardando ? "Cargando…" : "Sí, cargarla"}</BotonFicha>
+        <BotonFicha variante="principalSobreAzul" onClick={() => void guardar()} deshabilitado={guardando} icono="tilde">{guardando ? "Cargando…" : "Sí, cargarla"}</BotonFicha>
         <BotonFicha variante="claro" onClick={() => setConfirmando(false)} deshabilitado={guardando}>Volver</BotonFicha>
       </div>
     </div>

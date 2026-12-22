@@ -121,7 +121,7 @@ function Acciones({ a, avisar, onCambio }: AccionesProps) {
           <textarea id={`resolver-${a.clave}`} value={nota} onChange={(e) => setNota(e.target.value)} maxLength={2000} rows={2} autoFocus
             className="min-h-[64px] resize-y rounded-[10px] bg-neutral-0 p-2.5 text-base text-ink-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-400 sm:text-sm" />
           <div className="flex flex-wrap gap-2">
-            <BotonFicha onClick={() => void correr(() => panel.resolverAviso(a.id!, nota), "Aviso resuelto.")} deshabilitado={ocupado || nota.trim().length < 3} icono="tilde">
+            <BotonFicha variante="principalSobreAzul" onClick={() => void correr(() => panel.resolverAviso(a.id!, nota), "Aviso resuelto.")} deshabilitado={ocupado || nota.trim().length < 3} icono="tilde">
               {ocupado ? "Guardando…" : "Marcar resuelto"}
             </BotonFicha>
             <BotonFicha variante="claro" onClick={() => setResolviendo(false)} deshabilitado={ocupado}>Volver</BotonFicha>

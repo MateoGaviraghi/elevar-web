@@ -245,3 +245,9 @@ Pedido de Laura (reunión del 2026-12-02): «si se manda un recordatorio, uno so
 
 Descartado: que salga solo con una tarea programada. La pantalla Clientes (parte B) queda para después de la tanda 5: las ventas a empresas cambian qué es un cliente. El alta automática en el aula es una propuesta aparte.
 Archivos: backend `orders/{models,notifications}.py`, `orders/migrations/0010_recordatorio.py`, `templates/emails/recordatorio_compra.{html,txt}`, `panel/{views,urls,serializers,permisos,auditoria}.py`, `panel/services/ordenes.py`, `tests/panel/{test_recordatorio,test_permisos}.py`; frontend `components/admin/ordenes/FichaOrden.tsx`, `lib/admin/{api,tipos,formato}.ts`, `components/order/order-status-client.tsx`, `lib/legal.ts`.
+
+## D-024 — 2026-12-22 — El botón naranja sobre fondo azul se llena de blanco
+Pedido: el botón principal, al pasar el mouse, se llena de azul tinta; en las confirmaciones, que también son azules, casi desaparecía. Mateo, al plan: «GO-AHEAD, los botones».
+Elegido: variante `principalSobreAzul` de `BotonFicha`: naranja en reposo y, con el mouse, blanco con letra `ink-900` (misma animación) y foco blanco. El relleno sobra 1 px por lado para no dejar un hilo naranja en el borde. En fondo claro sigue `principal`, que no cambió.
+Regla: un botón naranja nuevo adentro de un bloque `bg-ink-900` usa `principalSobreAzul`.
+Archivos: `components/admin/lista/Botones.tsx`, `components/admin/avisos.tsx` («Marcar resuelto»), `components/admin/ordenes/FichaOrden.tsx` («Sí, ya tiene el acceso», «Sí, confirmar el pago», «Sí, mandarlo»), `components/admin/cobros/FormularioVenta.tsx` («Sí, cargarla»), `app/admin/(panel)/consultas/page.tsx` («Sí, enviar»).
