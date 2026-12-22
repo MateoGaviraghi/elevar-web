@@ -111,7 +111,7 @@ function Hoja({ children }: { children: React.ReactNode }) {
   );
 }
 
-const ETIQUETA = "text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500";
+const ETIQUETA = "text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-700";
 
 function Documento({ d }: { d: Datos }) {
   const tono =
@@ -129,7 +129,7 @@ function Documento({ d }: { d: Datos }) {
           <Isotipo className="h-12 w-auto" />
           <div>
             <p className="font-display text-2xl font-bold tracking-[0.08em] text-ink-900">ELEVAR</p>
-            <p className="text-xs text-neutral-500">Consultoría de calidad para laboratorios</p>
+            <p className="text-xs text-neutral-700">Consultoría de calidad para laboratorios</p>
           </div>
         </div>
         <div className="sm:text-right">
@@ -150,7 +150,7 @@ function Documento({ d }: { d: Datos }) {
           <dl className="mt-3 space-y-1.5 text-sm">
             {d.comprador.map((f) => (
               <div key={f.etiqueta} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
-                <dt className="text-neutral-500">{f.etiqueta}</dt>
+                <dt className="text-neutral-700">{f.etiqueta}</dt>
                 <dd className="break-words font-semibold text-ink-900">{f.valor}</dd>
               </div>
             ))}
@@ -169,7 +169,7 @@ function Documento({ d }: { d: Datos }) {
       {/* Detalle */}
       <div className="mt-10">
         <p className={ETIQUETA}>Detalle de la inscripción</p>
-        <div className="mt-4 hidden grid-cols-[minmax(0,1fr)_4rem_7rem_7.5rem] gap-4 border-b border-ink-900 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500 sm:grid">
+        <div className="mt-4 hidden grid-cols-[minmax(0,1fr)_4rem_7rem_7.5rem] gap-4 border-b border-ink-900 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-700 sm:grid">
           <span>Curso</span>
           <span className="text-right">Cant.</span>
           <span className="text-right">Precio</span>
@@ -188,12 +188,12 @@ function Documento({ d }: { d: Datos }) {
                 <p className="mt-1 text-sm text-neutral-700">{[l.modalidad, l.cuando].filter(Boolean).join(" · ")}</p>
                 {l.participantes.length > 0 && (
                   <div className="mt-3">
-                    <p className="text-xs font-semibold text-neutral-500">Participantes</p>
+                    <p className="text-xs font-semibold text-neutral-700">Participantes</p>
                     <ol className="mt-1 space-y-0.5 text-sm text-neutral-700">
                       {l.participantes.map((p, j) => (
                         <li key={j} className="break-words">
                           {j + 1}. {p.nombre}
-                          {p.correo ? <span className="text-neutral-500"> · {p.correo}</span> : null}
+                          {p.correo ? <span className="text-neutral-700"> · {p.correo}</span> : null}
                         </li>
                       ))}
                     </ol>
@@ -201,15 +201,15 @@ function Documento({ d }: { d: Datos }) {
                 )}
               </div>
               <div className="mt-3 flex justify-between text-sm sm:mt-0 sm:block sm:text-right">
-                <span className="text-neutral-500 sm:hidden">Cantidad</span>
+                <span className="text-neutral-700 sm:hidden">Cantidad</span>
                 <span className="tabular-nums text-ink-900">{l.cantidad}</span>
               </div>
               <div className="mt-1 flex justify-between text-sm sm:mt-0 sm:block sm:text-right">
-                <span className="text-neutral-500 sm:hidden">Precio</span>
+                <span className="text-neutral-700 sm:hidden">Precio</span>
                 <span className="tabular-nums text-ink-900">{l.unitario}</span>
               </div>
               <div className="mt-1 flex justify-between text-sm font-semibold sm:mt-0 sm:block sm:text-right">
-                <span className="text-neutral-500 sm:hidden">Importe</span>
+                <span className="text-neutral-700 sm:hidden">Importe</span>
                 <span className="tabular-nums text-ink-900">{l.importe}</span>
               </div>
             </li>
@@ -264,7 +264,7 @@ function Documento({ d }: { d: Datos }) {
       </div>
 
       {/* Pie */}
-      <footer className="mt-12 border-t border-neutral-200 pt-5 text-xs leading-relaxed text-neutral-500">
+      <footer className="mt-12 border-t border-neutral-200 pt-5 text-xs leading-relaxed text-neutral-700">
         <p>{pegar(d.estado === "DEVUELTO" ? "El pago de esta compra se devolvió: la inscripción no está vigente. No reemplaza a la factura." : "Este comprobante acredita tu inscripción. No reemplaza a la factura.")}</p>
         <p className="mt-1 break-all">Versión online: {d.url}</p>
       </footer>
