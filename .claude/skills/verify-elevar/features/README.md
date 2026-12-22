@@ -18,7 +18,7 @@ Se recorren con `scripts/recorrer-sitio.mjs` (ver SKILL.md, «Sitio público»).
 
 | Ruta | Qué es | Necesita backend | Ficha |
 |---|---|---|---|
-| `/` | Inicio del sitio | sí | sin ficha todavía |
+| `/` | Inicio del sitio («Cuatro formas de capacitarte»; el resto, sin ficha) | sí | `inicio-sitio.md` |
 | `/formacion` · `/formacion/<modalidad>` | Portada de Formación y lista de cursos por modalidad | sí | sin ficha todavía |
 | `/cursos/<slug>` | Ficha de un curso | sí | sin ficha todavía |
 | `/servicios` · `/servicios/<slug>` | Servicios: los cinco de Laura en bandas, página de cada uno, redirecciones de los viejos | no | `servicios.md` |
