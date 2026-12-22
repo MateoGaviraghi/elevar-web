@@ -77,7 +77,7 @@ function Hero({ courses }: { courses: Course[] }) {
         <div ref={ref}>
           <h1 className="font-display text-[clamp(2.5rem,min(7vw,13svh),7.5rem)] font-semibold uppercase leading-[0.95] tracking-[-0.02em]">
             {HERO_LINES.map((l) => (
-              <span key={l.text} className="block overflow-hidden pt-[0.08em]">
+              <span key={l.text} className="-mt-[0.1em] block overflow-hidden pt-[0.18em]">
                 <span className={`ph-line block ${l.accent ? "text-brand-500" : ""}`}>{l.text}</span>
               </span>
             ))}

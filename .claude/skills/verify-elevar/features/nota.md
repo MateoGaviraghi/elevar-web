@@ -1,6 +1,6 @@
 # Nota del blog (`/blog/<slug>`) — sitio público
 
-«Cartas», elegida el 2026-11-26 entre tres prototipos (Etapas, Capítulos, Cartas; ref. Skiper UI · Sticky Card 003) y corregida en dos vueltas. Código: `components/blog/nota.tsx` (`NotaCapsula`), `components/blog/nota-datos.ts` (`datosNota`: intro, partes, una foto por parte, anterior y siguiente), `lib/pegar-en-vivo.ts`. No necesita el backend: el texto sale de `lib/blog-content.ts` y las fotos de `public/assets/blog/fotos/<slug>.webp`.
+«Cartas», elegida el 2026-11-26 entre tres prototipos (Etapas, Capítulos, Cartas; ref. Skiper UI · Sticky Card 003) y corregida en dos vueltas. Código: `components/blog/nota.tsx` (`NotaCapsula`), `components/blog/nota-datos.ts` (`datosNota`: intro, partes, una foto por parte, anterior y siguiente), `lib/pegar-en-vivo.ts`. Necesita el backend: el texto viene de la base (`getNotas` en `lib/blog.ts`, D-022) y las fotos de `public/assets/blog/fotos/`.
 
 ## Cómo se prueba
 

@@ -55,7 +55,7 @@ Parado en `<scratchpad>/verify-elevar/pw`:
 
 Lo mismo que el panel pero sin cuenta: el sitio se recorre como alguien que entra desde Google. Base local igual (`elevar_e2e`): nada de producción.
 
-1. **Launch:** los pasos 1 a 4 de «Launch» (base, ajuste, backend y sitio). El paso 5 (cuenta y datos del panel) no hace falta. El backend solo lo necesitan las páginas que leen el catálogo (Inicio, Formación, cursos, Promociones, compra): sin él, `/` da 500 y el recorrido lo marca como link roto. El blog, Servicios, Nosotros y los textos legales andan sin backend.
+1. **Launch:** los pasos 1 a 4 de «Launch» (base, ajuste, backend y sitio). El paso 5 (cuenta y datos del panel) no hace falta. El backend solo lo necesitan las páginas que leen el catálogo (Inicio, Formación, cursos, Promociones, compra) y el blog: sin él, `/` da 500 y el recorrido lo marca como link roto. Servicios, Nosotros y los textos legales andan sin backend.
    - Si el sitio público se prueba desde otro checkout (por ejemplo `wt-muestra`), se levanta igual con `npx next dev -p 3100` desde esa carpeta, con las mismas variables. Si el 3100 está ocupado por el panel, se usa otro puerto y se pasa `--base`.
 2. **Doctor:** `node scripts/doctor.mjs --sitio` — el sitio y `/blog` responden, y avisa si el catálogo del backend no tiene cursos.
 3. **Recorrido** (parado en `<scratchpad>/verify-elevar/pw`):

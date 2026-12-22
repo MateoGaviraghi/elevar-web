@@ -1,6 +1,6 @@
 # Blog (`/blog`) — sitio público
 
-Elegido el 2026-11-24 («Revista», ref. The Explora Journal, con el encabezado de la lista de cursos). Código: `components/blog/lista.tsx` (`BlogLista`), `piezas.tsx`, `datos.ts`. No necesita el backend: las notas salen de `lib/blog.ts` y `lib/blog-content.ts`, y las fotos de `public/assets/blog/fotos/<slug>.webp`.
+Elegido el 2026-11-24 («Revista», ref. The Explora Journal, con el encabezado de la lista de cursos). Código: `components/blog/lista.tsx` (`BlogLista`), `piezas.tsx`, `datos.ts`. Necesita el backend: las notas vienen de la base (`getNotas` en `lib/blog.ts`, D-022) y las fotos de `public/assets/blog/fotos/`. Con una sola nota no hay lista ni «Ver las cápsulas»; sin ninguna, el encabezado dice «Todavía no hay cápsulas publicadas.».
 
 ## Cómo se prueba
 
