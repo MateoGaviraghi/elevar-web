@@ -121,7 +121,7 @@ function Cabecera({ c, partes }: { c: Capsula; partes: number }) {
   const bajada = useRef<HTMLDivElement>(null);
   usePegarEnVivo(bajada, "p");
   const largo = Math.max(...c.title.split(" ").map((b) => b.length), 8) + 1;
-  const datos = [c.fecha, `${c.minutos} minutos de lectura`, ...(partes > 1 ? [`${partes} partes`] : [])];
+  const datos = [c.fecha, `${c.minutos} ${c.minutos === 1 ? "minuto" : "minutos"} de lectura`, ...(partes > 1 ? [`${partes} partes`] : [])];
 
   useGSAP(
     () => {
