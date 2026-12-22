@@ -27,7 +27,7 @@ export const RESPONSABLE = {
 } as const;
 
 /** Fecha desde la que rige cada texto. Cambia cada vez que se cambia el texto. */
-export const VIGENCIA = "17 de diciembre de 2026";
+export const VIGENCIA = "22 de diciembre de 2026";
 
 /** Texto literal de la Res. AAIP 14/2018, art. 3. No se edita. */
 export const LEYENDA_AAIP =
@@ -59,7 +59,7 @@ export const PRIVACIDAD: Seccion[] = [
       "Pedimos solo lo que hace falta para lo que vos nos pedís, y lo usamos para eso:",
       {
         lista: [
-          "Formulario de contacto: nombre, correo, asunto y mensaje, y si querés empresa y teléfono. Los usamos para responderte.",
+          "Formulario de contacto: nombre, correo, asunto y mensaje, y si querés empresa y teléfono. Los usamos para responderte. Al enviarlo se abre WhatsApp con tu consulta ya escrita, y también la guardamos en nuestro sistema.",
           "Comunidad de WhatsApp: nombre, correo y número de WhatsApp. Los usamos para sumarte al grupo y mandarte novedades de cursos, promociones y contenido técnico.",
           "Inscripción a un webinar: nombre y correo, y si querés teléfono y empresa. Los usamos para inscribirte y mandarte el enlace del encuentro.",
           "Compra de un curso: nombre, apellido, correo y teléfono de quien compra, empresa si querés, CUIT si pedís factura, y nombre y correo de cada participante. Los usamos para la inscripción, el acceso al aula virtual, el comprobante, la factura y el certificado, que lleva el nombre de cada participante.",
@@ -87,6 +87,7 @@ export const PRIVACIDAD: Seccion[] = [
           "El servicio de correo que manda los mails de confirmación, con servidores en Estados Unidos.",
           "El alojamiento de la web y de la base de datos, también en Estados Unidos.",
           "El aula virtual de ELEVAR (aulavirtual.elevar.com.ar), donde cargamos el nombre y el correo de cada participante para darle acceso. Sus servidores están en {{CONFIRMAR: país}}.",
+          "WhatsApp, si nos mandás una consulta. El mensaje lo enviás vos desde tu cuenta y WhatsApp lo trata según sus propias condiciones.",
           "WhatsApp, si te sumás a la comunidad. En el grupo, tu nombre y tu número los ven WhatsApp y las demás personas del grupo.",
           "ARCA, cuando emitimos una factura, porque lo pide la ley.",
           "El banco o Western Union, si elegís pagar por transferencia o por Western Union: reciben los datos que cargás para el pago.",

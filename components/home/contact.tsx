@@ -8,8 +8,9 @@ import { AlertBanner } from "@/components/ui/alert-banner";
 import { Reveal } from "@/components/anim/reveal";
 import { gsap, prefersReducedMotion, START, useGSAP } from "@/lib/gsap";
 import { ChannelGroup, ChannelIcon, ChannelRow } from "@/components/common/channel-link";
-import { CONTACT_CHANNELS, SOCIAL_CHANNELS } from "@/lib/contact";
+import { CONTACT_CHANNELS, SOCIAL_CHANNELS, whatsappConsulta } from "@/lib/contact";
 import { createLead, ApiError } from "@/lib/api";
+import { BrandIcon } from "@/components/common/brand-icons";
 import { AvisoEnviado } from "@/components/common/aviso-enviado";
 import { AvisoDatos } from "@/components/legal/aviso-datos";
 import { Casilla } from "@/components/legal/casilla";
@@ -33,13 +34,24 @@ const EMPTY: FormState = {
   message: "",
 };
 
+/** Lo mismo que pide el servidor, pero antes de abrir WhatsApp: con un dato mal no se abre. */
+function revisar(f: FormState): Partial<FormState> {
+  const mal: Partial<FormState> = {};
+  if (!f.name.trim()) mal.name = "Escribí tu nombre y apellido.";
+  if (!f.email.trim()) mal.email = "Escribí tu correo.";
+  else if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(f.email.trim())) mal.email = "Revisá el correo: le falta una parte.";
+  if (!f.subject.trim()) mal.subject = "Escribí el asunto.";
+  if (!f.message.trim()) mal.message = "Contanos tu consulta.";
+  return mal;
+}
+
 export function ContactSection({ showHeading = true }: { showHeading?: boolean }) {
   const [fields, setFields] = useState<FormState>(EMPTY);
   const [fieldErrors, setFieldErrors] = useState<Partial<FormState>>({});
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [enviadoA, setEnviadoA] = useState("");
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  /** Enlaces a WhatsApp con la consulta: el de la tarjeta y el del aviso de error. */
+  const [enviada, setEnviada] = useState<string | null>(null);
+  const [sinGuardar, setSinGuardar] = useState<string | null>(null);
   const [acepta, setAcepta] = useState(false);
   const [faltaAcepta, setFaltaAcepta] = useState(false);
 
@@ -83,41 +95,43 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!acepta) {
-      setFaltaAcepta(true);
-      return;
-    }
+    if (loading) return;
+    const mal = revisar(fields);
+    setFieldErrors(mal);
+    setFaltaAcepta(!acepta);
+    const primero = (Object.keys(EMPTY) as (keyof FormState)[]).find((k) => mal[k]);
+    if (primero) (e.currentTarget as HTMLFormElement).querySelector<HTMLElement>(`[name="${primero}"]`)?.focus();
+    if (primero || !acepta) return;
+
+    // WhatsApp se abre en el mismo toque, antes de esperar al servidor: después de una espera
+    // el navegador puede bloquear la ventana. Si igual la bloquea, la tarjeta trae el enlace.
+    const whatsapp = whatsappConsulta(fields);
+    window.open(whatsapp, "_blank", "noopener,noreferrer");
     setLoading(true);
-    setErrorMsg(null);
-    setFieldErrors({});
+    setSinGuardar(null);
 
     try {
       await createLead({
-        name: fields.name,
-        email: fields.email,
-        subject: fields.subject,
-        message: fields.message,
-        company: fields.company || undefined,
-        phone: fields.phone || undefined,
+        name: fields.name.trim(),
+        email: fields.email.trim(),
+        subject: fields.subject.trim(),
+        message: fields.message.trim(),
+        company: fields.company.trim() || undefined,
+        phone: fields.phone.trim() || undefined,
       });
-      setEnviadoA(fields.email.trim());
-      setSuccess(true);
+      setEnviada(whatsapp);
       setFields(EMPTY);
       setAcepta(false);
     } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.fieldErrors) {
-          const mapped: Partial<FormState> = {};
-          for (const [k, msgs] of Object.entries(err.fieldErrors)) {
-            const key = k as keyof FormState;
-            mapped[key] = msgs[0];
-          }
-          setFieldErrors(mapped);
-        } else {
-          setErrorMsg(err.message);
+      if (err instanceof ApiError && err.fieldErrors) {
+        const mapped: Partial<FormState> = {};
+        for (const [k, msgs] of Object.entries(err.fieldErrors)) {
+          const key = k as keyof FormState;
+          mapped[key] = msgs[0];
         }
+        setFieldErrors(mapped);
       } else {
-        setErrorMsg("Ocurrió un error inesperado. Intentá de nuevo.");
+        setSinGuardar(whatsapp);
       }
     } finally {
       setLoading(false);
@@ -141,7 +155,7 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                 {sinViuda("¿Tiene alguna consulta?")}
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-neutral-600">
-                {pegar("Dejanos tu consulta y te respondemos a la brevedad.")}
+                {pegar("Completá el formulario y se abre WhatsApp con tu consulta ya escrita.")}
               </p>
             </div>
           </Reveal>
@@ -194,12 +208,7 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                 aria-hidden
                 className="ct-shadow pointer-events-none absolute inset-0 -z-10 shadow-[0_1px_2px_rgba(11,30,51,0.06),0_12px_24px_-8px_rgba(11,30,51,0.12),0_48px_96px_-24px_rgba(11,30,51,0.28)]"
               />
-              {success && <AvisoEnviado email={enviadoA} onClose={() => setSuccess(false)} />}
-              {errorMsg && (
-                <AlertBanner variant="error" className="mb-6">
-                  {errorMsg}
-                </AlertBanner>
-              )}
+              {enviada && <AvisoEnviado whatsapp={enviada} onClose={() => setEnviada(null)} />}
 
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -212,6 +221,7 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                     value={fields.name}
                     onChange={set("name")}
                     error={fieldErrors.name}
+                    aria-invalid={Boolean(fieldErrors.name)}
                   />
                   <FormField
                     label="Empresa (opcional)"
@@ -221,6 +231,7 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                     value={fields.company}
                     onChange={set("company")}
                     error={fieldErrors.company}
+                    aria-invalid={Boolean(fieldErrors.company)}
                   />
                   <FormField
                     label="Correo electrónico"
@@ -231,6 +242,7 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                     value={fields.email}
                     onChange={set("email")}
                     error={fieldErrors.email}
+                    aria-invalid={Boolean(fieldErrors.email)}
                   />
                   <FormField
                     label="Teléfono (opcional)"
@@ -241,6 +253,7 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                     value={fields.phone}
                     onChange={set("phone")}
                     error={fieldErrors.phone}
+                    aria-invalid={Boolean(fieldErrors.phone)}
                   />
                 </div>
                 <FormField
@@ -251,6 +264,7 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                   value={fields.subject}
                   onChange={set("subject")}
                   error={fieldErrors.subject}
+                    aria-invalid={Boolean(fieldErrors.subject)}
                 />
                 <FormField
                   as="textarea"
@@ -261,6 +275,7 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                   value={fields.message}
                   onChange={set("message")}
                   error={fieldErrors.message}
+                    aria-invalid={Boolean(fieldErrors.message)}
                 />
 
                 <Casilla
@@ -275,6 +290,15 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                   <a href="/privacidad" target="_blank" rel="noopener" className="font-semibold text-ink-900 underline underline-offset-2 hover:text-brand-600">política de privacidad</a>, incluido que mis datos se guarden en Estados Unidos.
                 </Casilla>
 
+                {sinGuardar && (
+                  <AlertBanner variant="error">
+                    {pegar("No pudimos guardar tu consulta en la web. Si ya la mandaste por WhatsApp, nos llegó igual.")}{" "}
+                    <a href={sinGuardar} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-semibold underline underline-offset-2">
+                      Abrir WhatsApp
+                    </a>
+                  </AlertBanner>
+                )}
+
                 <Button
                   type="submit"
                   variant="primary"
@@ -282,7 +306,10 @@ export function ContactSection({ showHeading = true }: { showHeading?: boolean }
                   disabled={loading}
                   className="w-full"
                 >
-                  {loading ? "Enviando…" : "Enviar consulta"}
+                  <span className="inline-flex items-center gap-2.5">
+                    <BrandIcon brand="whatsapp" size={20} />
+                    {loading ? "Abriendo WhatsApp…" : "Enviar por WhatsApp"}
+                  </span>
                 </Button>
                 <AvisoDatos para="responder tu consulta" />
               </form>

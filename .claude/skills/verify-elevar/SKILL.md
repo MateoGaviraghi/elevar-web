@@ -97,5 +97,6 @@ Lo mismo que el panel pero sin cuenta: el sitio se recorre como alguien que entr
 | `scripts/ordenes-prueba.mjs` | Cuatro órdenes inventadas por el checkout del backend con pago simulado; deja `ordenes.json` |
 | `scripts/ordenes_prueba.py` | `MODO=devolver` devuelve la orden «devuelta» como el aviso de Mercado Pago; `MODO=borrar` saca las órdenes de prueba (solo `elevar_e2e`) |
 | `scripts/acciones-orden.mjs` | `/orden/<id>` y su comprobante en los cuatro estados, con el PDF (ficha `features/orden.md`) |
+| `scripts/acciones-contacto.mjs` | El formulario de contacto que abre WhatsApp: mensaje, guardado, errores, ventana bloqueada, tarjeta (ficha `features/contacto.md`) |
 
 Mapa de pantallas del panel y del sitio público: `features/README.md`.

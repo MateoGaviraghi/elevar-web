@@ -757,6 +757,8 @@ async function postLead(body: Record<string, string | undefined>): Promise<Recor
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      // El formulario de contacto pasa a WhatsApp enseguida: el guardado sigue aunque se cierre la página.
+      keepalive: true,
     });
   } catch {
     throw new ApiError("No pudimos enviar tus datos. Revisá tu conexión e intentá de nuevo.", "NETWORK", 0);

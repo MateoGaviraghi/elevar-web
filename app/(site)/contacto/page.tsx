@@ -29,7 +29,7 @@ export default function ContactoPage() {
           {/* Fuera de la entrada: se ve desde el primer cuadro (en un celular medio la cabecera
               tardaba 4 s en aparecer esperando el JS). */}
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-neutral-300">
-            {pegar("Contanos en qué podemos ayudarte y te respondemos a la brevedad.")}
+            {pegar("Completá el formulario y se abre WhatsApp con tu consulta ya escrita.")}
           </p>
         </Container>
       </section>

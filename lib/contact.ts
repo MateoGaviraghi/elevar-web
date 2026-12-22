@@ -22,6 +22,27 @@ export const CONTACT = {
   emailUrl: `mailto:${EMAIL}`,
 } as const;
 
+/** Tope del mensaje dentro del enlace: uno muy largo puede no abrir. En el panel queda completo. */
+const MAX_MENSAJE = 1500;
+
+/** Enlace a WhatsApp con la consulta del formulario ya escrita (revisión 2.0, tanda 6a). */
+export function whatsappConsulta(c: { name: string; email: string; company: string; subject: string; message: string }): string {
+  const linea = (t: string) => t.trim().replace(/\s+/g, " ");
+  // Por carácter y no por posición: cortar un emoji al medio rompe encodeURIComponent.
+  const letras = Array.from(c.message.trim());
+  const mensaje = letras.length > MAX_MENSAJE ? `${letras.slice(0, MAX_MENSAJE).join("")}…` : letras.join("");
+  const empresa = linea(c.company);
+  const texto = [
+    `Hola, soy ${linea(c.name)}${empresa ? `, de ${empresa}` : ""}.`,
+    `Asunto: ${linea(c.subject)}`,
+    "",
+    mensaje,
+    "",
+    `Mi correo es ${c.email.trim()}`,
+  ].join("\n");
+  return `${CONTACT.whatsappUrl}?text=${encodeURIComponent(texto)}`;
+}
+
 export interface Channel {
   brand: BrandId;
   /** Texto visible de la fila (dato de contacto). */

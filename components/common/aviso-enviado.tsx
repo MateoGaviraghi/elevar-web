@@ -9,22 +9,27 @@
  * hacia atrás y se endereza (1,2 s, expo.out); el logo arma sus niveles; el círculo naranja se
  * dibuja (0,7 s) y adentro el tilde (0,5 s); suben los textos y el botón. En la compu la tarjeta
  * se inclina hasta 6° siguiendo el mouse. Se cierra con "Listo", Esc o tocando afuera.
+ *
+ * Desde la tanda 6a la consulta sigue por WhatsApp: "Abrir WhatsApp" queda a mano por si el
+ * navegador bloqueó la ventana o la persona la cerró sin enviar.
  */
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Logo } from "@/components/brand/logo";
 import { LOGO_GRAY } from "@/components/brand/logo-geometry";
+import { BrandIcon } from "@/components/common/brand-icons";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { pegar } from "@/lib/texto";
 
-export function AvisoEnviado({ email, onClose }: { email: string; onClose: () => void }) {
+export function AvisoEnviado({ whatsapp, onClose }: { whatsapp: string; onClose: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
-  const boton = useRef<HTMLButtonElement>(null);
+  const abrir = useRef<HTMLAnchorElement>(null);
+  const listo = useRef<HTMLButtonElement>(null);
 
   useGSAP(
     () => {
-      boton.current?.focus({ preventScroll: true });
+      abrir.current?.focus({ preventScroll: true });
       if (prefersReducedMotion()) return;
       gsap
         .timeline({ defaults: { ease: "expo.out" } })
@@ -65,7 +70,14 @@ export function AvisoEnviado({ email, onClose }: { email: string; onClose: () =>
   }, []);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      // Dos controles: Tab va de uno al otro y no sale a la página de atrás.
+      if (e.key === "Tab") {
+        e.preventDefault();
+        (document.activeElement === abrir.current ? listo.current : abrir.current)?.focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -101,18 +113,28 @@ export function AvisoEnviado({ email, onClose }: { email: string; onClose: () =>
         </div>
 
         <h2 id="av-titulo" className="av-in mt-6 text-balance font-display text-2xl font-semibold tracking-tight text-ink-900 sm:text-[28px]">
-          ¡Gracias por tu consulta!
+          Tu consulta ya está escrita
         </h2>
         <p id="av-texto" className="av-in mt-3 text-[15px] leading-relaxed text-neutral-700">
-          <span className="block">{pegar("Te respondemos en breve a")}</span>
-          <span className="block break-all font-semibold text-ink-900">{email}</span>
+          <span className="block">{pegar("Tocá enviar en WhatsApp")}</span>
+          <span className="block">{pegar("y te respondemos por ahí.")}</span>
         </p>
 
+        <a
+          ref={abrir}
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="av-in mt-8 inline-flex h-12 w-full items-center justify-center gap-2.5 bg-ink-900 text-[15px] font-semibold text-neutral-0 transition-colors hover:bg-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+        >
+          <BrandIcon brand="whatsapp" size={18} />
+          Abrir WhatsApp
+        </a>
         <button
-          ref={boton}
+          ref={listo}
           type="button"
           onClick={onClose}
-          className="av-in mt-8 inline-flex h-12 w-full items-center justify-center bg-ink-900 text-[15px] font-semibold text-neutral-0 transition-colors hover:bg-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+          className="av-in mt-3 inline-flex h-12 w-full items-center justify-center border border-neutral-200 text-[15px] font-semibold text-ink-900 transition-colors hover:border-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
         >
           Listo
         </button>

@@ -29,6 +29,7 @@ Se recorren con `scripts/recorrer-sitio.mjs` (ver SKILL.md, «Sitio público»).
 | `/contacto` | Contacto | no (enviar sí) | sin ficha todavía |
 | `/carrito` · `/checkout` | Compra (prueba con pago simulado, nunca con plata real) | sí | sin ficha todavía |
 | `/orden/<id>` · `/orden/<id>/comprobante` | Pase de la orden y comprobante: pagada, devuelta, fallida, pendiente | sí | `orden.md` (con `scripts/acciones-orden.mjs`) |
+| `/contacto` · final de `/` | Formulario que abre WhatsApp con la consulta escrita y la guarda en el panel | sí | `contacto.md` (con `scripts/acciones-contacto.mjs`) |
 | `/privacidad` · `/terminos` · `/arrepentimiento` | Textos legales y botón de arrepentimiento | no (enviar sí) | sin ficha todavía |
 
 Cuando se rediseña una página, se le escribe su ficha y, si tiene interacciones propias, su `scripts/acciones-<pagina>.mjs` (modelo: `acciones-blog.mjs`).
