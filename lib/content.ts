@@ -1,7 +1,4 @@
 import type { Course, Lead, Promo, WebinarRegistration } from "@/types";
-import type { BlogBlock, BlogPost } from "@/lib/blog";
-import { BLOG_POSTS } from "@/lib/blog";
-import { BLOG_CONTENT } from "@/lib/blog-content";
 import { COURSES } from "@/lib/mock-catalog";
 import { PROMOS_SEED } from "@/lib/promos";
 import {
@@ -10,20 +7,6 @@ import {
   readCollection,
   writeCollection,
 } from "@/lib/local-db";
-
-/** Nota del blog con su cuerpo, tal como la administra el panel. */
-export interface FullPost extends BlogPost {
-  body: BlogBlock[];
-  published: boolean;
-  image?: string | null;
-}
-
-const POSTS_SEED: FullPost[] = BLOG_POSTS.map((p) => ({
-  ...p,
-  body: BLOG_CONTENT[p.slug] ?? [],
-  published: true,
-  image: `/assets/blog/${p.slug}.jpg`,
-}));
 
 const COURSES_SEED: Course[] = COURSES.map((c) => ({ ...c, is_published: true }));
 
@@ -91,45 +74,6 @@ export function emptyCourse(): Course {
     sessions: [],
     description: "",
     is_published: true,
-  };
-}
-
-// ── Blog ──────────────────────────────────────────────────────────────────────
-
-export function listPosts(): FullPost[] {
-  return readCollection<FullPost>("posts", POSTS_SEED);
-}
-
-export function getPost(slug: string): FullPost | undefined {
-  return listPosts().find((p) => p.slug === slug);
-}
-
-export function savePost(post: FullPost, originalSlug?: string): void {
-  const rows = listPosts();
-  const idx = rows.findIndex((p) => p.slug === (originalSlug ?? post.slug));
-  if (idx >= 0) rows[idx] = post;
-  else rows.unshift(post);
-  writeCollection("posts", rows);
-}
-
-export function deletePost(slug: string): void {
-  writeCollection(
-    "posts",
-    listPosts().filter((p) => p.slug !== slug)
-  );
-}
-
-export function emptyPost(): FullPost {
-  return {
-    slug: "",
-    title: "",
-    hook: "",
-    teaser: "",
-    category: "Cápsula informativa",
-    date: new Date().toISOString().slice(0, 10),
-    body: [],
-    published: false,
-    image: null,
   };
 }
 

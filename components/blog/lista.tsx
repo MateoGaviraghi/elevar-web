@@ -37,7 +37,9 @@ function Encabezado({ capsulas }: { capsulas: Capsula[] }) {
   const word = useRef<HTMLSpanElement>(null);
   const num = useRef<HTMLSpanElement>(null);
   const total = capsulas.length;
-  const minutos = capsulas[0]?.minutos ?? 2;
+  const minutos = capsulas[0]?.minutos ?? 0;
+  // Con una sola nota no hay lista a la que bajar; sin ninguna, va el aviso.
+  const hayLista = total > 1;
 
   // La palabra ocupa todo el ancho: se mide a 100 px y se escala (tope 15 rem).
   useLayoutEffect(() => {
@@ -67,7 +69,7 @@ function Encabezado({ capsulas }: { capsulas: Capsula[] }) {
     { scope: root }
   );
 
-  const facts = [`${total} cápsulas`, "ISO/IEC 17025", `${minutos} minutos de lectura`];
+  const facts = [`${total} ${total === 1 ? "cápsula" : "cápsulas"}`, "ISO/IEC 17025", `${minutos} ${minutos === 1 ? "minuto" : "minutos"} de lectura`];
 
   return (
     <section data-tone="dark" className="overflow-hidden bg-ink-900 pb-24 pt-12 text-neutral-0 md:pb-28 md:pt-20">
@@ -91,38 +93,46 @@ function Encabezado({ capsulas }: { capsulas: Capsula[] }) {
                 </span>
               </h1>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-3 pt-3 md:gap-6 md:pt-6">
-              <span className="font-display text-2xl font-semibold tabular-nums md:text-5xl">
-                <span ref={num} data-contador>{total}</span>
-              </span>
-              <button
-                type="button"
-                onClick={bajarALaLista}
-                aria-label="Ver todas las cápsulas"
-                className="group grid h-10 w-10 place-items-center text-brand-400 md:h-14 md:w-14"
-              >
-                <Flecha className="h-8 w-8 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-1 group-hover:translate-y-1 md:h-12 md:w-12" />
-              </button>
-            </div>
+            {hayLista && (
+              <div className="flex shrink-0 flex-col items-end gap-3 pt-3 md:gap-6 md:pt-6">
+                <span className="font-display text-2xl font-semibold tabular-nums md:text-5xl">
+                  <span ref={num} data-contador>{total}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={bajarALaLista}
+                  aria-label="Ver todas las cápsulas"
+                  className="group grid h-10 w-10 place-items-center text-brand-400 md:h-14 md:w-14"
+                >
+                  <Flecha className="h-8 w-8 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-1 group-hover:translate-y-1 md:h-12 md:w-12" />
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="relative mt-10 grid gap-8 pt-8 md:mt-14 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-12">
             <span aria-hidden className="hero-rule absolute inset-x-0 top-0 h-px bg-neutral-0/15" />
             <div>
               <p className="hero-in text-lg leading-relaxed text-neutral-300">{pegar(BAJADA)}</p>
-              <ul className="hero-in mt-5 flex flex-wrap gap-x-3 gap-y-2 text-sm text-neutral-200">
-                {facts.map((f, i) => (
-                  <li key={f} className="flex items-center gap-3 whitespace-nowrap">
-                    {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-brand-400" />}
-                    {f}
-                  </li>
-                ))}
-              </ul>
+              {total === 0 ? (
+                <p className="hero-in mt-5 text-lg text-neutral-0">{pegar("Todavía no hay cápsulas publicadas.")}</p>
+              ) : (
+                <ul className="hero-in mt-5 flex flex-wrap gap-x-3 gap-y-2 text-sm text-neutral-200">
+                  {facts.map((f, i) => (
+                    <li key={f} className="flex items-center gap-3 whitespace-nowrap">
+                      {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-brand-400" />}
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             <div className="hero-in flex flex-col gap-3 sm:flex-row">
-              <button type="button" className={BTN.primary} onClick={bajarALaLista}>
-                Ver las cápsulas
-              </button>
+              {hayLista && (
+                <button type="button" className={BTN.primary} onClick={bajarALaLista}>
+                  Ver las cápsulas
+                </button>
+              )}
               <CommunityButton tone="dark" />
             </div>
           </div>
@@ -389,13 +399,13 @@ export function Cierre() {
 
 /** La de arriba es la fijada desde el panel; si no hay, la más nueva (D-022). Las demás, por fecha. */
 export function BlogLista({ capsulas }: { capsulas: Capsula[] }) {
-  const nueva = capsulas.find((c) => c.fijada) ?? capsulas[0]!;
+  const nueva = capsulas.find((c) => c.fijada) ?? capsulas[0];
   const resto = capsulas.filter((c) => c !== nueva);
   return (
     <>
       <Encabezado capsulas={capsulas} />
-      <Destacada c={nueva} />
-      <Todas notas={resto} />
+      {nueva && <Destacada c={nueva} />}
+      {resto.length > 0 && <Todas notas={resto} />}
       <Cierre />
     </>
   );
