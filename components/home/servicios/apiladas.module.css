@@ -1,0 +1,43 @@
+/* «Nuestros servicios» (inicio). Sin JS, con «menos movimiento» o en pantallas muy bajas las tarjetas
+ * van una abajo de la otra. Con movimiento, la escena queda quieta bajo el header (4rem) y las
+ * tarjetas se apilan. La misma condición está en MQ (apiladas.tsx): si cambia una, cambia la otra. */
+.mazo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.carta {
+  min-height: 30rem;
+}
+
+@media (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  :global(.js) .recorrido {
+    height: calc(440svh - 4rem);
+  }
+  :global(.js) .escena {
+    position: sticky;
+    top: 4rem;
+    height: calc(100svh - 4rem);
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+  :global(.js) .mazo {
+    position: relative;
+    display: block;
+    flex: 1;
+    min-height: 0;
+    perspective: 1500px;
+  }
+  :global(.js) .carta {
+    position: absolute;
+    /* Arriba queda lugar para los bordes de las tres de atrás. */
+    inset: 2.25rem 0 0;
+    min-height: 0;
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+  :global(.js) .carta:not(:first-child) {
+    visibility: hidden;
+  }
+}
