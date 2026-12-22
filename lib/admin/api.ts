@@ -6,6 +6,10 @@
  * Nada se guarda en el almacenamiento del navegador: la sesión es una cookie HttpOnly.
  */
 import type {
+  NotaCifras,
+  NotaDatos,
+  NotaDetalle,
+  NotaFila,
   AvisoCobro,
   CobroCifras,
   CobroCursos,
@@ -249,6 +253,12 @@ export const panel = {
   agregarFecha: (cursoId: number, datos: Partial<Fecha>) => escribir<Fecha>(`cursos/${cursoId}/fechas`, "POST", datos),
   editarFecha: (id: number, datos: Partial<Fecha>) => escribir<Fecha>(`fechas/${id}`, "PATCH", datos),
   cancelarFecha: (id: number) => escribir<Fecha>(`fechas/${id}/cancelar`, "POST"),
+
+  notas: (p: Params) => pedir<Pagina<NotaFila>>(`blog${consulta(p)}`),
+  notaCifras: () => pedir<NotaCifras>("blog/cifras"),
+  nota: (id: string) => pedir<NotaDetalle>(`blog/${encodeURIComponent(id)}`),
+  crearNota: (datos: NotaDatos) => escribir<NotaDetalle>("blog", "POST", datos),
+  editarNota: (id: number, datos: Partial<NotaDatos>) => escribir<NotaDetalle>(`blog/${id}`, "PATCH", datos),
 
   ordenes: (p: Params) => pedir<Pagina<OrdenFila> & { totales: Totales }>(`ordenes${consulta(p)}`),
   ordenCifras: () => pedir<OrdenCifras>("ordenes/cifras"),

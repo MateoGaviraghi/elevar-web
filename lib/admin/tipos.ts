@@ -549,3 +549,48 @@ export interface VentaDatos {
   clave: string;
   confirmar: boolean;
 }
+
+// --- Blog (revisión 2.0, tanda 4, D-022) ------------------------------------------------------------
+
+export interface NotaFila {
+  id: number;
+  slug: string;
+  title: string;
+  teaser: string;
+  /** Nombre de la foto de la galería: `public/assets/blog/fotos/<foto>.webp`. */
+  foto: string;
+  /** Día, `AAAA-MM-DD`. */
+  fecha: string;
+  is_published: boolean;
+  is_pinned: boolean;
+  updated_at: string;
+}
+
+export interface NotaCifras {
+  total: number;
+  publicadas: number;
+  borradores: number;
+  /** El título de la nota fijada, o null. */
+  fijada: string | null;
+}
+
+export interface NotaDatos {
+  slug: string;
+  title: string;
+  hook: string;
+  teaser: string;
+  category: string;
+  /** Texto con marcas: «## » subtítulo, «- » viñeta, el resto párrafo. Un renglón por bloque. */
+  body: string;
+  foto: string;
+  fecha: string;
+  is_published: boolean;
+  is_pinned: boolean;
+}
+
+export interface NotaDetalle extends NotaDatos {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  historial: EventoHistorial[];
+}
