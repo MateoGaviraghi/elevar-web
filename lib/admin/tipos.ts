@@ -406,6 +406,18 @@ export interface Totales {
   por_moneda: { moneda: string; cantidad: number; suma: string }[];
 }
 
+export interface OtraCompra {
+  public_id: string;
+  numero: string;
+  status: EstadoOrden;
+  payment_method: MedioDePago;
+  created_at: string;
+  refunded_at: string | null;
+  total: string;
+  currency: string;
+  cursos: string[];
+}
+
 export interface OrdenDetalle {
   public_id: string;
   numero: string;
@@ -447,6 +459,15 @@ export interface OrdenDetalle {
   motivo_precio: string;
   cargada_por: string | null;
   historial: EventoHistorial[];
+  /** Solo en una compra sin completar que se puede recordar (D-023); null en el resto. */
+  recordatorio: {
+    puede: boolean;
+    motivo: "" | "TEMPRANO" | "YA_ENVIADO" | "YA_NO_SE_VENDE";
+    desde: string | null;
+    enviado_en: string | null;
+  } | null;
+  /** Las otras órdenes hechas con el mismo correo: hasta 10, la más nueva primero. */
+  otras_compras: { cantidad: number; ordenes: OtraCompra[] };
   avisos: AvisoCobro[];
 }
 

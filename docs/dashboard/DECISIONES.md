@@ -233,3 +233,15 @@ Parte B (2026-12-21, «Dale, parte B»): la pantalla Blog del panel (`/admin/blo
 - Backend: `panel/services/blog.py`, permisos `blog.ver` y `blog.editar`, auditoría `nota.alta` y `nota.cambio`. Fijar una suelta la anterior en la misma transacción. El serializer no usa el control de único que DRF arma para `blog_una_sola_fijada` (fijar daba 422).
 - La galería vive en `components/admin/blog/fotos.ts`: sumar una foto es dejar el `.webp` en `public/assets/blog/fotos/` y su nombre en la lista.
 Archivos (B): backend `panel/services/blog.py` (nuevo), `panel/{views,urls,serializers,permisos,auditoria}.py`, `tests/panel/test_blog.py` (nuevo), `tests/panel/test_permisos.py`; frontend `app/admin/(panel)/blog/page.tsx` (nuevo), `components/admin/blog/{FormularioNota.tsx,fotos.ts}` (nuevos), `components/admin/shell.tsx`, `lib/admin/{tipos,api,formato}.ts`.
+
+## D-023 — 2026-12-22 — Un solo recordatorio de la compra sin completar y las otras compras de la persona (revisión 2.0, tanda 6 del panel, parte A)
+Pedido de Laura (reunión del 2026-12-02): «si se manda un recordatorio, uno solo; nada insistente». Mateo, al plan: «go 1 2. 3 si» (1: lo manda Laura con un botón, no sale solo; 2: se tocan archivos del sitio; 3: van los dos textos propuestos).
+
+- **Recordatorio** en la tarjeta de la orden: solo en una compra sin completar (la regla del Inicio), desde las 72 h de la compra (el link de Mercado Pago vence a las 24 h y un pago en efectivo tarda hasta 48 h) y uno por persona cada 30 días, aunque tenga varias. Pide confirmar y queda en el historial (`orden.recordatorio`, sin el correo).
+- No se ofrece en transferencias ni Western Union, ni a quien después pagó, ni si entró un pago con otro monto. Si el curso ya no se vende (sin publicar, sin lugar, fecha pasada o cancelada), la tarjeta lo dice y no deja mandarlo.
+- **Otras compras de esta persona**: por el mismo correo, hasta 10, con su estado; cada una lleva a su tarjeta.
+- **Página de la orden** (sitio): una pendiente de más de 72 h dice «falta el pago» y ofrece pagar de nuevo. Antes no tenía salida: solo la rechazada lo ofrecía.
+- **Privacidad:** «Si dejás una compra sin terminar, podemos mandarte un único correo para recordártela.»
+
+Descartado: que salga solo con una tarea programada. La pantalla Clientes (parte B) queda para después de la tanda 5: las ventas a empresas cambian qué es un cliente. El alta automática en el aula es una propuesta aparte.
+Archivos: backend `orders/{models,notifications}.py`, `orders/migrations/0010_recordatorio.py`, `templates/emails/recordatorio_compra.{html,txt}`, `panel/{views,urls,serializers,permisos,auditoria}.py`, `panel/services/ordenes.py`, `tests/panel/{test_recordatorio,test_permisos}.py`; frontend `components/admin/ordenes/FichaOrden.tsx`, `lib/admin/{api,tipos,formato}.ts`, `components/order/order-status-client.tsx`, `lib/legal.ts`.

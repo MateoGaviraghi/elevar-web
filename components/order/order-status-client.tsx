@@ -180,6 +180,9 @@ function Confirmada({ order }: { order: Order }) {
   const devuelta = pagada && !!order.refunded_at;
   // Transferencia o Western Union sin pagar todavía (tanda 3): los datos para pagar.
   const esperando = order.status === "PENDING" && esManual(order.payment_method);
+  // Pendiente de hace más de 72 h (D-023 del panel): el link de pago venció (24 h) y ya pasó lo que tarda un pago
+  // en efectivo (48 h). Se ofrece pagar de nuevo: acá llega el recordatorio de la compra sin terminar.
+  const sinTerminar = order.status === "PENDING" && !esperando && Date.now() - new Date(order.created_at).getTime() > 72 * 3600e3;
   const medio = order.payment_method === "STRIPE" ? "Stripe" : "Mercado Pago";
   const [rearmando, setRearmando] = useState<MedioDePago | null>(null);
   const first = order.items[0];
@@ -264,7 +267,7 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
       if (prefersReducedMotion()) return;
       const tl = gsap.timeline();
       tl.from(".im-ranura", { scaleX: 0, duration: 0.6, ease: "power3.inOut" }, 0)
-        .from(".im-linea", { yPercent: 110, duration: 1.2, stagger: 0.12, ease: "expo.out" }, 0.2)
+        .from(".im-linea", { yPercent: 135, duration: 1.2, stagger: 0.12, ease: "expo.out" }, 0.2)
         .from(".im-bajada", { y: 18, autoAlpha: 0, duration: 1.0, ease: "power3.out" }, 0.6)
         .from(".im-papel", { yPercent: 102, duration: 1.8, ease: "power2.inOut" }, 0.5)
         .from(".im-char", { yPercent: 110, duration: 1.0, stagger: 0.07, ease: "expo.out" }, 1.3)
@@ -279,6 +282,8 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
   // Stripe sin pagar decía «Mercado Pago todavía no acreditó el pago»).
   const textoSinPagar = cancelada
     ? "La orden se canceló y no se cobró nada. Si fue un error, la podés pagar de nuevo."
+    : sinTerminar
+      ? "No nos figura el pago de esta orden. Si todavía te interesa, podés pagarla ahora."
     : fallida
       ? `${order.payment_method === "STRIPE" ? "Stripe" : "Mercado Pago"} no aprobó la tarjeta. Podés pagar de nuevo con otra tarjeta u otro medio.`
       : esperando
@@ -346,10 +351,14 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
             </span>
           </p>
           <h1 className="mt-5 font-display font-semibold leading-[1.02] tracking-tight">
-            <span className="block overflow-hidden pb-[0.08em]">
+            <span className="block overflow-hidden pb-[0.5em] -mb-[0.42em]">
               {devuelta ? (
                 <span className="im-linea block text-[40px] sm:text-5xl xl:text-6xl">
                   <span className="whitespace-nowrap">{nombre},</span> <span className="whitespace-nowrap">te devolvimos</span> <span className="whitespace-nowrap">el pago.</span>
+                </span>
+              ) : sinTerminar ? (
+                <span className="im-linea block text-[40px] sm:text-5xl xl:text-6xl">
+                  <span className="whitespace-nowrap">{nombre},</span> <span className="whitespace-nowrap">falta el pago.</span>
                 </span>
               ) : fallida ? (
                 // Más largo que «¡Listo, Mateo!»: un escalón menos y el corte después de la coma.
@@ -362,7 +371,7 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
                 </span>
               )}
             </span>
-            <span className="block overflow-hidden pb-[0.08em]">
+            <span className="block overflow-hidden pb-[0.5em] -mb-[0.42em]">
               <span className="im-linea mt-2 block text-balance text-[26px] leading-[1.1] text-brand-500 sm:whitespace-nowrap sm:text-4xl xl:text-5xl">{devuelta ? pegar("La inscripción se anuló.") : pagada ? pegar("Tu lugar está reservado.") : fallida ? pegar("No se cobró nada.") : pegar("Tu lugar te espera.")}</span>
             </span>
           </h1>
@@ -385,7 +394,7 @@ ${formatDate(order.paid_at).replace(", ", ", ")}` : ""}`;
             <p className="im-paso mt-12 border-t border-neutral-0/15 pt-6 text-[15px] text-neutral-0/75 lg:mt-14">
               {pegar("No pudimos cargar los datos para pagar. Te los mandamos por mail; si no te llegaron, escribinos por WhatsApp.")}
             </p>
-          ) : fallida ? (
+          ) : fallida || sinTerminar ? (
             <ul className="mt-12 border-t border-neutral-0/15 lg:mt-14">
               {reintentos.map((r) => (
                 <li key={r.id} className="im-paso border-b border-neutral-0/15">
