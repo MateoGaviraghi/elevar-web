@@ -485,7 +485,7 @@ function Hero({ info, items, onSeeList }: { info: ModalityInfo; items: Course[];
               <h1 aria-label={info.title} className="font-display font-semibold leading-[0.9] tracking-[-0.02em]">
                 <span ref={wordEl} aria-hidden className="inline-block whitespace-nowrap">
                   {Array.from(word.text).map((ch, i) => (
-                    <span key={`${word.n}-${i}`} className="inline-block overflow-hidden pt-[0.1em] align-top">
+                    <span key={`${word.n}-${i}`} className="-mt-[0.1em] inline-block overflow-hidden pt-[0.2em] align-top">
                       <span className="hw-l inline-block">{ch === " " ? " " : ch}</span>
                     </span>
                   ))}

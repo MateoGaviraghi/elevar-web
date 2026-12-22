@@ -85,8 +85,9 @@ function Encabezado({ capsulas }: { capsulas: Capsula[] }) {
             <div ref={lane} className="min-w-0 flex-1">
               <h1 aria-label="Cápsulas informativas" className="font-display font-semibold leading-[0.9] tracking-[-0.02em]">
                 <span ref={word} aria-hidden className="inline-block whitespace-nowrap">
+                  {/* Aire arriba para la tilde de Titillium (con 0,1em se cortaba); el margen lo compensa. */}
                   {Array.from(PALABRA).map((ch, i) => (
-                    <span key={i} className="inline-block overflow-hidden pt-[0.1em] align-top">
+                    <span key={i} className="-mt-[0.1em] inline-block overflow-hidden pt-[0.2em] align-top">
                       <span className="hw-l inline-block">{ch}</span>
                     </span>
                   ))}
