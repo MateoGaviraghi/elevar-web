@@ -207,9 +207,13 @@ export function Apiladas({ items }: { items: ServicioInicio[] }) {
               <ul className="hidden items-center gap-1 lg:flex motion-reduce:lg:hidden">
                 {items.map((s, i) => (
                   <li key={s.id}>
-                    <button type="button" onClick={() => ir(i)} aria-label={`Ir a ${s.nombre}`} aria-current={i === activa || undefined} className="group/l grid h-14 w-14 place-items-center rounded-full outline-2 outline-ink-900 focus-visible:outline">
-                      <span className={`block h-11 w-11 rounded-full transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${i === activa ? "scale-110 opacity-100" : "scale-[0.72] opacity-60 group-hover/l:scale-90 group-hover/l:opacity-100"}`}>
-                        <Logo item={s} sizes="48px" />
+                    <button type="button" onClick={() => ir(i)} aria-label={`Ir a ${s.nombre}`} aria-current={i === activa || undefined} className="group/l grid h-[3.75rem] w-[3.75rem] place-items-center rounded-full outline-2 outline-ink-900 focus-visible:outline">
+                      {/* Azules; el de la tarjeta que se ve (o el que señala el mouse) se enciende en naranja. */}
+                      <span className={`relative block h-14 w-14 rounded-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${i === activa ? "scale-100" : "scale-[0.76] group-hover/l:scale-[0.88]"}`}>
+                        <Image src={`/assets/servicios-inicio/logo-${s.foto}-azul.webp`} alt="" fill sizes="56px" className="object-contain" />
+                        <span className={`absolute inset-0 transition-opacity duration-500 ${i === activa ? "opacity-100" : "opacity-0 group-hover/l:opacity-100"}`}>
+                          <Logo item={s} sizes="56px" />
+                        </span>
                       </span>
                     </button>
                   </li>
@@ -235,14 +239,14 @@ export function Apiladas({ items }: { items: ServicioInicio[] }) {
 
                 <div className="relative z-10 flex flex-col gap-4 px-4 pb-6 pt-8 sm:px-8 sm:pb-10 lg:justify-between lg:gap-6 lg:py-[clamp(2rem,7svh,4.5rem)] lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-8">
                   <h3 className="text-balance font-display text-[1.75rem] font-semibold leading-[1.1] tracking-tight sm:text-[2.25rem] lg:text-[clamp(2rem,min(3.4vw,7svh),3.1rem)]">{s.nombre}</h3>
-                  <div className="flex flex-col items-start gap-5 lg:gap-7 lg:pr-[min(14svh,9vw)]">
+                  <div className="flex flex-col items-start gap-5 lg:gap-7 lg:pr-[min(11svh,7.2vw)]">
                     {/* En celular los botones flotantes quedan quietos sobre la tarjeta: la frase les deja lugar. */}
-                    <p data-sube className="text-base leading-normal max-sm:pr-14 sm:text-lg max-lg:sm:pr-16">{s.frase}</p>
+                    <p data-sube className="text-base leading-normal max-sm:pr-14 max-sm:[@media(min-height:740px)]:text-lg sm:text-xl max-lg:sm:pr-16 lg:text-[clamp(1.125rem,min(1.9vw,2.9svh),1.625rem)] lg:leading-[1.4]">{s.frase}</p>
                     <div data-sube>
                       <Link
                         href={hrefServicio(s.id)}
                         onFocus={(ev) => ev.currentTarget.matches(":focus-visible") && i !== activa && ir(i)}
-                        className={`group relative isolate inline-flex h-12 items-center justify-center gap-2 overflow-hidden px-7 text-sm font-semibold tracking-wide outline-2 outline-offset-4 outline-neutral-0 transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline active:scale-[0.97] motion-reduce:before:duration-0 [@media(hover:hover)]:hover:before:scale-y-100 ${TARJETA[i].boton}`}
+                        className={`group relative isolate inline-flex h-12 items-center justify-center gap-2 overflow-hidden px-7 text-sm font-semibold lg:h-14 lg:px-9 lg:text-base tracking-wide outline-2 outline-offset-4 outline-neutral-0 transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:transition-transform before:duration-[800ms] before:ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline active:scale-[0.97] motion-reduce:before:duration-0 [@media(hover:hover)]:hover:before:scale-y-100 ${TARJETA[i].boton}`}
                       >
                         Ver el servicio<span className="sr-only">: {s.nombre}</span>
                         <Flecha className="group-hover:translate-x-1" />
