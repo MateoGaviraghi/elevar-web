@@ -131,7 +131,7 @@ function VistaHoy({ d }: { d: Inicio }) {
         <Cifra4 tono="azul" icono="candado" etiqueta="Por cumplir" titulo="Pagaron y no tienen el curso" href="/admin/ordenes" accion="Dar el acceso"
           paraQue="Ya pagaron y todavía no pueden cursar. Es lo primero que reclaman."
           valor={<Cifra valor={d.ordenes_sin_cumplir} className="font-sub text-4xl font-bold" />}
-          pie={d.ordenes_sin_cumplir && d.sin_acceso_desde ? `La que más espera pagó ${hace(d.sin_acceso_desde)}.` : "Todas tienen el acceso."} />
+          pie={d.sin_acceso_desde ? `La que más espera está desde ${hace(d.sin_acceso_desde)}.` : d.ordenes_sin_cumplir === 1 ? "Es un curso en vivo para más adelante." : d.ordenes_sin_cumplir ? "Son cursos en vivo para más adelante." : "Todas tienen el acceso."} />
         <Cifra4 icono="moneda" etiqueta="Para recuperar" titulo="Compras que no se completaron" href="/admin/ordenes?estado=FAILED" accion="Escribirles"
           paraQue="Quisieron comprar en el último mes y el pago falló o lo dejaron por la mitad. Un mensaje puede recuperar la venta."
           valor={<Cifra valor={cantidad} className="font-sub text-4xl font-bold" />}

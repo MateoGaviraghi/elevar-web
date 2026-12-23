@@ -270,3 +270,14 @@ Elegido:
 - Inicio, las cifras de Órdenes y la venta a mano no nombran el aula: «el curso» o «el acceso». El estado sigue siendo «Falta dar acceso» y el botón de la lista, «Dar acceso».
 Pendiente: el Inicio marca atrasada toda orden pagada hace más de 24 h, también la de un curso en vivo comprado con semanas de anticipación.
 Archivos: backend `panel/serializers.py`, `panel/services/ordenes.py`, `tests/panel/test_ordenes.py`; frontend `components/admin/ordenes/FichaOrden.tsx`, `lib/admin/tipos.ts`, `app/admin/(panel)/ordenes/page.tsx`, `components/admin/inicio/{piezas,PilaUrgente,Protagonista}.tsx`, `components/admin/cobros/FormularioVenta.tsx`.
+
+## D-027 — 2026-12-23 — Cuándo está atrasada una compra en vivo
+Pedido: el Inicio y Órdenes marcaban atrasada a las 24 h toda compra pagada, también la de un curso en vivo que empieza en semanas. Mateo: «GO-AHEAD, 1 sí» (1: el aviso va a 3 días del curso).
+Elegido:
+- Asincrónico, e-book, compra de los dos tipos, o en vivo sin fecha programada: a las 24 h del pago, como antes.
+- Toda en vivo: cuando faltan 3 días o menos y pasaron 24 h del pago; con menos de un día, siempre. Con varios encuentros o cursos cuenta el primero.
+- La regla vive en `panel/services/plazos.py`; las pantallas reciben `empieza` y `vence`, no calculan.
+- Órdenes: «Empieza el 12/01/2027» en lugar de «Pagó hace…» (gris; rojo si está atrasada), «N atrasadas» en la cifra y primero la que vence antes.
+- Inicio: «Urgente» y el saludo cuentan solo las que hay que resolver ahora. «Pagaron y no tienen el curso», la cifra y el menú siguen contando todas desde el pago.
+A saber: la página del curso y los términos dicen que el enlace se manda cuando se confirma el pago, sin plazo en horas. Si Laura lo manda siempre al pagar, esta regla se puede volver atrás.
+Archivos: backend `panel/services/{plazos,ordenes,inicio}.py`, `panel/serializers.py`, `tests/panel/test_ordenes.py`; frontend `app/admin/(panel)/ordenes/page.tsx`, `components/admin/inicio/{piezas,PilaUrgente,Protagonista}.tsx`, `components/admin/lista/memoria.ts`, `lib/admin/tipos.ts`, `docs/dashboard/ALERTAS.md`.

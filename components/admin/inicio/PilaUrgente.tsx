@@ -72,12 +72,12 @@ function urgencias(d: Inicio, ahora: number): Urgencia[] {
       tipo: "Arrepentimiento", titulo: a.name, href: `/admin/consultas/${a.id}`, accion: "Responder", icono: "responder",
     });
   }
-  if (d.ordenes_sin_cumplir > 0 && d.sin_acceso_desde) {
+  if (d.accesos_ahora > 0 && d.sin_acceso_desde) {
     const t = tiempo(ahora - new Date(d.sin_acceso_desde).getTime());
     lista.push({
-      clave: "acceso", nivel: t.dias ? "grave" : "atencion", n: t.n, unidad: t.dias ? "días sin acceso" : "h sin acceso",
+      clave: "acceso", nivel: d.accesos_atrasados > 0 ? "grave" : "atencion", n: t.n, unidad: t.dias ? "días sin acceso" : "h sin acceso",
       tipo: "Pagó y no tiene el curso",
-      titulo: d.ordenes_sin_cumplir === 1 ? "1 compra pagada espera el acceso al curso" : `${d.ordenes_sin_cumplir} compras pagadas esperan el acceso al curso`,
+      titulo: d.accesos_ahora === 1 ? "1 compra pagada espera el acceso al curso" : `${d.accesos_ahora} compras pagadas esperan el acceso al curso`,
       href: "/admin/ordenes", accion: "Dar el acceso", icono: "llave",
     });
   }
