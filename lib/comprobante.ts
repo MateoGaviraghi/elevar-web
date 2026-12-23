@@ -91,7 +91,7 @@ export function armarComprobante(order: Order, origen: string): Comprobante {
       ? pegar(`${periodo({ starts_at: it.starts_at!, ends_at: it.ends_at! }).replace(/^d/, "D")} · ${it.meetings!.length} encuentros`)
       : it.starts_at
       ? `${fechaLarga(it.starts_at)}, ${hora(it.starts_at)}${it.ends_at ? ` a ${hora(it.ends_at)}` : ""} h`
-      : it.session_label ?? (it.modality === "ASYNC" ? "A tu ritmo, 90 días de acceso" : "");
+      : it.session_label ?? (it.modality === "ASYNC" ? "A tu ritmo, 360 días de acceso" : "");
     return {
       codigo: it.code ?? "",
       titulo: it.title_snapshot,
@@ -110,7 +110,7 @@ export function armarComprobante(order: Order, origen: string): Comprobante {
   const etiquetaDescuento = order.discounts?.[0]?.label ?? "Descuento";
 
   const pasos: Comprobante["pasos"] = [];
-  if (!devuelta && (modalidades.has("ASYNC") || modalidades.has("LIVE"))) {
+  if (!devuelta && modalidades.has("ASYNC")) {
     pasos.push({
       titulo: "Te damos acceso en 24 horas",
       texto: `Dentro de las 24 h del pago te mandamos a ${order.buyer_email} el usuario y la contraseña de la plataforma de capacitación de ELEVAR.`,
@@ -118,13 +118,17 @@ export function armarComprobante(order: Order, origen: string): Comprobante {
   }
   if (!devuelta && modalidades.has("LIVE")) {
     pasos.push({
-      titulo: "El enlace del encuentro está en la plataforma",
-      texto: "El día del curso entrás a la sala con el enlace que publicamos en la plataforma.",
+      titulo: "El enlace para entrar te llega por mail",
+      texto: `Te lo mandamos a ${order.buyer_email}. Con ese enlace entrás a la sala el día del curso.`,
+    });
+    pasos.push({
+      titulo: "Tenés la grabación por 15 días",
+      texto: "Dentro de las 48 h de terminado el encuentro te mandamos por mail el certificado y el enlace para verla.",
     });
   }
   if (!devuelta && modalidades.has("ASYNC")) {
     pasos.push({
-      titulo: "Tenés 90 días para cursar",
+      titulo: "Tenés 360 días para cursar",
       texto: "Desde que recibís el acceso. Al terminar el ejercicio final se emite tu certificado.",
     });
   }

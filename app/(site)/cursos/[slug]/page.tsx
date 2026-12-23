@@ -28,11 +28,12 @@ async function fetchCourse(slug: string): Promise<Course | null> {
 }
 
 /** Dirección vieja de un curso cuyo título cambió: el slug termina en el código
- * ("…-ca41"), que no cambia. Devuelve el slug actual o null. */
+ * ("…-ca41"), que no cambia. También el link corto de la ficha en PDF («/cursos/ca41»), aunque el curso ya se
+ * haya dado: su página lleva a la lista de su modalidad. Devuelve el slug actual o null. */
 async function currentSlugFor(slug: string): Promise<string | null> {
-  const code = slug.split("-").pop();
+  const code = slug.split("-").pop()?.toLowerCase();
   if (!code) return null;
-  const { results } = await getCourses();
+  const { results } = await getCourses({ finalizados: true });
   return results.find((c) => c.slug.endsWith(`-${code}`))?.slug ?? null;
 }
 

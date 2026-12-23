@@ -27,7 +27,7 @@ export const RESPONSABLE = {
 } as const;
 
 /** Fecha desde la que rige cada texto. Cambia cada vez que se cambia el texto. */
-export const VIGENCIA = "22 de diciembre de 2026";
+export const VIGENCIA = "23 de diciembre de 2026";
 
 /** Texto literal de la Res. AAIP 14/2018, art. 3. No se edita. */
 export const LEYENDA_AAIP =
@@ -230,8 +230,10 @@ export const TERMINOS: Seccion[] = [
     id: "acceso",
     titulo: "Acceso al curso",
     bloques: [
-      "Dentro de las 24 horas de aprobado el pago te mandamos un usuario y una contraseña para entrar al aula virtual de ELEVAR, donde descargás la documentación, ves el video y hacés el ejercicio final. En los cursos en vivo, el enlace a la sala está en la misma aula virtual.",
-      `El acceso dura 90 días corridos. Pasado ese plazo se cierra solo; si te falta terminar, pedinos acceso de nuevo a ${MAIL} para completar el curso y obtener el certificado.`,
+      "En los cursos asincrónicos, dentro de las 24 horas de aprobado el pago te mandamos un usuario y una contraseña para entrar al aula virtual de ELEVAR, donde ves las clases grabadas, descargás la documentación y hacés el ejercicio final.",
+      `Ese acceso dura 360 días corridos desde que lo habilitamos. Pasado ese plazo se cierra solo; si te falta terminar, pedinos acceso de nuevo a ${MAIL} para completar el curso.`,
+      "En los cursos en vivo, cuando se confirma el pago te mandamos por mail el enlace para entrar a la sala. Dentro de las 48 horas de terminado el encuentro te llegan por mail el certificado y el enlace a la grabación, que podés ver durante 15 días.",
+      "Si no podés asistir a un curso en vivo, o te tenés que ir antes, igual recibís el certificado, la grabación y el material, sin volver a inscribirte ni pagar de nuevo.",
     ],
   },
   {

@@ -20,7 +20,7 @@ Se recorren con `scripts/recorrer-sitio.mjs` (ver SKILL.md, «Sitio público»).
 |---|---|---|---|
 | `/` | Inicio del sitio («Nuestros servicios» y «Cuatro formas de capacitarte»; el resto, sin ficha) | sí | `inicio-sitio.md` |
 | `/formacion` · `/formacion/<modalidad>` | Portada de Formación y lista de cursos por modalidad | sí | sin ficha todavía |
-| `/cursos/<slug>` | Ficha de un curso | sí | sin ficha todavía |
+| `/cursos/<slug>` · `/cursos/<slug>/imprimir` | Ficha de un curso; «Descargar PDF» y su hoja en pantalla | sí | `ficha-pdf.md` (solo el PDF) |
 | `/servicios` · `/servicios/<slug>` | Servicios: los cinco de Laura en bandas, página de cada uno, redirecciones de los viejos | no | `servicios.md` |
 | `/nosotros` | Nosotros | no | sin ficha todavía |
 | `/blog` | Lista del blog: encabezado, destacada que se abre, grilla/lista, cierre | no | `blog.md` (con `scripts/acciones-blog.mjs`) |

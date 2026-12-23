@@ -4,9 +4,9 @@ import { STRIPE_ENABLED } from "@/lib/pagos";
 
 /**
  * Bloques de la ficha que son iguales en todos los cursos de una modalidad.
- * Textos literales de elevar.com.ar (relevados el 2026-10-19): en el sitio actual
- * se repiten idénticos en los 48 asincrónicos y en los 14 en vivo; los webinars no
- * los muestran. En el admin se editan una vez por modalidad, no en cada curso.
+ * «Qué incluye» y la cursada son los textos literales de las dos fichas modelo de Laura
+ * (2026-11-28; Mateo, 2026-12-23: la web dice lo mismo que la ficha: 360 días, enlace por mail
+ * y grabación 15 días). Reemplazan a los de elevar.com.ar. Los webinars no los muestran. En el admin se editan una vez por modalidad, no en cada curso.
  * Lo que falta definir con ELEVAR va como {{CONFIRMAR}}.
  */
 export interface ModalityTemplate {
@@ -16,21 +16,71 @@ export interface ModalityTemplate {
   howItWorks: string[];
   certificate: { intro: string; tiers: { name: string; rule: string }[] } | null;
   payment: { region: string; methods: string[] }[];
-  promos: { title: string; detail: string }[];
+  promos: { title: string; detail: string; /** Cómo se nombra en la ficha en PDF. */ ficha: { etiqueta: string; detalle: string } }[];
 }
 
-const INCLUYE = [
-  "Presentación en formato pdf para descargar.",
-  "Video explicativo generado en el encuentro del curso.",
-  "Ejercicio final.",
-  "Acceso a email y WhatsApp para dudas o consultas de forma ilimitada.",
+/** Un paso de la cursada: «Acceso: una vez realizada la inscripción…». `sin`: cómo queda si el curso no da certificado (null = no va). */
+type Paso = string | { con: string; sin: string | null };
+
+const INCLUYE_ASYNC = [
+  "Presentación PDF para descargar",
+  "Video explicativo",
+  "Realización de ejercicio final",
+  "Consultas ilimitadas (mail y WhatsApp)",
 ];
 
-const ACCESO =
-  "El acceso a la plataforma para realizar la cursada se brinda dentro de las 24 h. de realizado el pago y se encuentra disponible por 90 días corridos. Pasada dicha fecha, el acceso a la plataforma se invalida automáticamente, por lo que será necesario solicitar acceso a info@elevar.com.ar para culminar el curso y obtener el certificado.";
+const INCLUYE_LIVE = [
+  "Presentación PDF para descargar",
+  "Grabación disponible por 15 días",
+  "Realización de ejercicio final en línea",
+  "Consultas ilimitadas (mail y WhatsApp)",
+];
 
-const PLATAFORMA =
-  "Una vez realizado el pago, se comparte un usuario y contraseña para ingresar a la plataforma de capacitación de ELEVAR donde el alumno podrá descargar documentación, visualizar el video generado y realizar el ejercicio final.";
+const CURSADA_ASYNC: Paso[] = [
+  "Modalidad: el curso se desarrolla de manera 100\u00A0% asincrónica, permitiendo que cada participante organice sus tiempos de aprendizaje de acuerdo con su disponibilidad.",
+  "Acceso a la plataforma: dentro de las 24 horas de realizado el pago, el participante recibirá las credenciales de acceso a la plataforma de capacitación de ELEVAR.",
+  {
+    con: "Material de capacitación: a través de la plataforma, el participante podrá visualizar las clases grabadas, descargar la documentación complementaria, realizar el ejercicio final y descargar el certificado.",
+    sin: "Material de capacitación: a través de la plataforma, el participante podrá visualizar las clases grabadas, descargar la documentación complementaria y realizar el ejercicio final.",
+  },
+  "Plazo de cursada: el acceso a la plataforma estará disponible durante 360 días corridos, contados a partir de su habilitación.",
+  {
+    con: "Finalización y certificación: una vez completadas las actividades requeridas y realizado el ejercicio final, se habilita el certificado correspondiente.",
+    sin: null,
+  },
+  "Vencimiento del acceso: transcurridos los 360 días, el acceso al curso se deshabilitará automáticamente. En caso de no haber finalizado la capacitación, el participante deberá comunicarse con info@elevar.com.ar para solicitar la reactivación del acceso y completar la cursada.",
+];
+
+// «con quien dicta el curso»: la ficha de Laura dice «la disertante», y hay cursos que dan hombres.
+const CURSADA_LIVE: Paso[] = [
+  "Modalidad: el curso se desarrolla de manera virtual en vivo, en la fecha y horario establecidos.",
+  "Acceso: una vez realizada la inscripción y confirmado el pago, se enviará por correo electrónico el enlace de acceso a la sala de capacitación.",
+  "Interacción: durante el encuentro, los participantes podrán interactuar con quien dicta el curso, compartir experiencias y realizar consultas sobre los temas abordados.",
+  "Material de capacitación: presentación en formato PDF para descargar, grabación del encuentro y ejercicio final de evaluación en línea.",
+  "Asistencia: los participantes podrán realizar consultas ilimitadas por correo electrónico y WhatsApp.",
+  {
+    con: "Certificación y acceso a la grabación: dentro de las 48 horas posteriores a la finalización del encuentro en vivo, se enviará por correo electrónico el certificado con firma digital, junto con el enlace de acceso a la grabación del curso, disponible para su visualización durante 15 días.",
+    sin: "Acceso a la grabación: dentro de las 48 horas posteriores a la finalización del encuentro en vivo, se enviará por correo electrónico el enlace de acceso a la grabación del curso, disponible para su visualización durante 15 días.",
+  },
+  {
+    con: "Flexibilidad de participación: en caso de que, por algún imprevisto, el participante no pueda asistir al encuentro en vivo o permanecer durante la totalidad de este, recibirá igualmente el certificado, la grabación y el material de capacitación, sin necesidad de realizar una nueva inscripción ni abonar un costo adicional.",
+    sin: "Flexibilidad de participación: en caso de que, por algún imprevisto, el participante no pueda asistir al encuentro en vivo o permanecer durante la totalidad de este, recibirá igualmente la grabación y el material de capacitación, sin necesidad de realizar una nueva inscripción ni abonar un costo adicional.",
+  },
+  "Modalidad alternativa: quienes no puedan participar del encuentro en vivo podrán consultar por la posibilidad de realizar el curso en modalidad asincrónica.",
+];
+
+const CURSADA: Partial<Record<Modality, Paso[]>> = { ASYNC: CURSADA_ASYNC, LIVE: CURSADA_LIVE };
+
+const cursadaDe = (modalidad: Modality, conCertificado: boolean): string[] =>
+  (CURSADA[modalidad] ?? [])
+    .map((p) => (typeof p === "string" ? p : conCertificado ? p.con : p.sin))
+    .filter((p): p is string => p !== null);
+
+/** «Acceso: una vez…» → rótulo «Acceso» y su texto. Un paso sin rótulo va entero. */
+export function partirPaso(paso: string): { rotulo: string | null; texto: string } {
+  const m = paso.match(/^([^:.]{3,60}):\s+([\s\S]+)$/u);
+  return m ? { rotulo: m[1], texto: m[2] } : { rotulo: null, texto: paso };
+}
 
 const CERTIFICADO: ModalityTemplate["certificate"] = {
   intro: "Se otorga un certificado:",
@@ -53,10 +103,12 @@ const PROMOS: ModalityTemplate["promos"] = [
   {
     title: "Promoción grupo de alumnos",
     detail: "brindamos descuento de 10% para grupos a partir de 2 personas.",
+    ficha: { etiqueta: "Beneficio para grupos", detalle: "De descuento para grupos a partir de 2 personas" },
   },
   {
     title: "Descuentos medios de pago",
     detail: "realizando el pago desde el exterior mediante Western Union se aplica descuento del 20%.",
+    ficha: { etiqueta: "Beneficio para pagos desde el exterior", detalle: "De descuento pagando con Western Union" },
   },
 ];
 
@@ -76,26 +128,15 @@ export const EBOOK_TEMPLATE: ModalityTemplate = pegarTodo({
 
 export const MODALITY_TEMPLATES: Record<Modality, ModalityTemplate> = pegarTodo({
   ASYNC: {
-    includes: INCLUYE,
-    howItWorks: [
-      "El curso se realiza en modalidad asincrónica.",
-      PLATAFORMA,
-      "El curso finaliza con la realización del ejercicio final y la emisión del certificado.",
-      ACCESO,
-    ],
+    includes: INCLUYE_ASYNC,
+    howItWorks: cursadaDe("ASYNC", true),
     certificate: CERTIFICADO,
     payment: PAGO,
     promos: PROMOS,
   },
   LIVE: {
-    includes: INCLUYE,
-    howItWorks: [
-      "El curso se realiza en modalidad virtual en vivo.",
-      PLATAFORMA,
-      "El enlace para ingresar a la sala de capacitación en el día estipulado es compartido en la plataforma de capacitación de ELEVAR.",
-      "El curso finaliza con la emisión del certificado.",
-      ACCESO,
-    ],
+    includes: INCLUYE_LIVE,
+    howItWorks: cursadaDe("LIVE", true),
     certificate: CERTIFICADO,
     payment: PAGO,
     promos: PROMOS,
@@ -120,9 +161,7 @@ export function plantillaDe(course: Pick<Course, "modality" | "includes" | "cert
     payment: course.payment ?? base.payment,
   });
   if (!sinCertificado(course)) return { ...base, ...propio };
-  const howItWorks = base.howItWorks
-    .filter((t) => !/^El\scurso\sfinaliza\scon\sla\semisión\sdel\scertificado\.$/u.test(t))
-    .map((t) => t.replace(/\sy\sla\semisión\sdel\scertificado\./u, ".").replace(/\sy\sobtener\sel\scertificado\./u, "."));
+  const howItWorks = CURSADA[course.modality] ? pegarTodo(cursadaDe(course.modality, false)) : base.howItWorks;
   return { ...base, ...propio, howItWorks };
 }
 

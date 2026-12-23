@@ -152,8 +152,10 @@ export async function getCourses(params?: {
   q?: string;
   featured?: boolean;
   page?: number;
+  /** También los en vivo y webinars que ya se dieron: solo para encontrar su página, nunca para listarlos. */
+  finalizados?: boolean;
 }): Promise<Paginated<Course>> {
-  let list = (await catalog()).filter((c) => c.is_published !== false && !finalizado(c));
+  let list = (await catalog()).filter((c) => c.is_published !== false && (params?.finalizados || !finalizado(c)));
   if (params?.modality) list = list.filter((c) => c.modality === params.modality);
   if (params?.category) list = list.filter((c) => c.category?.slug === params.category);
   if (params?.featured !== undefined) list = list.filter((c) => c.is_featured === params.featured);

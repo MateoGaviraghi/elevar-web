@@ -14,16 +14,18 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Course } from "@/types";
-import { certificadoEnCorto, sinCertificado, type ModalityTemplate } from "@/lib/formacion-templates";
+import { certificadoEnCorto, partirPaso, sinCertificado, type ModalityTemplate } from "@/lib/formacion-templates";
 import { formatARS } from "@/lib/formatters";
 import { diaLargo, encuentrosDe, horaDe, periodo, variosEncuentros } from "@/lib/encuentros";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { pegar, sinViuda } from "@/lib/texto";
+import { SIGLAS, objectivesOf, syllabusOf } from "@/lib/ficha-curso";
 import { WHATSAPP_URL } from "@/lib/nav";
 import { openCartDrawer } from "@/lib/cart";
 import { agotado, canQuickAdd, quickAddCourse } from "@/lib/quick-add";
 import { Logo } from "@/components/brand/logo";
 import { LOGO_GRAY } from "@/components/brand/logo-geometry";
+import { BotonPdf } from "./boton-pdf";
 
 export interface FichaData {
   course: Course;
@@ -52,7 +54,8 @@ export const isFree = (c: Course) => parseFloat(c.price) === 0;
 export const priceARS = (c: Course) => (isFree(c) ? "Gratis" : formatARS(c.price));
 export const priceUSD = (c: Course) =>
   c.price_usd ? `USD ${parseFloat(c.price_usd).toLocaleString("es-AR")}` : null;
-export const pdfHref = (c: Course) => c.pdf_url ?? `/cursos/${c.slug}/imprimir`;
+
+export { objectivesOf, syllabusOf };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -80,46 +83,10 @@ export function sessionInfo(c: Course): { short: string; time: string; past: boo
 /** «el 2 de diciembre de 2026» o «del 2 al 16 de diciembre de 2026», para dentro de una oración. */
 const cuandoEnOracion = (s: { short: string; multi: boolean }) => (s.multi ? s.short : `el ${s.short}`);
 
-/** Título de bloque: "PRIMERA PARTE – GESTIÓN DE EQUIPOS" (agrupa módulos; puede traer su detalle tras «:»). */
-export interface SyllabusBlock {
-  label: string;
-  detail: string;
-}
-
-/** Temario: líneas sueltas, módulos ("MÓDULO 1 | …") o títulos de bloque, en minúscula de oración. */
-export function syllabusOf(c: Course): { title: string; isModule: boolean; block?: SyllabusBlock }[] {
-  const oracion = (t: string) => (t === t.toUpperCase() ? cap(t.toLowerCase()) : t);
-  return (c.syllabus ?? []).map((line) => {
-    const b = line.match(/^(\S+\s+PARTE)\s*[–\-:]\s*(.+)$/i);
-    if (b) {
-      const [name, ...rest] = b[2].split(":");
-      return {
-        title: oracion(name.trim()),
-        isModule: false,
-        block: {
-          label: cap(b[1].toLowerCase()),
-          // Separadores pegados a la palabra anterior: ningún renglón empieza con un guion.
-          detail: rest.join(":").trim().replace(/\s+([-–])\s+/g, (_, d: string) => `\u00a0${d === "-" ? "·" : "–"} `),
-        },
-      };
-    }
-    const m = line.match(/^M[ÓO]DULO\s*\d+\s*[|.:\-–]\s*(.+)$/i);
-    if (!m) return { title: line, isModule: false };
-    return { title: oracion(m[1].trim()), isModule: true };
-  });
-}
-
 /** Temas para contar y resumir: sin los títulos de bloque, que agrupan módulos. */
 export function temasOf(c: Course) {
   return syllabusOf(c).filter((i) => !i.block);
 }
-
-export function objectivesOf(c: Course): string[] {
-  return (c.objectives ?? "").split("\n").map((s) => s.trim().replace(/\.$/, "")).filter(Boolean);
-}
-
-/** Siglas que quedan en mayúscula cuando un tema viene todo en mayúscula. */
-const SIGLAS = new Set(["ISO", "IEC", "IRAM", "OAA", "ILAC", "ELEVAR", "ANMAT", "SENASA", "BPL", "BPM", "GMP", "HACCP", "SGC"]);
 
 /**
  * Un tema del temario dicho dentro de una oración: solo el nombre (hasta el primer
@@ -295,10 +262,10 @@ export function Ctas({ course, tone = "dark", className = "" }: { course: Course
           {isFree(course) ? "Inscribirme gratis" : `Inscribirme · ${priceARS(course)}`}
         </button>
       )}
-      <a href={pdfHref(course)} target="_blank" rel="noopener noreferrer" className={ghost}>
+      <BotonPdf course={course} className={ghost} avisoClassName={`sm:self-center ${tone === "light" ? "text-ink-900" : "text-neutral-0"}`}>
         <Icon name="download" className="h-4 w-4" />
         Descargar PDF
-      </a>
+      </BotonPdf>
     </div>
   );
 }
@@ -637,14 +604,20 @@ export function CursadaPath({ tpl }: { tpl: ModalityTemplate }) {
     <ol ref={ref} className="relative overflow-x-clip pl-12 md:pl-16">
       <span aria-hidden className="absolute bottom-3 left-[11px] top-3 w-px bg-neutral-0/15 md:left-[15px]" />
       <span aria-hidden className="cu-fill absolute bottom-3 left-[11px] top-3 w-px origin-top bg-brand-500 md:left-[15px]" />
-      {tpl.howItWorks.map((step, i) => (
-        <li key={i} className="cu-step relative pb-10 last:pb-0">
-          <span aria-hidden className="cu-dot absolute -left-12 top-0.5 grid h-6 w-6 place-items-center rounded-full border border-neutral-0/40 bg-ink-900 font-mono text-[10px] font-semibold text-neutral-0 md:-left-16 md:h-8 md:w-8 md:text-xs">
-            {i + 1}
-          </span>
-          <p className="cu-txt max-w-2xl text-[17px] leading-relaxed text-neutral-200">{sinViuda(step)}</p>
-        </li>
-      ))}
+      {tpl.howItWorks.map((step, i) => {
+        const { rotulo, texto } = partirPaso(step);
+        return (
+          <li key={i} className="cu-step relative pb-10 last:pb-0">
+            <span aria-hidden className="cu-dot absolute -left-12 top-0.5 grid h-6 w-6 place-items-center rounded-full border border-neutral-0/40 bg-ink-900 font-mono text-[10px] font-semibold text-neutral-0 md:-left-16 md:h-8 md:w-8 md:text-xs">
+              {i + 1}
+            </span>
+            <p className="cu-txt text-[17px] leading-relaxed text-neutral-200">
+              {rotulo && <strong className="font-semibold text-neutral-0">{rotulo}: </strong>}
+              {sinViuda(texto)}
+            </p>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -824,10 +797,10 @@ export function BuyCard({ data }: { data: FichaData }) {
             {isFree(course) ? "Inscribirme gratis" : "Elegir fecha e inscribirme"}
           </button>
         )}
-        <a href={pdfHref(course)} target="_blank" rel="noopener noreferrer" className={`${ink ? BTN.ghostDark : BTN.ghostLight} w-full`}>
+        <BotonPdf course={course} className={`${ink ? BTN.ghostDark : BTN.ghostLight} w-full`} avisoClassName={ink ? "text-neutral-200" : "text-ink-800"}>
           <Icon name="download" className="h-4 w-4" />
           Descargar información en PDF
-        </a>
+        </BotonPdf>
         {quick && (
           <button
             type="button"
@@ -906,14 +879,5 @@ export function BuyBar({ course }: { course: Course }) {
         )}
       </div>
     </div>
-  );
-}
-
-/** Botón de la página para imprimir: abre "Guardar como PDF" del navegador. */
-export function PrintButton() {
-  return (
-    <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 bg-brand-600 px-5 py-3 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-700 print:hidden">
-      Guardar como PDF
-    </button>
   );
 }
