@@ -265,7 +265,7 @@ function Documento({ d }: { d: Datos }) {
 
       {/* Pie */}
       <footer className="mt-12 border-t border-neutral-200 pt-5 text-xs leading-relaxed text-neutral-700">
-        <p>{pegar(d.estado === "DEVUELTO" ? "El pago de esta compra se devolvió: la inscripción no está vigente. No reemplaza a la factura." : "Este comprobante acredita tu inscripción. No reemplaza a la factura.")}</p>
+        <p>{pegar(d.pie)}</p>
         <p className="mt-1 break-all">Versión online: {d.url}</p>
       </footer>
     </>
