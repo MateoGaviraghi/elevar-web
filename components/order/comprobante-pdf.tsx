@@ -21,6 +21,7 @@ const NARANJA_OSCURO = "#9A2F0C";
 const NARANJA_FONDO = "#FEF3EF";
 const VERDE = "#1E7E4A";
 const AMBAR = "#C47D0E";
+const AMBAR_TEXTO = "#8F5A08";
 const ROJO = "#B91C1C";
 
 const s = StyleSheet.create({
@@ -72,7 +73,9 @@ function Isotipo() {
 }
 
 function Documento({ d }: { d: Comprobante }) {
-  const color = d.estado === "PAGADO" ? VERDE : d.estado === "PENDIENTE" ? AMBAR : ROJO;
+  // Igual que la etiqueta de la pantalla (comprobante.tsx): texto y fondo con contraste de 4,5 o más.
+  const [color, fondo] =
+    d.estado === "PAGADO" ? [VERDE, `${VERDE}0F`] : d.estado === "PENDIENTE" ? [AMBAR_TEXTO, `${AMBAR}1A`] : [ROJO, `${ROJO}1A`];
   return (
     <Document title={`Comprobante ELEVAR #${d.numero}`} author="ELEVAR" subject="Comprobante de inscripción">
       <Page size="A4" style={s.page}>
@@ -91,7 +94,7 @@ function Documento({ d }: { d: Comprobante }) {
               <Text style={s.etiqueta}>Comprobante de inscripción</Text>
               <Text style={s.numero}>#{d.numero}</Text>
               <Text style={s.chico}>Emitido el {d.emitido} h</Text>
-              <Text style={[s.estado, { color, backgroundColor: `${color}1A` }]}>{d.estado}</Text>
+              <Text style={[s.estado, { color, backgroundColor: fondo }]}>{d.estado}</Text>
             </View>
           </View>
 

@@ -192,7 +192,7 @@ function tarjetasDe(c: DatosFicha): TarjetaFicha[] {
       detalle: ["Online, en vivo.", ...(c.duration_hours && cuando ? [cuando, horario!, HORA_OFICIAL] : [])],
     });
   } else if (c.modality === "EBOOK") t.push({ icono: "documento", etiqueta: "Formato", valor: "E-Book", detalle: [] });
-  else t.push({ icono: "pantalla", etiqueta: "Modalidad", valor: "Asincrónica", detalle: ["Desde la plataforma de capacitación ELEVAR."] });
+  else t.push({ icono: "pantalla", etiqueta: "Modalidad", valor: "Asincrónica", detalle: ["Desde la plataforma de capacitación\u00A0ELEVAR."] });
 
   if (c.instructor && c.modality !== "EBOOK") {
     t.push({ icono: "persona", etiqueta: "Disertante", valor: c.instructor.name, detalle: c.instructor.role ? [c.instructor.role] : [] });

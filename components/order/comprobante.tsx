@@ -116,9 +116,9 @@ const ETIQUETA = "text-[11px] font-semibold uppercase tracking-[0.14em] text-neu
 function Documento({ d }: { d: Datos }) {
   const tono =
     d.estado === "PAGADO"
-      ? "bg-status-success/10 text-status-success"
+      ? "bg-status-success/[0.06] text-status-success" // 6 %: con 10 % quedaba en 4,44 de contraste
       : d.estado === "PENDIENTE"
-        ? "bg-status-warning/10 text-status-warning"
+        ? "bg-status-warning/10 text-[#8F5A08]" // el ámbar de marca daba 3,00
         : "bg-status-error/10 text-status-error";
 
   return (
