@@ -63,9 +63,18 @@ export interface Comprobante {
   total: string;
   pago: { etiqueta: string; valor: string }[];
   pasos: { titulo: string; texto: string }[];
+  /** Qué vale este papel según el estado del pago. */
+  pie: string;
   url: string;
   archivo: string;
 }
+
+const PIE: Record<Comprobante["estado"], string> = {
+  PAGADO: "Este comprobante acredita tu inscripción.",
+  PENDIENTE: "El pago de esta compra todavía no se acreditó: la inscripción no está confirmada.",
+  "NO PAGADO": "El pago de esta compra no se cobró: la inscripción no está vigente.",
+  DEVUELTO: "El pago de esta compra se devolvió: la inscripción no está vigente.",
+};
 
 export function numeroDeOrden(publicId: string): string {
   return publicId.replace(/-/g, "").slice(0, 8).toUpperCase();
@@ -109,14 +118,28 @@ export function armarComprobante(order: Order, origen: string): Comprobante {
   const descuentoNum = parseFloat(order.discount_total || "0");
   const etiquetaDescuento = order.discounts?.[0]?.label ?? "Descuento";
 
+  // Los pasos de acceso y «acredita tu inscripción» son solo de una orden pagada (2026-12-23).
+  const vigente = estado === "PAGADO";
   const pasos: Comprobante["pasos"] = [];
-  if (!devuelta && modalidades.has("ASYNC")) {
+  if (estado === "PENDIENTE") {
+    pasos.push({
+      titulo: "Tu inscripción se confirma con el pago",
+      texto: `Cuando se acredite te avisamos a ${order.buyer_email}.${order.payment_method === "MERCADOPAGO" ? " Si pagaste en efectivo, puede tardar hasta 48\u00A0h." : ""}`,
+    });
+  }
+  if (estado === "NO PAGADO") {
+    pasos.push({
+      titulo: "Podés intentar el pago de nuevo",
+      texto: "En la página de tu orden están los botones para volver a pagar.",
+    });
+  }
+  if (vigente && modalidades.has("ASYNC")) {
     pasos.push({
       titulo: "Te damos acceso en 24 horas",
       texto: `Dentro de las 24 h del pago te mandamos a ${order.buyer_email} el usuario y la contraseña de la plataforma de capacitación de ELEVAR.`,
     });
   }
-  if (!devuelta && modalidades.has("LIVE")) {
+  if (vigente && modalidades.has("LIVE")) {
     pasos.push({
       titulo: "El enlace para entrar te llega por mail",
       texto: `Te lo mandamos a ${order.buyer_email}. Con ese enlace entrás a la sala el día del curso.`,
@@ -126,7 +149,7 @@ export function armarComprobante(order: Order, origen: string): Comprobante {
       texto: "Dentro de las 48 h de terminado el encuentro te mandamos por mail el certificado y el enlace para verla.",
     });
   }
-  if (!devuelta && modalidades.has("ASYNC")) {
+  if (vigente && modalidades.has("ASYNC")) {
     pasos.push({
       titulo: "Tenés 360 días para cursar",
       texto: "Desde que recibís el acceso. Al terminar el ejercicio final se emite tu certificado.",
@@ -161,6 +184,7 @@ export function armarComprobante(order: Order, origen: string): Comprobante {
       { etiqueta: "Moneda", valor: "Pesos argentinos\u00A0(ARS)" },
     ],
     pasos,
+    pie: `${PIE[estado]} No reemplaza a la factura.`,
     url: `${origen}/orden/${order.public_id}`,
     archivo: `ELEVAR-comprobante-${numero}.pdf`,
   };
