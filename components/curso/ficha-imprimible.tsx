@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { LOGO_GRAY } from "@/components/brand/logo-geometry";
 import { armarFicha, ICONOS, tieneCursada, type DatosFicha, type IconoFicha } from "@/lib/ficha-curso";
-import { pegar } from "@/lib/texto";
+import { pegar, sinViuda } from "@/lib/texto";
 
 // La ficha del curso en pantalla, con el diseño de las fichas modelo de Laura (2026-12-23). La usan la página
 // `/cursos/<slug>/imprimir` y el paso «Revisar» del formulario de cursos del panel (D-021). El PDF que se descarga
@@ -23,7 +23,7 @@ function Bloque({ titulo, nivel = 3, children }: { titulo: string; nivel?: 2 | 3
   const Titulo = nivel === 2 ? "h2" : "h3";
   return (
     <section className="mt-8">
-      <Titulo className="mb-3 break-after-avoid text-[13px] font-bold uppercase tracking-[0.02em] text-brand-600">{titulo}</Titulo>
+      <Titulo className="mb-3 break-after-avoid text-[13px] font-bold uppercase tracking-[0.02em] text-brand-600">{pegar(titulo)}</Titulo>
       <div className="text-[14px] leading-relaxed text-neutral-900">{children}</div>
     </section>
   );
@@ -43,7 +43,7 @@ function Tarjetas({ items, columnas }: { items: { etiqueta: string; valor: strin
             {t.etiqueta}
           </dt>
           <dd className="mt-2.5 text-lg font-bold leading-tight text-brand-600">{t.valor}</dd>
-          {t.detalle.map((d) => <dd key={d} className="mt-1.5 text-[13px] leading-snug text-neutral-900">{d}</dd>)}
+          {t.detalle.map((d) => <dd key={d} className="mt-1.5 text-[13px] leading-snug text-neutral-900">{sinViuda(d)}</dd>)}
         </div>
       ))}
     </dl>
@@ -77,7 +77,7 @@ export function FichaImprimible({ course, url = null, id = "ficha-pdf", classNam
           <span aria-hidden>{" | "}</span>
           {f.tipo}
         </p>
-        <h1 className="mt-3 text-balance font-display text-[26px] font-bold leading-[1.18] text-ink-900 sm:text-[30px]">{f.titulo}</h1>
+        <h1 className="mt-3 text-balance font-display text-[22px] font-bold leading-[1.18] text-ink-900 sm:text-[30px]">{f.titulo}</h1>
         {f.bajada && <p className="mt-3 text-base font-semibold text-neutral-700">{f.bajada}</p>}
 
         <div className="mt-8">

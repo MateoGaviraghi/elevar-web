@@ -251,3 +251,12 @@ Pedido: el botón principal, al pasar el mouse, se llena de azul tinta; en las c
 Elegido: variante `principalSobreAzul` de `BotonFicha`: naranja en reposo y, con el mouse, blanco con letra `ink-900` (misma animación) y foco blanco. El relleno sobra 1 px por lado para no dejar un hilo naranja en el borde. En fondo claro sigue `principal`, que no cambió.
 Regla: un botón naranja nuevo adentro de un bloque `bg-ink-900` usa `principalSobreAzul`.
 Archivos: `components/admin/lista/Botones.tsx`, `components/admin/avisos.tsx` («Marcar resuelto»), `components/admin/ordenes/FichaOrden.tsx` («Sí, ya tiene el acceso», «Sí, confirmar el pago», «Sí, mandarlo»), `components/admin/cobros/FormularioVenta.tsx` («Sí, cargarla»), `app/admin/(panel)/consultas/page.tsx` («Sí, enviar»).
+
+## D-025 — 2026-12-23 — La ficha en «Revisar» con la letra del sitio y «Descargar PDF»; el aviso de venta según lo comprado
+Pedido: el chat del sitio publicó la ficha con el formato de Laura; al mirarla en «Revisar», el lema de la franja salía cortado y, en el celular, el título se salía. Mateo: «GO-AHEAD, los tres».
+Elegido:
+- `VistaFicha` lleva la clase `letra-elevar` (Titillium), sin doble margen, y el botón «Descargar PDF»: baja el mismo archivo que el sitio, armado con lo escrito aunque no esté guardado. Con un link propio cargado sigue «Abrir el PDF».
+- `ficha-imprimible.tsx`: título de 22 px en el celular (30 desde 640); los rótulos y los detalles de los cuadros no dejan una palabra sola ni un renglón terminado en «y».
+- Aviso de venta a Laura: en un curso en vivo pide mandar el enlace (y después el certificado, si lo da, y la grabación) en lugar del alta en el aula; si compró de los dos, los dos pasos. Usa `como_sigue`, igual que el mail de quien compra.
+Pendiente: el panel no le pasa la «Bajada» a la ficha (`fichaDe`); al 2026-12-23 ninguno de los 78 cursos la tiene. La tarjeta de la orden sigue diciendo «Dar acceso al aula» también en los cursos en vivo.
+Archivos: `components/admin/cursos/VistaFicha.tsx`, `components/curso/ficha-imprimible.tsx`; backend `orders/notifications.py`, `templates/emails/laura_sale_alert.{html,txt}`, `tests/test_emails.py`.
