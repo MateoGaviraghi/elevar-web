@@ -77,7 +77,7 @@ function urgencias(d: Inicio, ahora: number): Urgencia[] {
     lista.push({
       clave: "acceso", nivel: t.dias ? "grave" : "atencion", n: t.n, unidad: t.dias ? "días sin acceso" : "h sin acceso",
       tipo: "Pagó y no tiene el curso",
-      titulo: d.ordenes_sin_cumplir === 1 ? "1 compra pagada espera el acceso al aula" : `${d.ordenes_sin_cumplir} compras pagadas esperan el acceso al aula`,
+      titulo: d.ordenes_sin_cumplir === 1 ? "1 compra pagada espera el acceso al curso" : `${d.ordenes_sin_cumplir} compras pagadas esperan el acceso al curso`,
       href: "/admin/ordenes", accion: "Dar el acceso", icono: "llave",
     });
   }

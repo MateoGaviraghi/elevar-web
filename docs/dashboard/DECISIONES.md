@@ -260,3 +260,13 @@ Elegido:
 - Aviso de venta a Laura: en un curso en vivo pide mandar el enlace (y después el certificado, si lo da, y la grabación) en lugar del alta en el aula; si compró de los dos, los dos pasos. Usa `como_sigue`, igual que el mail de quien compra.
 Pendiente: el panel no le pasa la «Bajada» a la ficha (`fichaDe`); al 2026-12-23 ninguno de los 78 cursos la tiene. La tarjeta de la orden sigue diciendo «Dar acceso al aula» también en los cursos en vivo.
 Archivos: `components/admin/cursos/VistaFicha.tsx`, `components/curso/ficha-imprimible.tsx`; backend `orders/notifications.py`, `templates/emails/laura_sale_alert.{html,txt}`, `tests/test_emails.py`.
+
+## D-026 — 2026-12-23 — La tarjeta de la orden dice qué hacer según lo comprado
+Pedido: D-025 dejó el mail a Laura según la modalidad, pero la tarjeta seguía pidiendo el alta en el aula en los cursos en vivo. Mateo: «GO-AHEAD, 1 sí» (1: una orden en vivo pasa a cumplida cuando Laura manda el enlace, no al mandar el certificado).
+Elegido:
+- El detalle de la orden trae `como_sigue` (`aula`, `vivo`, `vivo_certificado`), con la misma función que los mails.
+- Asincrónico o e-book: sin cambios. En vivo: «Mandar el enlace». De los dos: «Dar acceso y mandar el enlace». Cambian los pasos, los botones, la confirmación, el texto de cumplida, el historial y el aviso de una devuelta.
+- En vivo queda a la vista «Dentro de las 48 horas de terminado, mandale el certificado y la grabación», también con la orden ya cumplida; si el curso no da certificado, solo la grabación.
+- Inicio, las cifras de Órdenes y la venta a mano no nombran el aula: «el curso» o «el acceso». El estado sigue siendo «Falta dar acceso» y el botón de la lista, «Dar acceso».
+Pendiente: el Inicio marca atrasada toda orden pagada hace más de 24 h, también la de un curso en vivo comprado con semanas de anticipación.
+Archivos: backend `panel/serializers.py`, `panel/services/ordenes.py`, `tests/panel/test_ordenes.py`; frontend `components/admin/ordenes/FichaOrden.tsx`, `lib/admin/tipos.ts`, `app/admin/(panel)/ordenes/page.tsx`, `components/admin/inicio/{piezas,PilaUrgente,Protagonista}.tsx`, `components/admin/cobros/FormularioVenta.tsx`.

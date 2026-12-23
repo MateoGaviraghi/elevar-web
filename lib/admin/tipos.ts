@@ -443,6 +443,8 @@ export interface OrdenDetalle {
     total: string;
     participantes: { nombre: string; correo: string }[];
   }[];
+  /** Qué le toca hacer a ELEVAR según lo comprado (D-026): el alta en el aula, el enlace del curso en vivo o los dos. */
+  como_sigue: { aula: boolean; vivo: boolean; vivo_certificado: boolean };
   subtotal: string;
   discount_total: string;
   discount_label: string;

@@ -238,7 +238,7 @@ export function Bienvenida({ d, nombre, urgente }: { d: Inicio; nombre: string; 
 export function resumenDelDia(d: Inicio, hoy: number): string {
   const entraron = hoy === 0 ? "Hoy todavía no entraron consultas" : hoy === 1 ? "Hoy entró 1 consulta" : `Hoy entraron ${numero(hoy)} consultas`;
   const sin = d.consultas_nuevas === 0 ? "no queda ninguna sin contestar" : `${plural(d.consultas_nuevas, "espera", "esperan")} respuesta`;
-  const compras = d.ordenes_sin_cumplir === 0 ? "todas las compras ya tienen acceso al aula" : `${plural(d.ordenes_sin_cumplir, "compra espera", "compras esperan")} el acceso al aula`;
+  const compras = d.ordenes_sin_cumplir === 0 ? "todas las compras ya tienen acceso al curso" : `${plural(d.ordenes_sin_cumplir, "compra espera", "compras esperan")} el acceso al curso`;
   return `${entraron}, ${sin} y ${compras}.`;
 }
 

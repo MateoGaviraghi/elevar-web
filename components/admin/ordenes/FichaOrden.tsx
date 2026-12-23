@@ -12,7 +12,7 @@ import { panel } from "@/lib/admin/api";
 import { FORMA_MANUAL, MEDIO_DE_PAGO, fechaHora, plata } from "@/lib/admin/formato";
 import type { EstadoOrden, EventoHistorial, OrdenDetalle, OrdenFila } from "@/lib/admin/tipos";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
-import { pegar } from "@/lib/texto";
+import { pegar, sinViuda } from "@/lib/texto";
 
 /**
  * La tarjeta de una orden. La abren Órdenes y Cobros (D-018): en las dos crece desde la fila tocada y al cerrarla
@@ -37,6 +37,28 @@ export const estadoDe = (o: { status: EstadoOrden; payment_method: string }) =>
   esperaComprobante(o) ? { texto: "Esperando comprobante", tono: "nuevo" as const } : ESTADO[o.status];
 /** Una venta cargada a mano que se anuló queda marcada igual que una devuelta, con otro nombre (2026-11-27). */
 export const textoDevuelta = (o: { payment_method: string }) => (o.payment_method === "MANUAL" ? "Anulada" : "Devuelta");
+
+/** Lo que le toca hacer a ELEVAR según lo comprado (D-026). Un curso en vivo no pasa por el aula: el enlace, el
+ *  certificado y la grabación van por mail. Es la misma regla que usan los mails (`como_sigue` en el backend). */
+type Tarea = "aula" | "vivo" | "los_dos";
+const tareaDe = (o: OrdenDetalle): Tarea => (!o.como_sigue?.vivo ? "aula" : o.como_sigue.aula ? "los_dos" : "vivo");
+const TAREA: Record<Tarea, { titulo: string; boton: string; pregunta: string; si: string; hecho: string; historial: string; devueltaAntes: string; devueltaDespues: string }> = {
+  aula: {
+    titulo: "Dar acceso al aula", boton: "Ya le di el acceso", pregunta: "¿Ya le diste el acceso?", si: "Sí, ya tiene el acceso", hecho: "Acceso dado",
+    historial: "Le dio el acceso", devueltaAntes: "No le des el acceso.", devueltaDespues: "Ya tenía el acceso: revisá si hay que darlo de baja en el aula.",
+  },
+  vivo: {
+    titulo: "Mandar el enlace", boton: "Ya le mandé el enlace", pregunta: "¿Ya le mandaste el enlace?", si: "Sí, ya tiene el enlace", hecho: "Enlace mandado",
+    historial: "Le mandó el enlace", devueltaAntes: "No le mandes el enlace.", devueltaDespues: "Ya tenía el enlace del curso en vivo.",
+  },
+  los_dos: {
+    titulo: "Dar acceso y mandar el enlace", boton: "Ya hice los dos", pregunta: "¿Ya le diste el acceso y le mandaste el enlace?", si: "Sí, ya tiene los dos", hecho: "Acceso dado y enlace mandado",
+    historial: "Le dio el acceso y le mandó el enlace", devueltaAntes: "No le des el acceso ni le mandes el enlace.",
+    devueltaDespues: "Ya tenía el acceso y el enlace: revisá si hay que darlo de baja en el aula.",
+  },
+};
+const despuesDelVivo = (o: OrdenDetalle) =>
+  pegar(`Dentro de las 48\u00A0horas de terminado, mandale ${o.como_sigue.vivo_certificado ? "el certificado y la grabación" : "la grabación"}.`);
 
 interface FichaOrdenProps {
   id: string;
@@ -111,14 +133,14 @@ export function FichaOrden({ id, abierta, fila, nombre, origen, onSalida, versio
                   {o.payment_method === "MANUAL"
                     ? <><b>Venta anulada el {fechaHora(o.refunded_at)}.</b> El motivo está en las notas internas. Sus lugares quedaron libres.</>
                     : <><b>Devuelta el {fechaHora(o.refunded_at)}.</b> {MEDIO_DE_PAGO[o.payment_method] ?? o.payment_method} avisó que la plata volvió al comprador.</>}
-                  {o.status === "FULFILLED" ? " Ya tenía el acceso: revisá si hay que darlo de baja en el aula." : " No le des el acceso."}
+                  {" "}{o.status === "FULFILLED" ? TAREA[tareaDe(o)].devueltaDespues : TAREA[tareaDe(o)].devueltaAntes}
                 </p>
               )}
               <Cursos o={o} />
               <CompradorFicha o={o} avisar={avisar} />
               <Pago o={o} />
               <OtrasCompras o={o} />
-              <HistorialOrden eventos={o.historial} />
+              <HistorialOrden eventos={o.historial} tarea={tareaDe(o)} />
             </div>
             <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-0">
               {espera(o) && <DarAcceso key={o.public_id} o={o} enfocar={accion === "acceso"} onHecho={async (nueva) => { setEstado({ tipo: "listo", datos: nueva }); await onCumplida(nueva); }} />}
@@ -128,7 +150,10 @@ export function FichaOrden({ id, abierta, fila, nombre, origen, onSalida, versio
               {o.status === "FULFILLED" && !o.refunded_at && (
                 <p data-entra className="flex items-center gap-3 rounded-[16px] border border-status-success/35 bg-status-success/10 px-4 py-3 text-sm text-ink-900">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-status-success/20"><Ic nombre="tilde" /></span>
-                  <span><b>Acceso dado</b> el {fechaHora(o.fulfilled_at)}.</span>
+                  <span className="min-w-0">
+                    <span className="block"><b>{pegar(TAREA[tareaDe(o)].hecho)}</b> {`el\u00A0${fechaHora(o.fulfilled_at)}.`}</span>
+                    {tareaDe(o) !== "aula" && <span className="mt-0.5 block text-pretty">{despuesDelVivo(o)}</span>}
+                  </span>
                 </p>
               )}
               {o.recordatorio && (
@@ -158,7 +183,7 @@ function Cursos({ o }: { o: OrdenDetalle }) {
         {o.items.map((i, n) => (
           <li key={n} className="flex flex-col gap-1.5 py-2.5 first:pt-1 last:pb-0">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <p className="min-w-0 font-display text-base font-semibold text-ink-900">{i.title_snapshot}</p>
+              <p className="min-w-0 text-pretty font-display text-base font-semibold text-ink-900">{sinViuda(i.title_snapshot)}</p>
               <p className="font-sub text-sm font-semibold tabular-nums text-ink-900">{plata(i.total, o.currency)}</p>
             </div>
             <p className="text-xs text-neutral-700">
@@ -305,7 +330,8 @@ function Pago({ o }: { o: OrdenDetalle }) {
   );
 }
 
-/** Dar acceso: Laura crea el usuario en el aula y después la marca. Pide confirmar porque no se deshace. */
+/** Dar acceso: Laura crea el usuario en el aula, manda el enlace del curso en vivo o las dos cosas, y después la
+ *  marca. En vivo se marca al mandar el enlace (Mateo, 2026-12-23). Pide confirmar porque no se deshace. */
 function DarAcceso({ o, enfocar, onHecho }: { o: OrdenDetalle; enfocar: boolean; onHecho: (o: OrdenDetalle) => Promise<void> }) {
   const [confirmando, setConfirmando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -313,6 +339,14 @@ function DarAcceso({ o, enfocar, onHecho }: { o: OrdenDetalle; enfocar: boolean;
   const caja = useRef<HTMLElement>(null);
   const errorDeAccion = useErrorDeAccion();
   const lugares = o.items.reduce((a, i) => a + i.quantity, 0);
+  const tarea = tareaDe(o);
+  const t = TAREA[tarea];
+  const quien = lugares === 1 ? "la persona" : "cada participante";
+  const pasos = [
+    ...(tarea !== "vivo" ? [`Creá el usuario en el aula virtual para ${quien}.`] : []),
+    ...(tarea !== "aula" ? [`${lugares === 1 ? "Mandale" : "Mandale a cada participante"} por mail el enlace del curso en vivo, antes del encuentro.`] : []),
+    "Marcá la orden: pasa a cumplida y queda en el historial.",
+  ];
 
   useEffect(() => {
     if (!enfocar || !caja.current) return;
@@ -338,25 +372,30 @@ function DarAcceso({ o, enfocar, onHecho }: { o: OrdenDetalle; enfocar: boolean;
       <header className="flex items-center gap-3">
         <CuadroIcono nombre="llave" tono="marca" />
         <div className="min-w-0">
-          <h3 id="acceso-titulo" className="font-display text-lg font-semibold leading-tight text-ink-900">Dar acceso al aula</h3>
+          <h3 id="acceso-titulo" className="font-display text-lg font-semibold leading-tight text-ink-900">{pegar(t.titulo)}</h3>
           <p className="text-xs text-neutral-700">{lugares === 1 ? "1 lugar" : `${lugares} lugares`} · pagó {o.paid_at ? hace(o.paid_at) : ""}</p>
         </div>
       </header>
       <ol className="flex flex-col gap-1.5 text-sm text-ink-900">
-        <li className="flex gap-2"><span className="font-sub font-bold text-brand-600">1</span>Creá el usuario en el aula virtual para {lugares === 1 ? "la persona" : "cada participante"}.</li>
-        <li className="flex gap-2"><span className="font-sub font-bold text-brand-600">2</span>Marcá la orden: pasa a cumplida y queda en el historial.</li>
+        {pasos.map((paso, n) => (
+          <li key={paso} className="flex gap-2"><span className="font-sub font-bold text-brand-600">{n + 1}</span><span className="min-w-0 text-pretty">{pegar(paso)}</span></li>
+        ))}
       </ol>
+      {tarea !== "aula" && <p className="text-pretty text-sm text-neutral-700">{despuesDelVivo(o)}</p>}
       {error && <p role="alert" className="rounded-[10px] bg-status-error/10 px-3 py-2 text-sm text-status-error">{error}</p>}
       {confirmando ? (
         <div className="flex flex-col gap-2 rounded-[14px] bg-ink-900 p-3 text-neutral-0" role="alertdialog" aria-label="Confirmar el acceso">
-          <p className="text-sm">¿Ya le diste el acceso? La orden pasa a cumplida y no se puede deshacer desde el panel.</p>
+          <div className="text-sm">
+            <p className="text-pretty">{pegar(t.pregunta)}</p>
+            <p className="text-pretty">{pegar("La orden pasa a cumplida y no se puede deshacer desde el panel.")}</p>
+          </div>
           <div className="flex flex-wrap gap-2">
-            <BotonFicha variante="principalSobreAzul" onClick={() => void marcar()} deshabilitado={ocupado}>{ocupado ? "Marcando…" : "Sí, ya tiene el acceso"}</BotonFicha>
+            <BotonFicha variante="principalSobreAzul" onClick={() => void marcar()} deshabilitado={ocupado}>{ocupado ? "Marcando…" : t.si}</BotonFicha>
             <BotonFicha variante="claro" onClick={() => setConfirmando(false)} deshabilitado={ocupado}>Volver</BotonFicha>
           </div>
         </div>
       ) : (
-        <BotonFicha onClick={() => setConfirmando(true)} icono="tilde">Ya le di el acceso</BotonFicha>
+        <BotonFicha onClick={() => setConfirmando(true)} icono="tilde">{t.boton}</BotonFicha>
       )}
     </section>
   );
@@ -690,7 +729,6 @@ function Notas({ o, onGuardada }: { o: OrdenDetalle; onGuardada: (o: OrdenDetall
 }
 
 const TEXTO_EVENTO: Record<string, string> = {
-  "orden.cumplida": "Le dio el acceso: la orden pasó a cumplida",
   "orden.devuelta": "Se devolvió el pago",
   "orden.nota": "Cambió la nota interna",
   "orden.ver_dni": "Vio el DNI",
@@ -705,7 +743,7 @@ const TEXTO_EVENTO: Record<string, string> = {
   "venta.anulada": "Anuló la venta fuera del sistema",
 };
 
-function HistorialOrden({ eventos }: { eventos: EventoHistorial[] }) {
+function HistorialOrden({ eventos, tarea }: { eventos: EventoHistorial[]; tarea: Tarea }) {
   if (!eventos.length) return null;
   return (
     <section data-entra aria-label="Historial" className="rounded-[16px] border border-ink-100 p-4">
@@ -715,7 +753,7 @@ function HistorialOrden({ eventos }: { eventos: EventoHistorial[] }) {
           <li key={k} className="flex gap-3 text-sm">
             <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${e.accion === "orden.cumplida" || e.accion === "orden.pago_confirmado" ? "bg-status-success" : e.accion === "orden.devuelta" || e.accion === "venta.anulada" || e.accion === "orden.cancelada" ? "bg-status-error" : "bg-ink-200"}`} />
             <div className="min-w-0 flex-1">
-              <p className="text-ink-900">{TEXTO_EVENTO[e.accion] ?? e.accion}</p>
+              <p className="text-ink-900">{pegar(e.accion === "orden.cumplida" ? `${TAREA[tarea].historial}: la orden pasó a cumplida` : TEXTO_EVENTO[e.accion] ?? e.accion)}</p>
               <p className="text-xs text-neutral-700">{e.persona} · {fechaHora(e.fecha)}</p>
             </div>
           </li>
