@@ -259,14 +259,14 @@ function Cifras({ estado, v, enlace }: { estado: EstadoDatos<OrdenCifras>; v: ty
   const elegida = (e: string) => sinOtros && v.estado === e;
   return (
     <>
-      <CifraFiltro href={enlace({ ...base, estado: "PAID" })} icono="candado" nombre="Falta dar acceso" detalle="Pagaron y esperan el aula" valor={d.falta_acceso} elegida={elegida("PAID")}
+      <CifraFiltro href={enlace({ ...base, estado: "PAID" })} icono="candado" nombre="Falta dar acceso" detalle="Pagaron y esperan el curso" valor={d.falta_acceso} elegida={elegida("PAID")}
         aviso={[
           d.demoradas ? `${numero(d.demoradas)} hace más de 24 h` : "",
           // Transferencias o Western Union sin confirmar (D-020): van aparte, en el filtro «Esperan comprobante».
           d.esperan_comprobante ? `${numero(d.esperan_comprobante)} ${d.esperan_comprobante === 1 ? "espera" : "esperan"} comprobante` : "",
         ].filter(Boolean).join(" · ") || undefined} />
       <CifraFiltro href={enlace({ ...base, estado: "SIN_COMPLETAR" })} icono="reloj" nombre="Sin completar" detalle="No terminaron de pagar" valor={d.sin_completar} elegida={elegida("SIN_COMPLETAR")} />
-      <CifraFiltro href={enlace({ ...base, estado: "FULFILLED" })} icono="inscripciones" nombre="Cumplidas" detalle="Con el aula" valor={d.cumplidas} elegida={elegida("FULFILLED")} />
+      <CifraFiltro href={enlace({ ...base, estado: "FULFILLED" })} icono="inscripciones" nombre="Cumplidas" detalle="Ya tienen el curso" valor={d.cumplidas} elegida={elegida("FULFILLED")} />
       <CifraFiltro href={enlace({ ...base, estado: "DEVUELTAS" })} icono="moneda" nombre="Devueltas" detalle="Plata devuelta" valor={d.devueltas} elegida={elegida("DEVUELTAS")} />
       <CifraFiltro href={enlace({ ...base, estado: "A_REVISAR" })} icono="alerta" nombre="A revisar" detalle="Problemas de cobro" valor={d.a_revisar + d.pagos_sin_orden} elegida={elegida("A_REVISAR")}
         className="col-span-2 xl:col-span-1"

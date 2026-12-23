@@ -390,7 +390,7 @@ function PasoCurso({ b, errs, poner, alSalir, cursos, curso, conFecha, cantidad 
       </Campo>
       <fieldset className="flex min-w-0 flex-col gap-2 sm:col-span-2">
         <legend className="mb-1 font-sub text-xs font-semibold text-ink-900">Participantes (opcional)</legend>
-        <p className="-mt-1 text-xs text-neutral-700">Si los cargás ahora, quedan en la orden para darles el acceso al aula.</p>
+        <p className="-mt-1 text-xs text-neutral-700">Si los cargás ahora, quedan en la orden para darles el acceso.</p>
         {participantes.map((pa, i) => (
           <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input id={i === 0 ? "venta-participantes" : undefined} aria-label={`Nombre del participante ${i + 1}`} placeholder={`Nombre ${i + 1}`} value={pa.nombre}
