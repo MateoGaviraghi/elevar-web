@@ -61,18 +61,22 @@ export function BotonAccion({ icono, children, onClick, etiqueta, variante = "co
  * Los botones de la tarjeta: el principal naranja se llena de azul tinta desde abajo; el de contorno, blanco.
  * El relleno crece con `scale-y` desde abajo: escondido mide 0 y no deja la línea que dejaba `translate-y-full`
  * en el borde redondeado (las «líneas azules» de «Nuevo curso», 2026-11-26). El texto y el ícono van encima.
+ * Sobre un bloque azul (las confirmaciones) va `principalSobreAzul`: se llena de blanco, no de azul (D-024).
  */
-export function BotonFicha({ children, onClick, href, externo, variante = "principal", deshabilitado, icono }: { children: ReactNode; onClick?: () => void; href?: string; externo?: boolean; variante?: "principal" | "contorno" | "claro" | "peligro"; deshabilitado?: boolean; icono?: string }) {
+export function BotonFicha({ children, onClick, href, externo, variante = "principal", deshabilitado, icono }: { children: ReactNode; onClick?: () => void; href?: string; externo?: boolean; variante?: "principal" | "principalSobreAzul" | "contorno" | "claro" | "peligro"; deshabilitado?: boolean; icono?: string }) {
   const estilo = {
     principal: "bg-brand-500 text-neutral-0 [--acento:#0B1E33] [@media(hover:hover)]:enabled:hover:[--acento:#F79268]",
+    principalSobreAzul: "bg-brand-500 text-neutral-0 [--acento:#0B1E33] [@media(hover:hover)]:enabled:hover:text-ink-900 [@media(hover:hover)]:enabled:hover:[--acento:#E94E1B]",
     contorno: "border border-ink-200 bg-neutral-0 text-ink-900 [@media(hover:hover)]:hover:border-ink-900",
     claro: "bg-neutral-0/10 text-neutral-0 [--acento:#F79268] [@media(hover:hover)]:hover:bg-neutral-0/20",
     peligro: "border border-status-error/40 bg-neutral-0 text-status-error [--acento:#0B1E33] [@media(hover:hover)]:hover:border-status-error",
   }[variante];
-  const clase = `group relative isolate inline-flex min-h-[44px] items-center justify-center gap-2 overflow-hidden rounded-[12px] px-4 font-sub text-sm font-semibold outline-none transition-[transform,border-color,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${estilo}`;
+  const foco = variante === "principalSobreAzul" ? "focus-visible:ring-neutral-0 focus-visible:ring-offset-ink-900" : "focus-visible:ring-brand-500";
+  const relleno = variante === "principal" ? "inset-0 bg-ink-900" : variante === "principalSobreAzul" ? "-inset-px bg-neutral-0" : null;
+  const clase = `group relative isolate inline-flex min-h-[44px] items-center justify-center gap-2 overflow-hidden rounded-[12px] px-4 font-sub text-sm font-semibold outline-none transition-[transform,border-color,background-color,color] duration-150 focus-visible:ring-2 ${foco} focus-visible:ring-offset-2 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${estilo}`;
   const contenido = (
     <>
-      {variante === "principal" && <span aria-hidden className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-ink-900 transition-transform duration-500 ease-[cubic-bezier(.22,.8,.24,1)] [@media(hover:hover)]:group-enabled:group-hover:scale-y-100" />}
+      {relleno && <span aria-hidden className={`absolute -z-10 origin-bottom scale-y-0 transition-transform duration-500 ease-[cubic-bezier(.22,.8,.24,1)] [@media(hover:hover)]:group-enabled:group-hover:scale-y-100 ${relleno}`} />}
       {icono && <Ic nombre={icono} tam={20} />}
       <span className="whitespace-nowrap">{children}</span>
     </>

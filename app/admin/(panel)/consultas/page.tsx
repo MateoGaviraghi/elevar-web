@@ -545,7 +545,7 @@ function Contestar({ c, enfocar, onSucio, onEnviada }: { c: ConsultaDetalle; enf
         <div className="flex flex-col gap-2 rounded-[14px] bg-ink-900 p-3 text-neutral-0" role="alertdialog" aria-label="Confirmar el envío">
           <p className="text-sm">¿Enviar este correo a <b className="[overflow-wrap:anywhere]">{c.email}</b>? Una vez enviado no se puede deshacer.</p>
           <div className="flex flex-wrap gap-2">
-            <BotonFicha onClick={() => void enviar()} deshabilitado={enviando}>{enviando ? "Enviando…" : "Sí, enviar"}</BotonFicha>
+            <BotonFicha variante="principalSobreAzul" onClick={() => void enviar()} deshabilitado={enviando}>{enviando ? "Enviando…" : "Sí, enviar"}</BotonFicha>
             <BotonFicha variante="claro" onClick={() => setConfirmando(false)} deshabilitado={enviando}>Volver</BotonFicha>
           </div>
         </div>

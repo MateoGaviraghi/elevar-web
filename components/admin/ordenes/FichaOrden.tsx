@@ -351,7 +351,7 @@ function DarAcceso({ o, enfocar, onHecho }: { o: OrdenDetalle; enfocar: boolean;
         <div className="flex flex-col gap-2 rounded-[14px] bg-ink-900 p-3 text-neutral-0" role="alertdialog" aria-label="Confirmar el acceso">
           <p className="text-sm">¿Ya le diste el acceso? La orden pasa a cumplida y no se puede deshacer desde el panel.</p>
           <div className="flex flex-wrap gap-2">
-            <BotonFicha onClick={() => void marcar()} deshabilitado={ocupado}>{ocupado ? "Marcando…" : "Sí, ya tiene el acceso"}</BotonFicha>
+            <BotonFicha variante="principalSobreAzul" onClick={() => void marcar()} deshabilitado={ocupado}>{ocupado ? "Marcando…" : "Sí, ya tiene el acceso"}</BotonFicha>
             <BotonFicha variante="claro" onClick={() => setConfirmando(false)} deshabilitado={ocupado}>Volver</BotonFicha>
           </div>
         </div>
@@ -445,7 +445,7 @@ function PagoManual({ o, onHecho }: { o: OrdenDetalle; onHecho: (o: OrdenDetalle
         <div className="flex flex-col gap-2 rounded-[14px] bg-ink-900 p-3 text-neutral-0" role="alertdialog" aria-label="Confirmar el pago">
           <p className="text-sm">¿Confirmás {valido ? plata(valor.toFixed(2), o.currency) : ""} por {medio.toLowerCase()}? La orden pasa a pagada y le llega el mail de compra. No se puede deshacer desde el panel.</p>
           <div className="flex flex-wrap gap-2">
-            <BotonFicha onClick={() => void hacer("pago")} deshabilitado={ocupado}>{ocupado ? "Confirmando…" : "Sí, confirmar el pago"}</BotonFicha>
+            <BotonFicha variante="principalSobreAzul" onClick={() => void hacer("pago")} deshabilitado={ocupado}>{ocupado ? "Confirmando…" : "Sí, confirmar el pago"}</BotonFicha>
             <BotonFicha variante="claro" onClick={() => setConfirmando(null)} deshabilitado={ocupado}>Volver</BotonFicha>
           </div>
         </div>
@@ -616,7 +616,7 @@ function Recordatorio({ o, r, onHecho }: { o: OrdenDetalle; r: NonNullable<Orden
             <p>No se puede deshacer.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <BotonFicha onClick={() => void mandar()} deshabilitado={ocupado}>{ocupado ? "Mandando…" : "Sí, mandarlo"}</BotonFicha>
+            <BotonFicha variante="principalSobreAzul" onClick={() => void mandar()} deshabilitado={ocupado}>{ocupado ? "Mandando…" : "Sí, mandarlo"}</BotonFicha>
             <BotonFicha variante="claro" onClick={() => setConfirmando(false)} deshabilitado={ocupado}>Volver</BotonFicha>
           </div>
         </div>
