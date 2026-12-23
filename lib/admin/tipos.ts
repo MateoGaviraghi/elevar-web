@@ -86,7 +86,10 @@ export interface Inicio {
   proximas_fechas: NonNullable<Inicio["proxima_fecha"]>[];
   // Los tres pisos (2026-11-24, segunda pasada).
   arrepentimientos: { id: number; name: string; created_at: string; vence: string }[]; // sin contestar, vencen a las 24 h
-  sin_acceso_desde: string | null; // cuándo pagó la compra sin acceso al aula más vieja
+  // Las compras pagadas que hay que resolver ahora; una en vivo cuenta desde 3 días antes de empezar (D-027).
+  sin_acceso_desde: string | null; // desde cuándo espera la más vieja de esas
+  accesos_ahora: number;
+  accesos_atrasados: number;
   compras_sin_completar: {
     cantidad: number;
     ordenes: { public_id: string; created_at: string; buyer_name: string; total: string; currency: string; status: string; payment_method: string }[];
@@ -366,6 +369,10 @@ export type FormaManual = "TRANSFERENCIA" | "FACTURA" | "EFECTIVO" | "OTRO";
 
 export interface OrdenFila {
   public_id: string;
+  /** Primer encuentro, solo si toda la compra es en vivo y con fecha (D-027). */
+  empieza: string | null;
+  /** Hasta cuándo hay para dar el acceso o mandar el enlace. */
+  vence: string;
   /** El número corto que ve el comprador: los primeros 8 caracteres en mayúsculas («F66DC23D»). */
   numero: string;
   created_at: string;
@@ -382,7 +389,7 @@ export interface OrdenFila {
 
 export interface OrdenCifras {
   falta_acceso: number;
-  /** De las que esperan el acceso, las pagadas hace más de 24 h. */
+  /** De las que esperan el acceso, las que tienen el plazo vencido (D-027). */
   demoradas: number;
   sin_completar: number;
   /** Transferencias o Western Union que esperan el comprobante (D-020). */

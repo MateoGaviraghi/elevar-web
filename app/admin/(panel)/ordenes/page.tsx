@@ -71,9 +71,12 @@ function rangoDe(fecha: string): { desde?: string; hasta?: string } {
 }
 
 const iniciales = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("") || "·";
-/** Pagada hace más de 24 h y todavía sin acceso. */
-const demorada = (o: { status: EstadoOrden; refunded_at: string | null; paid_at: string | null }) =>
-  espera(o) && !!o.paid_at && Date.now() - new Date(o.paid_at).getTime() > 86_400_000;
+/** Pagada, sin acceso y con el plazo vencido. El plazo lo calcula el servidor (D-027). */
+const demorada = (o: OrdenFila) => espera(o) && Date.now() > new Date(o.vence).getTime();
+/** Mientras espera: cuándo pagó o, si es toda en vivo, cuándo empieza. */
+const cuando = (o: OrdenFila) => o.empieza
+  ? `${new Date(o.empieza).getTime() > Date.now() ? "Empieza" : "Empezó"} el\u00A0${fechaHora(o.empieza).slice(0, 10)}`
+  : `Pagó ${hace(o.paid_at ?? o.created_at)}`;
 
 function Ordenes() {
   const params = useSearchParams();
@@ -102,8 +105,8 @@ function Ordenes() {
   const [version, setVersion] = useState(0);
   // Cambios en los avisos desde la tarjeta: se vuelven a pedir la banda y la lista, sin volver a pedir la tarjeta.
   const [avisosVersion, setAvisosVersion] = useState(0);
-  // Las que esperan el acceso van de la más vieja a la más nueva (primero la que más espera); el resto, al revés.
-  const orden = v.estado === "PAID" ? "viejas" : "nuevas";
+  // Las que esperan el acceso, primero la que vence antes (D-027); el resto, de la más nueva a la más vieja.
+  const orden = v.estado === "PAID" ? "urgentes" : "nuevas";
   const claveLista = [v.estado, v.medio, v.curso, v.fecha, v.q, pagina, por, version, avisosVersion].join("|");
   const lista = useDatosRecordados(
     () => panel.ordenes({ estado: v.estado, medio: v.medio, curso: v.curso, q: v.q, orden, ...rangoDe(v.fecha), page: pagina, page_size: por }),
@@ -261,7 +264,7 @@ function Cifras({ estado, v, enlace }: { estado: EstadoDatos<OrdenCifras>; v: ty
     <>
       <CifraFiltro href={enlace({ ...base, estado: "PAID" })} icono="candado" nombre="Falta dar acceso" detalle="Pagaron y esperan el curso" valor={d.falta_acceso} elegida={elegida("PAID")}
         aviso={[
-          d.demoradas ? `${numero(d.demoradas)} hace más de 24 h` : "",
+          d.demoradas ? `${numero(d.demoradas)} ${d.demoradas === 1 ? "atrasada" : "atrasadas"}` : "",
           // Transferencias o Western Union sin confirmar (D-020): van aparte, en el filtro «Esperan comprobante».
           d.esperan_comprobante ? `${numero(d.esperan_comprobante)} ${d.esperan_comprobante === 1 ? "espera" : "esperan"} comprobante` : "",
         ].filter(Boolean).join(" · ") || undefined} />
@@ -311,7 +314,7 @@ function EstadoFila({ o }: { o: OrdenFila }) {
   return (
     <span className="inline-flex flex-col items-center gap-1">
       <ChipPunto texto={estadoDe(o).texto} tono={estadoDe(o).tono} />
-      {espera(o) && o.paid_at && <span className={`whitespace-nowrap font-sub text-xs font-semibold ${demorada(o) ? "text-status-error" : "text-brand-600"}`}>Pagó {hace(o.paid_at)}</span>}
+      {espera(o) && o.paid_at && <span className={`whitespace-nowrap font-sub text-xs font-semibold ${demorada(o) ? "text-status-error" : o.empieza ? "text-neutral-700" : "text-brand-600"}`}>{cuando(o)}</span>}
     </span>
   );
 }
@@ -325,7 +328,7 @@ function FilaMovil({ o }: { o: OrdenFila }) {
         <span className="font-sub text-sm font-semibold text-ink-900">{plata(o.total, o.currency)}</span>
       </span>
       <span className="pl-12 text-xs text-neutral-700">
-        <span className="font-mono">#{o.numero}</span> · {MEDIO_DE_PAGO[o.payment_method] ?? o.payment_method} · {hace(o.paid_at ?? o.created_at)}
+        <span className="font-mono">#{o.numero}</span> · {MEDIO_DE_PAGO[o.payment_method] ?? o.payment_method} · {espera(o) && o.empieza ? <span className={`whitespace-nowrap ${demorada(o) ? "font-semibold text-status-error" : ""}`}>{cuando(o)}</span> : hace(o.paid_at ?? o.created_at)}
       </span>
     </span>
   );

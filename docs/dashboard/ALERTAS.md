@@ -12,10 +12,11 @@
 | Devolución parcial | Stripe devuelve una parte del cobro, o Mercado Pago marca el pago «devuelto en parte». La orden no se marca devuelta | Para mirar | Administración | Inicio, Órdenes → A revisar, tarjeta | Resolver con nota |
 | Devolución de otro pago | Se devuelve un pago de la orden que no es el que la pagó | Para mirar | Administración | Ídem | Resolver con nota |
 | Lugares sin nombre | Una orden cobrada y sin devolver tiene lugares sin participante cargado y la fecha empieza dentro de **3 días** | Para mirar | Administración | Inicio, Órdenes → A revisar, tarjeta | Escribirle al comprador. Se calcula al pedir: se va sola cuando se completan los nombres o pasa la fecha (no se resuelve ni se pospone) |
+| Acceso atrasado (D-027) | Una compra pagada sin acceso: a las **24 h** del pago. Si es toda en vivo y con fecha: cuando faltan **3 días** o menos y pasaron 24 h del pago, o cuando falta menos de un día | Urgente (antes de vencer, Para mirar) | Administración | Inicio (pila Urgente), Órdenes («N atrasadas» y la fila en rojo) | Dar el acceso o mandar el enlace |
 
 ## Reglas
 
-- **Umbrales** (en `panel/services/avisos.py`, decisión de Mateo: un solo archivo, sin pantalla por ahora): lugares sin nombre a **3 días**, reenvío de la confirmación **una vez cada 10 minutos** por orden, posponer **7 días**.
+- **Umbrales** (en `panel/services/avisos.py`, decisión de Mateo: un solo archivo, sin pantalla por ahora): lugares sin nombre a **3 días**, acceso atrasado en `panel/services/plazos.py` (24 h; en vivo, 3 días y 1 día), reenvío de la confirmación **una vez cada 10 minutos** por orden, posponer **7 días**.
 - **Dos niveles** de los tres que permite la ficha: Urgente (actuar hoy) y Para mirar. No hay avisos «info».
 - **Un aviso abierto por tipo y orden** (o por tipo y número de pago, si no hay orden). Si el problema se repite se actualiza el mismo y, si estaba pospuesto, vuelve a verse.
 - **Resolver** pide una nota de al menos 3 caracteres. **Resolver, posponer y reenviar** quedan en la auditoría con quién y cuándo; la nota no se guarda en la auditoría (puede tener datos personales), solo su largo. Con orden, el evento va al historial de la orden.
