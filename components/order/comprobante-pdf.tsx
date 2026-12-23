@@ -6,6 +6,7 @@
  */
 import { Document, Font, Page, Path, StyleSheet, Svg, Text, View, pdf } from "@react-pdf/renderer";
 import type { Comprobante } from "@/lib/comprobante";
+import { sinViuda } from "@/lib/texto";
 import { LOGO_ARCS, LOGO_BARS, LOGO_ORANGE } from "@/components/brand/logo-geometry";
 
 // Sin cortar palabras con guion (partía los correos: «prue-ba.tanda4@…»).
@@ -23,6 +24,14 @@ const VERDE = "#1E7E4A";
 const AMBAR = "#C47D0E";
 const AMBAR_TEXTO = "#8F5A08";
 const ROJO = "#B91C1C";
+
+/** El PDF no tiene text-wrap: el título baja al segundo renglón con un grupo de palabras, nunca con una sola. */
+function tituloEntero(t: string): string {
+  const grupos = sinViuda(t).split(" ");
+  const ultimo = grupos[grupos.length - 1];
+  if (grupos.length < 3 || ultimo.length >= 18) return grupos.join(" ");
+  return `${grupos.slice(0, -1).join(" ")}\u00A0${ultimo}`;
+}
 
 const s = StyleSheet.create({
   page: { paddingBottom: 48, fontFamily: "Helvetica", fontSize: 9.5, color: INK },
@@ -132,7 +141,7 @@ function Documento({ d }: { d: Comprobante }) {
               <View key={i} style={s.linea} wrap={false}>
                 <View style={s.colCurso}>
                   {l.codigo ? <Text style={s.codigo}>{l.codigo}</Text> : null}
-                  <Text style={s.titulo}>{l.titulo}</Text>
+                  <Text style={s.titulo}>{tituloEntero(l.titulo)}</Text>
                   <Text style={[s.chico, { marginTop: 2 }]}>{[l.modalidad, l.cuando].filter(Boolean).join(" · ")}</Text>
                   {l.participantes.length > 0 && (
                     <View style={{ marginTop: 6 }}>
